@@ -150,41 +150,68 @@ def test_bands_need_the_picture(tmp_path):
     assert r.returncode != 0 and "art.content-bands needs art.content" in r.stderr, r.stderr
 
 
-def reveal(tmp_path, livery, front, body):
+def reveal(tmp_path, livery, front, body, header=None):
     """The deck through engine-revealjs.lua under plain pandoc (test_marking's shim): its slides' HTML,
-    one string per level-2 slide."""
+    one string per level-2 slide. header: a list that takes what the filter puts in the page's header
+    (quarto.doc.include_text, which the shim here writes to stderr)."""
     import re
     import subprocess
     from conftest import ENGINE, pandoc_exe
     from test_marking import REVEAL_SHIM
     shim = tmp_path / "reveal-shim.lua"
-    shim.write_text(REVEAL_SHIM.format(engine=ENGINE))
+    text = REVEAL_SHIM.format(engine=ENGINE)
+    silent = "include_text = function() end"
+    assert silent in text
+    shim.write_text(text.replace(silent, 'include_text = function(w, t) io.stderr:write("INCLUDE " .. w .. " " .. t .. "\\n") end'))
     md = f"---\nlivery: {ROOT / 'liveries' / livery}\n{front}\n---\n\n# Part\n\n{body}"
-    html = subprocess.run([pandoc_exe(), "-t", "revealjs", "--slide-level", "2", "--lua-filter", str(shim)],
-                          input=md, text=True, capture_output=True, check=True, cwd=tmp_path).stdout
-    return [s for s in re.split(r"<section\b", html)[1:] if "level2" in s.split(">", 1)[0]]
+    r = subprocess.run([pandoc_exe(), "-t", "revealjs", "--slide-level", "2", "--lua-filter", str(shim)],
+                       input=md, text=True, capture_output=True, check=True, cwd=tmp_path)
+    if header is not None:
+        header += [l[len("INCLUDE in-header "):] for l in r.stderr.splitlines() if l.startswith("INCLUDE in-header ")]
+    return [s for s in re.split(r"<section\b", r.stdout)[1:] if "level2" in s.split(">", 1)[0]]
 
 
 def test_html(tmp_path):
     """The section's class, its color on the section (not reveal's data-background-color, which flags the
-    slide dark), its picture an <img> inside the one marks box (embed-resources inlines it), the livery's
-    bands beside it; no waves on an overridden slide, the livery's ground back on =livery."""
+    slide dark), its picture an element inside the one marks box painting a property the page's header
+    names once (embed-resources inlines a <style>'s url()), the livery's bands beside it; no waves on an
+    overridden slide, the livery's ground back on =livery."""
     (tmp_path / "images").mkdir()
     (tmp_path / "images" / "p.jpg").write_bytes(b"")
     body = ("## None\n\nx\n\n## Own {background-image=\"images/p.jpg\" background-color=\"#223344\"}\n\nx\n\n"
             "## Back {background-image=livery}\n\nx\n")
-    none, own, back = reveal(tmp_path, "nasa-jsc-eg", "background-image: none", body)
+    header = []
+    none, own, back = reveal(tmp_path, "nasa-jsc-eg", "background-image: none", body, header)
     head = lambda s: s.split(">", 1)[0]
     assert "engine-ground-none" in head(none) and "engine-ground-own" in head(own) and "engine-ground" not in head(back)
     assert 'style="--engine-ground-color: #223344;"' in head(own) and "data-background" not in head(own)
+    assert '<style>html:root { --engine-ground-1: url("images/p.jpg"); }</style>' in header, header
     marks = own.split('<div class="engine-marks">', 1)[1]
-    assert marks.startswith('<img class="engine-ground-img" src="images/p.jpg" alt="">'
+    assert marks.startswith('<div class="engine-ground-img" style="background-image: var(--engine-ground-1)"></div>'
                             '<div class="engine-ground-band engine-ground-band-header"></div>'
                             '<div class="engine-ground-band engine-ground-band-footer"></div>'), marks[:300]
     assert "engine-ground-band" in none and "engine-ground-band" not in back and "engine-ground-img" not in none
     assert all(s.count('class="engine-marks"') == 1 for s in (none, own, back)), "the marks box stays one element"
     none, back = reveal(tmp_path, "ncar", "background-color: surface", "## None\n\nx\n\n## Back {background-image=livery}\n\nx\n")
     assert "engine-waves" not in none and "engine-waves" in back and "engine-ground-band" not in none
+
+
+def test_html_names_a_picture_once(tmp_path):
+    """A deck-wide picture is one file however many slides wear it: an <img> a slide was inlined once a
+    slide by embed-resources (html_weight.py --strict: "inlined 4 times"). The file is named once, in the
+    header's <style>, a second picture gets the next number, and no slide's own HTML names a file."""
+    (tmp_path / "images").mkdir()
+    for n in ("p.jpg", 'q "2".png'):
+        (tmp_path / "images" / n).write_bytes(b"")
+    body = "## A\n\nx\n\n## B\n\nx\n\n## C {background-image='images/q \"2\".png'}\n\nx\n\n## D\n\nx\n"
+    header = []
+    slides = reveal(tmp_path, "ncar", "background-image: images/p.jpg", body, header)
+    style = [h for h in header if "--engine-ground-" in h]
+    assert style == ['<style>html:root { --engine-ground-1: url("images/p.jpg"); '
+                     '--engine-ground-2: url("images/q \\"2\\".png"); }</style>'], header
+    used = [s.split("var(--engine-ground-", 1)[1][0] for s in slides]
+    assert used == ["1", "1", "2", "1"], used
+    assert not any("images/" in s or "<img" in s for s in slides), "a file named on a slide"
 
 
 def test_css():

@@ -498,7 +498,9 @@ and the image's smoke test a bare directory with no Makefile at all (`make -f
   `livery.json` `art.bands` and `\engine@band@<name>`) are the content art's furniture, cropped
   over the ground (nasa-ccp header, nasa-jsc-eg both). HTML: `.engine-ground-none|-own` on the
   section (livery.css's art selector skips them, no waves), the color the section's own
-  `--engine-ground-color` (reveal's data-background-color flags a slide dark), the picture an `<img>`
+  `--engine-ground-color` (reveal's data-background-color flags a slide dark), the picture an element
+  painting `--engine-ground-<n>`, each file named once in a `<style>` the filter puts in the page's
+  header (embed-resources inlines a `<style>`'s `url()` once; an `<img>` a slide was a copy a slide),
   and the bands elements inside the one `.engine-marks` box. PDF: `engineground=`,
   `enginegroundcolor=` (a color defined from the hex), `\engineground{}` in a preamble,
   `\engine@drawground` in the background template. pptx: slide-layout.lua's `engine-ground: none |

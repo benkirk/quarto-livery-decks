@@ -343,13 +343,15 @@ jobs:
           if unzip -p movies.pptx 'ppt/notesSlides/*.xml' | grep -q 'engine-movie:'; then echo '::error::a movie line left in the notes'; exit 1; fi
 
       # the backgrounds cookbook (docs/authoring.md "Backgrounds"): its washed photo made in the livery's
-      # background (make_grounds.py), the deck in every format and its QA: HTML two picture grounds and
-      # four grounded slides, the pptx two "Ground" pictures and a "Ground color", no notes line left
+      # background (make_grounds.py), the deck in every format and its QA: HTML two picture grounds, their
+      # one file named once (a self-contained deck then carries it once), and four grounded slides, the
+      # pptx two "Ground" pictures and a "Ground color", no notes line left
       - name: Build and QA the backgrounds deck
         run: |
           timeout 900 make -C decks/backgrounds qa
           cd decks/backgrounds
-          test "$(grep -o '<img class="engine-ground-img"' backgrounds.html | wc -l)" -eq 2
+          test "$(grep -o '<div class="engine-ground-img"' backgrounds.html | wc -l)" -eq 2
+          test "$(grep -o 'grounds/hurricane-wash.jpg' backgrounds.html | wc -l)" -eq 1
           test "$(grep -o 'class="[^"]*engine-ground-\(none\|own\)' backgrounds.html | wc -l)" -eq 4
           test "$(unzip -p backgrounds.pptx 'ppt/slides/*.xml' | grep -o 'name="Ground"' | wc -l)" -eq 2
           test "$(unzip -p backgrounds.pptx 'ppt/slides/*.xml' | grep -o 'name="Ground color"' | wc -l)" -eq 1

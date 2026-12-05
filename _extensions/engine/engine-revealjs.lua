@@ -473,11 +473,12 @@ local function add_marks(blocks, livery)
   for _, c in ipairs(CORNERS) do
     if type(livery.geometry.marks[c]) == "table" then table.insert(worn, c) end
   end
-  -- a deck's own ground (C.grounds(): .engine-ground-none or -own on the slide): its picture an <img> in the
-  -- box (pandoc's embed-resources inlines an <img src>, not a style's url(); reveal's own background would
-  -- flag the slide dark by a color under it), cover-fit by the scss, then the livery's furniture bands
-  -- (livery.json art.bands), each livery.css's crop of the content picture at its full-slide placement,
-  -- over it (the box must stay one element)
+  -- a deck's own ground (C.grounds(): .engine-ground-none or -own on the slide): its picture an element in the
+  -- box painting --engine-ground-<n>, the file named once in the page's header (Pandoc() below: an <img> a
+  -- slide was inlined once a slide by embed-resources, which reads a <style>'s url() and not a style
+  -- attribute's; reveal's own background would flag the slide dark by a color under it), cover-fit by the
+  -- scss, then the livery's furniture bands (livery.json art.bands), each livery.css's crop of the content
+  -- picture at its full-slide placement, over it (the box must stay one element)
   local bands = {}
   for _, b in ipairs({ "header", "footer" }) do
     if livery.art and livery.art.bands and livery.art.bands[b] then
@@ -493,7 +494,9 @@ local function add_marks(blocks, livery)
       local marks = {}
       local img = blk.attributes["data-engine-ground"]
       blk.attributes["data-engine-ground"] = nil
-      if img then table.insert(marks, '<img class="engine-ground-img" src="' .. attr_html(img) .. '" alt="">') end
+      if img then
+        table.insert(marks, '<div class="engine-ground-img" style="background-image: var(--engine-ground-' .. img .. ')"></div>')
+      end
       if has_class(blk, "engine-ground-none") or has_class(blk, "engine-ground-own") then
         for _, b in ipairs(bands) do table.insert(marks, b) end
       end
@@ -888,12 +891,28 @@ function Pandoc(doc)
 
   -- the content slides' grounds (C.grounds(): the deck's background-image:/background-color:, a slide's
   -- own): .engine-ground-none or -own on the slide, which livery.css paints no art on and the loop below
-  -- gives no waves; its color the section's own (--engine-ground-color, the scss), its picture add_marks()'s
+  -- gives no waves; its color the section's own (--engine-ground-color, the scss), its picture add_marks()'s.
+  -- Each picture is named once, in a <style> in the page's header (--engine-ground-<n>, as livery.css
+  -- names its files once): a deck-wide picture on thirty slides is one file in a self-contained deck
+  local pictures, numbered = {}, {}
   doc.blocks = C.grounds(doc.blocks, meta, livery, slide_level, "engine-revealjs", function(h, g)
     h.classes:insert(g.image == "none" and "engine-ground-none" or "engine-ground-own")
-    if g.image ~= "none" then h.attributes["data-engine-ground"] = g.image end
+    if g.image ~= "none" then
+      if not numbered[g.image] then
+        table.insert(pictures, g.image)
+        numbered[g.image] = #pictures
+      end
+      h.attributes["data-engine-ground"] = tostring(numbered[g.image])
+    end
     if g.color then h.attributes["style"] = "--engine-ground-color: " .. g.color .. ";" .. (h.attributes["style"] or "") end
   end)
+  if #pictures > 0 then
+    local props = {}
+    for n, src in ipairs(pictures) do   -- (a CSS string: its backslashes and quotes escaped)
+      props[n] = string.format('--engine-ground-%d: url("%s");', n, (src:gsub('[\\"]', "\\%0")))
+    end
+    quarto.doc.include_text("in-header", "<style>html:root { " .. table.concat(props, " ") .. " }</style>")
+  end
   -- a content slide's waves: none on a dark slide, a deck's own ground, or a slide's own reveal background
   local function waves(blk)
     if not content_art or has_class(blk, "engine-dark") or has_class(blk, "engine-ground-none")
