@@ -226,10 +226,15 @@ def frame_note(note, slide, left, width, top, floor):
     return y
 
 
-def hide_furniture(slide):
-    """A full slide's furniture gone: the master's logo, tab, rule and waves hidden (showMasterSp),
-    the title deleted (it stays in the source); the slide number kept."""
+def hide_master(slide):
+    """The master's shapes hidden on the slide (showMasterSp): its logo, tab, rule, content art and waves."""
     slide._element.set("showMasterSp", "0")
+
+
+def hide_furniture(slide):
+    """A full slide's furniture gone: the master's logo, tab, rule and waves hidden (hide_master()),
+    the title deleted (it stays in the source); the slide number kept."""
+    hide_master(slide)
     title = slide.shapes.title
     if title is not None:
         title._element.getparent().remove(title._element)
@@ -316,10 +321,8 @@ def _frame(shape, x, y, w, h, width, height):
 
 def _back_picture(slide, photo, x, y, w, h):
     """The photo cropped to cover the box, at the back of the slide (above the layout's shapes)."""
-    tree = slide.shapes._spTree
     pic = fit_picture(slide, photo, x, y, w, h, "cover")
-    tree.remove(pic._element)
-    tree.insert(2, pic._element)   # after nvGrpSpPr and grpSpPr: the back of the slide
+    _to_back(slide, [pic])
     return pic
 
 
@@ -604,7 +607,7 @@ def draw_feature(slide, width, height, photo):
     dark bar, the body on the panel cut to its text) or cover (draw_cover, the title, rule and
     body in the column). No master shapes either way."""
     c = COMP["feature"]
-    slide._element.set("showMasterSp", "0")
+    hide_master(slide)
     title, body = slide.shapes.title, [sh for sh in slide.shapes if is_body(sh)]
     x, y, w, h = c["column"]["box"]
     text = _rgb(c["column"]["role"])
@@ -691,7 +694,7 @@ def draw_ground(slide, width, height, words, deck_dir):
     bands as the content art cropped to its box at its full-slide placement ("Ground band <name>"), and
     the furniture() in the background role's inks ("Ground tab", "Ground rule", "Ground <mark>"). The
     title and body keep the livery's colors, as HTML's and the PDF's."""
-    slide._element.set("showMasterSp", "0")
+    hide_master(slide)
     src = next((unquote(w[len("src="):]) for w in words if w.startswith("src=")), None)
     color = next((w[len("color="):] for w in words if w.startswith("color=")), None)
     made = []
@@ -721,7 +724,7 @@ def draw_dark(slide, width, height, words):
     placeholder's text that takes the master's color (on_dark()), but a grid slide's marker spans
     (grid.py draws those lines, a card's or a lead's on its own fill) and a caution slide's body
     (on its own field). The steps after this read the swapped colors from common.palette()."""
-    slide._element.set("showMasterSp", "0")
+    hide_master(slide)
     slide.background.fill.solid()
     slide.background.fill.fore_color.rgb = _rgb("dark")
     _to_back(slide, furniture(slide, width, height, "dark", livery_mod.hex(LIVERY, "dark-rule"), "Dark"))
