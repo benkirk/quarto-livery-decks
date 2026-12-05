@@ -778,6 +778,8 @@ class), or check it with `make qa`.
     came from;
   - PDF text past the right margin, into the footer, overlapping other text, or running into
     the next table column (the table's own columns: bullets or a plot beside it are not read);
+    a plot's text in a Type 3 font (matplotlib's for cu's, nsi's and nasa-ccp's faces), whose
+    boxes are twice the glyphs, overlaps only where the page's pixels show no gap between the lines;
   - a PDF picture or drawing that runs under the body's foot (a figure too tall for the room
     the text above it leaves: the PDF has no autofit), read from the page's pixels;
   - HTML content past the right edge, a `{.full}` caption that wraps, and a `::: note`

@@ -319,3 +319,42 @@ def test_ink_under_the_body(deck_qa, monkeypatch, tmp_path):
     assert deck_qa.ink_below(dark, dark=True) == 0, "a light livery's dark slide read against the art"
     monkeypatch.setattr(deck_qa, "DARK_MODE", True)
     assert deck_qa.ink_below(on_art, dark=True) == 0, "a dark livery's .brand-dark (a no-op) lost its art"
+
+
+def test_type3_lines_are_not_a_collision(deck_qa, monkeypatch, tmp_path):
+    """A chart in a CFF .otf face (cu's, matplotlib's pdf.fonttype 3) is set in a Type 3 font, which
+    pdftotext boxes by the font's bounding box, about twice the glyphs: two lines of a label overlap
+    on paper. Type3Gap finds the leading between them in the rendered page and lets them pass; two
+    words set over each other have none and still fail; a page with no Type 3 font is never excused."""
+    import shutil
+    if not (shutil.which("pdftotext") and shutil.which("pdftoppm") and shutil.which("pdffonts")):
+        pytest.skip("needs poppler")
+    mpl = pytest.importorskip("matplotlib")
+    mpl.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib import font_manager
+    monkeypatch.setattr(deck_qa, "EDGE", 1.0)
+    monkeypatch.setattr(deck_qa, "WIDE_EDGE", 1.0)
+    monkeypatch.setattr(deck_qa, "STRIPS", [])
+    monkeypatch.setattr(deck_qa, "WATERMARK", "")
+    face = ROOT / "liveries" / "cu" / "fonts" / "texgyreheros-regular.otf"
+    font_manager.fontManager.addfont(str(face))
+    family = font_manager.FontProperties(fname=str(face)).get_name()
+
+    def chart(name, fonttype, draw):
+        with mpl.rc_context({"pdf.fonttype": fonttype, "font.family": family, "font.size": 9}):
+            fig = plt.figure(figsize=(4, 2.25))
+            draw(fig)
+            fig.savefig(tmp_path / name)
+            plt.close(fig)
+        pdf = str(tmp_path / name)
+        w, h, words, lines = deck_qa.pdf_pages(pdf)[0]
+        return [k for k, _ in deck_qa.pdf_problems(w, h, words, lines, None, deck_qa.Type3Gap(pdf, 1))]
+
+    two_lines = lambda fig: fig.text(0.3, 0.5, "mid-2026: about\n(8x what we have)", linespacing=1.0)
+    stacked = lambda fig: (fig.text(0.3, 0.5, "overlap"), fig.text(0.32, 0.505, "collide"))   # 0.8 pt apart
+    turned = lambda fig: fig.text(0.3, 0.2, "producer prices\n(January 2020)", rotation=90, linespacing=1.0)
+    assert chart("lines.pdf", 3, two_lines) == [], "a Type 3 label's leading read as a collision"
+    assert chart("turned.pdf", 3, turned) == [], "an axis label's two lines on their side"
+    assert "overlapping text" in chart("stacked.pdf", 3, stacked), "words over words excused"
+    assert "overlapping text" in chart("stacked42.pdf", 42, stacked), "the TrueType premise"

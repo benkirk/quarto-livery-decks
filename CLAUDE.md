@@ -1015,7 +1015,8 @@ bit while building it:
   pixel by pixel when it names one, else the background; `{.full}`, feature, closing skipped), and runs
   the pptx as LibreOffice draws it (`common/utils/pptx_pdf.py`, shared with `make measure`)
   through the PDF's edge, footer and overlap checks, failures like the PDF's since 26.11.1 (a lone
-  symbol's box is its fallback face's, skipped; an overlap must pass `SPILL` of the taller box, a
+  symbol's box is its fallback face's, skipped; on a page with a Type 3 font, a plot's under cu, nsi and
+  nasa-ccp, two words with blank leading between them in the page's pixels pass, `Type3Gap`; an overlap must pass `SPILL` of the taller box, a
   big line's leading; `QA_PPTX_FAIL=0`: hints). Load the `deck-polish` skill for a
   format pass, `pr-review` to review a PR by number (`/pr-review N`), and
   `unplanned-city-sweep` after a run of merges or for one area of the tree (its ledger is

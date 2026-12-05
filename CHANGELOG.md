@@ -24,6 +24,11 @@ A release's entry is written here before its tag is pushed, and becomes its note
   over a table read as a cell running into the next column (a deck with `watermark: DRAFT` failed
   three table slides on an "A" and a "T"). The table check now drops the watermark's pieces, as
   the other text checks already did.
+- **`make qa` no longer fails a plot's labels under cu, nsi and nasa-ccp**: their faces reach a
+  plot's PDF as Type 3 fonts, which pdftotext boxes at about twice the glyphs' height, so the two
+  lines of a label "overlapped" on chart after chart (18 pages of a 150-slide deck). On a page
+  with a Type 3 font the check now looks at the page's pixels and passes two words with blank
+  leading between them; text drawn over text still fails.
 - **A card's text is on top in PowerPoint**: a card's hairline border (a picked card's outline)
   lay over the whole card inside its group, so a click on the text hit the border. It now sits
   under the text, still drawn over the card's fill and head band; the card stays one group.
