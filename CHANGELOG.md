@@ -28,7 +28,9 @@ A release's entry is written here before its tag is pushed, and becomes its note
   `{background-image=livery}` gives one slide the livery's back. The title, its tab and rule, the
   marks, the page number, the marking strips and the watermark stay, in every format. A `.feature`
   slide's photo is unchanged; `.full` and `.brand-dark` slides keep their own ground (warned).
-  `make qa` reads the band under the body against your ground.
+  `make qa` reads the band under the body against your ground. The cookbook is
+  `decks/backgrounds/`: each form, and a photo washed toward the livery's background
+  (`make_grounds.py`) so the text reads on it.
 
 - **`make qa` no longer fails a table slide under a watermark**: a letter of the turned watermark
   over a table read as a cell running into the next column (a deck with `watermark: DRAFT` failed

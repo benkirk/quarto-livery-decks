@@ -80,7 +80,8 @@ root: each deck is its own Quarto project through its linked one.
 `decks/quickstart/quickstart.qmd` is the short exemplar to copy for new decks;
 `decks/sample/sample.qmd` is the cookbook of every pattern, `decks/plots/plots.qmd` that of
 plots (`jupyter: python3`; `decks/plots/README.md`), `decks/movies/movies.qmd` that of movies (its
-stills drawn at build time by `make_frames.py`, its Makefile's rule). `docs/formats.md` covers the layout tree, the
+stills drawn at build time by `make_frames.py`, its Makefile's rule), `decks/backgrounds/backgrounds.qmd`
+that of a content slide's ground (its washed photo made in the livery's background by `make_grounds.py`). `docs/formats.md` covers the layout tree, the
 build pipeline, template constraints and font embedding; `docs/container.md` the image's use;
 `docs/other-repos.md` the submodule layout and publishing.
 
@@ -501,7 +502,8 @@ and the image's smoke test a bare directory with no Makefile at all (`make -f
   `\engine@drawground` in the background template. pptx: slide-layout.lua's `engine-ground: none |
   src=<path> [color=RRGGBB]`, `slide_layout.draw_ground()` (showMasterSp, "Ground", "Ground band
   <name>", the furniture shared with `draw_dark()` as `furniture()`). `deck_qa`'s `ink_ground()`.
-  `decks/fixtures/ground.qmd`, `tests/test_ground.py`.
+  The cookbook `decks/backgrounds/` (CI's `qa` and greps), the fixture `decks/fixtures/ground.qmd`
+  (the deck's none, the warnings), `tests/test_ground.py`.
 - **Chart colors** (`design/charts-and-plots.md`): `livery.json` `charts` holds every livery's chart
   colors per mode, `light` and `dark` (categorical, families, sequential, diverging, status,
   muted), and `figsize`, the content area in canvas inches. The engine's `livery_charts.py`
@@ -769,7 +771,7 @@ it does, by area, beyond the format notes above:
   with the `quarto` shim, `pandoc_deck`, `tmp_livery`, `flavor`, `run_steps` for pptx steps in a
   subprocess, `title_ph`, `bare_env`, `flat`); expensive setup is a module-scoped fixture, which
   `loadfile` keeps on one worker. For anything that can move pixels, `tests/parity.sh baseline`
-  before and `check` after (every deck of quickstart, sample, fixtures, plots and movies under
+  before and `check` after (every deck of quickstart, sample, fixtures, plots, movies and backgrounds under
   `PARITY_LIVERIES`, default `ncar cu nsi`; a deck added since the baseline is named and not compared; under `nasa` and `nasa-dark` the quickstart's
   screenshot step stops it, no PDF page reads "MPAS-A") and `tests/parity-latex.sh
   baseline|check` (latex's PDFs page by page, the demo's HTML), same checkout, same day. Two builds
@@ -794,7 +796,7 @@ it does, by area, beyond the format notes above:
   LaTeX; Keep a Changelog) gets every user-visible change under `[Unreleased]` in the PR that
   makes it; a release renames that section to `[x.y.z] - date` before its tag, and the entry
   becomes the release's notes. Ask Ben before any tag. Before it, on a Mac with Keynote and
-  PowerPoint, build the decks (`make all` in quickstart, sample, fixtures, plots and movies) and run
+  PowerPoint, build the decks (`make all` in quickstart, sample, fixtures, plots, movies and backgrounds) and run
   `tests/app-open.sh`: it opens each `decks/*/*.pptx` in both apps by their own AppleScript
   (no keystrokes; a refused import or a Repair? prompt is a FAIL), after controls that show its
   verdicts are real. No CI runner has either app (GitHub's macOS images: neither), so it is a

@@ -342,6 +342,19 @@ jobs:
           test "$(unzip -p movies.pptx 'ppt/slides/*.xml' | grep -o 'nodeType="mainSeq"' | wc -l)" -eq 3   # the click-to-play one has none
           if unzip -p movies.pptx 'ppt/notesSlides/*.xml' | grep -q 'engine-movie:'; then echo '::error::a movie line left in the notes'; exit 1; fi
 
+      # the backgrounds cookbook (docs/authoring.md "Backgrounds"): its washed photo made in the livery's
+      # background (make_grounds.py), the deck in every format and its QA: HTML two picture grounds and
+      # four grounded slides, the pptx two "Ground" pictures and a "Ground color", no notes line left
+      - name: Build and QA the backgrounds deck
+        run: |
+          timeout 900 make -C decks/backgrounds qa
+          cd decks/backgrounds
+          test "$(grep -o '<img class="engine-ground-img"' backgrounds.html | wc -l)" -eq 2
+          test "$(grep -o 'class="[^"]*engine-ground-\(none\|own\)' backgrounds.html | wc -l)" -eq 4
+          test "$(unzip -p backgrounds.pptx 'ppt/slides/*.xml' | grep -o 'name="Ground"' | wc -l)" -eq 2
+          test "$(unzip -p backgrounds.pptx 'ppt/slides/*.xml' | grep -o 'name="Ground color"' | wc -l)" -eq 1
+          if unzip -p backgrounds.pptx 'ppt/notesSlides/*.xml' | grep -q 'engine-ground:'; then echo '::error::a ground line left in the notes'; exit 1; fi
+
       - name: Upload the decks
         uses: actions/upload-artifact@v7
         with:
@@ -363,6 +376,10 @@ jobs:
             decks/movies/movies.html
             decks/movies/movies.pdf
             decks/movies/movies/
+            decks/backgrounds/backgrounds.pptx
+            decks/backgrounds/backgrounds.html
+            decks/backgrounds/backgrounds.pdf
+            decks/backgrounds/grounds/
           if-no-files-found: error
           retention-days: 14
 

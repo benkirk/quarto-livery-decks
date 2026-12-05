@@ -181,7 +181,7 @@ pick.
   (#169–#175).
 - **If output could move**, capture it before and after and compare, by what can move:
   `tests/parity.sh baseline` on `origin/main` and `check` on the branch (every deck of
-  quickstart, sample, fixtures, plots and movies under ncar, cu and nsi; same checkout, same day);
+  quickstart, sample, fixtures, plots, movies and backgrounds under ncar, cu and nsi; same checkout, same day);
   `make measure` in `decks/quickstart` when a composition drawer changes; `tests/parity-latex.sh
   baseline|check` for the LaTeX side; a Sass change is screenshotted slide by slide before and
   after (CLAUDE.md "revealjs (HTML) theme"). Keep throwaway capture scripts in the scratchpad,

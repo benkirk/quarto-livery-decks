@@ -1,0 +1,93 @@
+---
+title: "Backgrounds in the Livery"
+subtitle: "A content slide's ground: the livery's, none, a color or a picture of your own"
+author: "Your Name, Your Lab"
+date: last-modified
+---
+
+## The livery's ground
+
+- A content slide wears the livery's ground, its picture or its waves, as this one does
+- `background-image:` and `background-color:` replace it, for a whole deck or for one slide
+- The title, its rule, the marks, the page number and a marking stay on every ground
+
+::: notes
+Covers, dividers and the closing slide always keep the livery's look; only content slides take a
+ground of their own.
+:::
+
+## The two keys
+
+```yaml
+---
+background-image: none        # every content slide: no picture, no waves
+background-color: surface     # a role, or a hex: "#F4F1EA"
+---
+
+## A slide of its own {background-image="images/site.jpg"}
+## The livery's, back {background-image=livery}
+```
+
+## Nothing behind the numbers {background-image=none}
+
+| Key                | Value          | The slide shows                                     |
+|:-------------------|:---------------|:----------------------------------------------------|
+| `background-image` | `none`         | the livery's background color, no picture, no waves |
+| `background-image` | a file         | the picture, covering the slide, centered           |
+| `background-color` | a role or hex  | that color, and a picture over it                   |
+| `background-image` | `livery`       | the livery's own ground: on one slide of a deck's   |
+
+::: note
+A slide dense with numbers reads best on nothing at all.
+:::
+
+## A quiet color {background-color=surface}
+
+- `surface` is the livery's own quiet tint, light or dark
+- A role follows the livery; a hex is the same under every livery
+- The text keeps the livery's colors: `make` warns of a ground they read on at under 3:1
+
+## A photo, washed {background-image="grounds/hurricane-wash.jpg"}
+
+- Hurricane Helene from the Space Station, mixed 75% toward the slide's background
+- The livery's text reads on it: toward white on a light livery, toward black on a dark one
+- `make_grounds.py` beside this deck is the recipe, a dozen lines of Pillow
+
+::: notes
+The picture is cropped to cover the slide and centered, so a 16:9 photo fills it whole and a 3:2 one
+loses a strip at the top and the bottom.
+:::
+
+## Boxes keep their fill {background-image="grounds/hurricane-wash.jpg"}
+
+:::: {.columns}
+::: {.column .card}
+### NONE
+[`background-image: none`]{.sub}
+
+The livery's background color: for a slide of numbers.
+:::
+::: {.column .card}
+### A COLOR
+[`background-color: surface`]{.sub}
+
+A role or a hex: a quiet section of a deck.
+:::
+::: {.column .card .pick}
+### A PICTURE
+[`background-image: <file>`]{.sub}
+
+Washed, so the text reads: a mood behind the words.
+:::
+::::
+
+## The photo whole is a feature slide {.feature background-image="images/hurricane.jpg"}
+
+A dark photo shown whole: the `.feature` slide puts the title on its bar and the text on a panel.
+
+## Choosing a ground
+
+- A light livery's dark text needs a light ground; a dark photo is a feature slide
+- A dark slide on a light livery is `{.brand-dark}`: it swaps the text's colors and keeps its own ground
+- A `.full` slide keeps its own too; both warn of a background attribute and ignore it
+- docs/authoring.md "Backgrounds" has every rule

@@ -169,7 +169,10 @@ background-image: none          # every content slide: no livery picture, no wav
   the deck's setting; covers, dividers and the closing slide keep the livery's.
 - A picture that is missing is warned of, and the livery's ground stays.
 
-`decks/fixtures/ground.qmd` shows each case. In LaTeX: `\engineground{none}` in the preamble and
+The cookbook `decks/backgrounds/` shows each form under any livery, with the good practice: a
+table on nothing at all, a role's color, and a photo washed toward the slide's background by its
+`make_grounds.py` (a dozen lines of Pillow: the way to make a quiet ground of your own photo, toward
+white on a light livery and black on a dark one), the same photo whole on a `.feature` slide. In LaTeX: `\engineground{none}` in the preamble and
 the `engineground=` frame key ([latex/authoring.md](../latex/authoring.md)).
 
 ## Linked images
