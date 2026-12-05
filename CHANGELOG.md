@@ -51,6 +51,8 @@ A release's entry is written here before its tag is pushed, and becomes its note
   is about 4.9 MB, and a deck with no diagram and no pictures of its own about 1.9 MB under ncar.
   The slide menu now wears the livery's face. Build it with `make`: a bare `quarto render` skips
   the last step. docs/formats.md "A self-contained deck".
+- **`make site`'s index page wears the WOFF2 faces too**: it copied the livery's TTFs to `fonts/`
+  (ncar: 0.8 MB) beside decks that no longer load them.
 - **Diagrams as pictures in HTML, when a deck asks** (#184): `mermaid-format: png` under
   `format: engine-revealjs:` draws the diagrams as the pictures pptx and PDF carry, without the
   2.75 MB of mermaid.js. They are sized as pptx sizes them and turned to the dark on a dark livery,

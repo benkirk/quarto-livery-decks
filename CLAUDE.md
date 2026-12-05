@@ -226,7 +226,7 @@ and the image's smoke test a bare directory with no Makefile at all (`make -f
   livery's highlight theme (`_livery/build/livery.theme`) like HTML and PDF.
 - **Publishing**: `make site` gathers the HTML decks into `_site/` (one shared
   `libs/`, `images/`, `SITE_EXTRA` directories, an index from `site_index.py` in
-  the livery's colors with its fonts copied to `fonts/`;
+  the livery's colors with its fonts' WOFF2 copies in `fonts/`;
   `SITE_NOINDEX=1` marks every page noindex) and `make publish` force-pushes it
   as the one commit on `PUBLISH_BRANCH` (gh-pages) under `PUBLISH_PREFIX`.
   docs/other-repos.md "Publishing the HTML decks". The root `make site` is this repository's own:
@@ -582,7 +582,7 @@ and the image's smoke test a bare directory with no Makefile at all (`make -f
   livery's face), and of any family nothing names, written back in pandoc's encoding (every byte
   but a letter or digit percent-encoded); Quarto embeds after its postprocessors, so no filter
   can. `common/utils/html_weight.py` reports a self-contained deck's bytes (`--strict`: a payload
-  inlined twice, an unused face); CI holds `decks/fixtures/embed.html` to 3 MB.
+  inlined twice, a face `html_post.unused()` would drop, the one rule both read); CI holds `decks/fixtures/embed.html` to 3 MB.
 - **Theme options** (`themeoptions:` in a deck's front matter) are added to the
   shared list in `common/_quarto.yml` under Quarto 1.11, which combines an inherited list with a
   document's (the deck's come last, so its value for a key wins: `fonts=brand` over the shared

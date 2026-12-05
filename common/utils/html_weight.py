@@ -7,8 +7,9 @@ Prints the file's bytes by kind: each embedded file (a data: URI, and those insi
 stylesheet) by its type, the inline scripts and styles, and the rest of the page, with the largest
 payloads and any payload inlined more than once. --strict fails (exit 1) on a payload of 1 KB or
 more inlined twice (a stylesheet naming one file in two url()s: livery_build.css_files_once()) or
-an @font-face whose family nothing else names (html_post.py drops those); --budget fails a file
-over that many MB. Only Python's standard library."""
+an @font-face nothing draws, by the engine's own rule (html_post.unused(), which `make html`
+drops them by: reveal's default face, and a family nothing else names); --budget fails a file
+over that many MB. Only Python's standard library and the engine's html_post.py."""
 
 import argparse
 import base64
@@ -19,8 +20,10 @@ import sys
 import urllib.parse
 from pathlib import Path
 
+sys.path.append(str(Path(__file__).resolve().parents[2] / "_extensions" / "engine"))
+import html_post  # noqa: E402  (the engine's HTML post-render step: its rule of an unused face)
+
 URI = re.compile(r"data:(?P<mime>[a-z]+/[\w+.-]+)(?P<meta>(?:;[\w=-]+)*),(?P<data>[^\"')\s]*)")
-FACE = re.compile(r"@font-face\s*\{[^{}]*\}")
 MIN_DUP = 1024
 
 
@@ -45,12 +48,9 @@ def walk(text: str, seen: dict, by_kind: collections.Counter, depth: int = 0) ->
 
 
 def unused_faces(html: str) -> list[str]:
-    """Families an embedded @font-face declares that nothing outside the faces names."""
-    css = [payload(m).decode("utf-8", "replace") for m in URI.finditer(html) if m["mime"] == "text/css"]
-    faces = [f for c in css for f in FACE.findall(c)]
-    named = URI.sub("", html) + "\n".join(URI.sub("", FACE.sub("", c)) for c in css)
-    fams = {re.search(r"font-family:\s*['\"]?([^;'\"}]+)", f).group(1).strip() for f in faces if "font-family" in f}
-    return sorted(f for f in fams if not re.search(re.escape(f), named))
+    """Families an embedded @font-face declares that nothing draws: html_post.py's own rule, so a
+    deck `make html` built has none, and one a bare `quarto render` wrote names what it would drop."""
+    return sorted(html_post.unused(html, html_post.sheets(html)))
 
 
 def main(argv=None) -> int:
@@ -82,7 +82,7 @@ def main(argv=None) -> int:
     for n, size, mime in dups:
         print(f"  inlined {n} times: {mime}, {size / 1e3:.0f} KB each")
     for f in faces:
-        print(f"  an @font-face nothing names: {f}")
+        print(f"  an @font-face nothing draws: {f}")
     bad = 0
     if a.strict and (dups or faces):
         bad = 1

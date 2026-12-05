@@ -1,5 +1,5 @@
 """html_weight.py, what a self-contained deck weighs and where (#184): a payload inlined twice and an
-@font-face nothing names fail --strict, a file over --budget fails, a clean one passes."""
+@font-face nothing draws (html_post.py's rule) fail --strict, a file over --budget fails, a clean one passes."""
 
 import base64
 import subprocess
@@ -37,8 +37,23 @@ def test_strict(tmp_path):
            f" .a {{ background: url(data:image/png;base64,{LOGO}); }} .b {{ background: url(data:image/png;base64,{LOGO}); }}")
     r = weigh(tmp_path, f"<html><head>{css_link(css)}</head></html>", "--strict")
     assert r.returncode == 1
-    assert "inlined 2 times: image/png" in r.stdout and "an @font-face nothing names: Source Sans Pro" in r.stdout, r.stdout
+    assert "inlined 2 times: image/png" in r.stdout and "an @font-face nothing draws: Source Sans Pro" in r.stdout, r.stdout
     assert weigh(tmp_path, f"<html><head>{css_link(css)}</head></html>").returncode == 0, "a report without --strict"
+
+
+def test_strict_is_html_posts_rule(tmp_path):
+    """What --strict calls an unused face is what html_post.py drops (one rule, html_post.unused()):
+    reveal's default face fails even where a rule names it, as Quarto's own stylesheets do in a
+    deck a bare `quarto render` wrote; once html_post.py has run, the deck passes."""
+    css = (f"@font-face {{ font-family: 'Source Sans Pro'; src: url(data:font/ttf;base64,{FONT}); }}"
+           f"@font-face {{ font-family: 'Poppins'; src: url(data:font/woff2;base64,{FONT}); }}"
+           " .reveal { font-family: Poppins; } .slide-menu-wrapper { font-family: 'Source Sans Pro'; }")
+    html = f"<html><head>{css_link(css)}</head></html>"
+    r = weigh(tmp_path, html, "--strict")
+    assert r.returncode == 1 and "an @font-face nothing draws: Source Sans Pro" in r.stdout, r.stdout
+    subprocess.run([sys.executable, str(ROOT / "_extensions" / "engine" / "html_post.py"), str(tmp_path / "deck.html")], check=True)
+    r = subprocess.run([sys.executable, str(TOOL), str(tmp_path / "deck.html"), "--strict"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout
 
 
 def test_budget(tmp_path):

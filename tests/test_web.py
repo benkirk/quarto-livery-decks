@@ -4,8 +4,11 @@ its largest display width, livery.css naming the copies, and the stamp `livery b
 compares."""
 
 import json
+import os
 import re
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 from PIL import Image
@@ -90,3 +93,19 @@ def test_flavor_wears_its_parents_fonts(tmp_path):
     font = web["../ncar/fonts/Poppins-Bold.ttf"]
     assert font["file"] == "../ncar/build/web/Poppins-Bold.woff2", font
     assert not any(p.suffix == ".woff2" for p in (d / "build" / "web").glob("*")), "a parent's font copied into the flavor"
+
+
+def test_site_index_wears_the_copies(tmp_path):
+    """`make site`'s index page (site_index.py) copies the base family's WOFF2 copies to fonts/ and
+    names them, as the decks beside it do: ncar's own, and a flavor's from its parent's build."""
+    (tmp_path / "talk.qmd").write_text("---\ntitle: Talk\n---\n")
+    for name in ("ncar", "ucar"):
+        site = tmp_path / name
+        r = subprocess.run([sys.executable, str(ROOT / "common" / "utils" / "site_index.py"), "--out", str(site), "talk"],
+                           cwd=tmp_path, env={**os.environ, "LIVERY_DIR": str(ROOT / "liveries" / name)},
+                           capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr[-400:]
+        copied = sorted(p.name for p in (site / "fonts").iterdir())
+        assert copied and all(n.endswith(".woff2") for n in copied), f"{name}: {copied}"
+        page = (site / "index.html").read_text()
+        assert page.count(' format("woff2")') == len(copied) and "url(fonts/Poppins-Regular.woff2)" in page, name

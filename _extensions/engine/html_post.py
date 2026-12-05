@@ -44,8 +44,15 @@ def encode(meta: str, css: str, like: str) -> str:
     return "".join(chr(b) if b in safe or (b < 128 and chr(b).isalnum()) else f"%{b:02X}" for b in css.encode("utf-8"))
 
 
+def sheets(html: str) -> list[tuple[re.Match, str]]:
+    """Each embedded stylesheet of the page: its match (meta, data) and its text."""
+    return [(m, decode(m["meta"], m["data"])) for m in SHEET.finditer(html)]
+
+
 def unused(html: str, sheets: list[tuple[re.Match, str]]) -> set[str]:
-    """The families to drop: REPLACED, and those no rule, style or script outside the faces names."""
+    """The families to drop: REPLACED, and those no rule, style or script outside the faces names.
+    The one rule of what a self-contained deck never draws: common/utils/html_weight.py --strict
+    fails a deck that still carries one of them."""
     page = DATA.sub("", SHEET.sub("", html))
     named = page + "\n".join(DATA.sub("", FACE.sub("", css)) for _, css in sheets)
     families = {family(f) for _, css in sheets for f in FACE.findall(css)}
@@ -54,14 +61,14 @@ def unused(html: str, sheets: list[tuple[re.Match, str]]) -> set[str]:
 
 def post(path: Path) -> None:
     html = path.read_text(encoding="utf-8")
-    sheets = [(m, decode(m["meta"], m["data"])) for m in SHEET.finditer(html)]
-    if not sheets:
+    embedded = sheets(html)
+    if not embedded:
         return   # not self-contained
-    drop = unused(html, sheets)
+    drop = unused(html, embedded)
     if not drop:
         return
     out, at, n = [], 0, 0
-    for m, css in sheets:
+    for m, css in embedded:
         if encode(m["meta"], css, m["data"]) != m["data"]:   # a stylesheet this cannot write back as it was
             print(f"html_post: {path.name}: a stylesheet left as it is (its encoding is not pandoc's)", file=sys.stderr)
             continue
