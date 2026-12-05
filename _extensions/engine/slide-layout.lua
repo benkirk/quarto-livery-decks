@@ -15,7 +15,7 @@
 -- notes line of its own, `engine-details: hide` (or `show`, the deck's `details: show`), for
 -- pptx_steps/details.py. A content slide with a deck's own ground (C.grounds(): background-image:,
 -- background-color:, a slide's own) gets `engine-ground: none` or `engine-ground: src=<path>` (deck-
--- relative, white space, `=` and `%` percent-encoded), ` color=<RRGGBB>` after either, for
+-- relative, C.encode_src()'d), ` color=<RRGGBB>` after either, for
 -- slide_layout.py; its attributes are off the heading, so pandoc writes no <p:bg> of its own.
 
 if not quarto.doc.is_format("pptx") then
@@ -116,11 +116,9 @@ local function watermark_meta(meta, livery)
   meta["engine-watermark"] = pandoc.MetaString(t and pandoc.utils.stringify(t) or "none")
 end
 
--- a ground's notes line (C.grounds()): its picture's path percent-encoded where it would break the line's
--- words (white space, `=`) or decode wrongly (`%`); slide_layout.py decodes it once
+-- a ground's notes line (C.grounds()): its picture's path C.encode_src()'d, which slide_layout.py decodes
 local function ground_line(g)
-  local src = g.image == "none" and "none"
-    or ("src=" .. g.image:gsub("[%s=%%]", function(c) return string.format("%%%02X", c:byte()) end))
+  local src = g.image == "none" and "none" or ("src=" .. C.encode_src(g.image))
   return "engine-ground: " .. src .. (g.color and (" color=" .. g.color:sub(2)) or "")
 end
 

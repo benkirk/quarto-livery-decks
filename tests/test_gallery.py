@@ -164,6 +164,20 @@ def test_latex_file(tmp_path):
     assert plain == "pics/my pic.jpg"
 
 
+def test_one_path_encoder(tmp_path):
+    """A path in a pptx marker or notes line is C.encode_src()'s word (white space, `=`, `%`, `⟦`,
+    `⟧` encoded), which the steps' unquote() turns back into the path; grid-pptx.lua, movie-pptx.lua
+    and slide-layout.lua call it and write no encoder of their own."""
+    from urllib.parse import unquote
+    paths = ["pics/my pic.jpg", "a=b.png", "100%41.png", "⟦odd⟧\tname.jpg", "plain/x.png"]
+    body = "for line in io.lines() do io.write(C.encode_src(line) .. \"\\n\") end\n"
+    words = lua_common(tmp_path, body, "\n".join(paths) + "\n")[0].splitlines()
+    for path, word in zip(paths, words, strict=True):
+        assert not re.search(r"[\s=⟦⟧]", word) and unquote(word) == path, (path, word)
+    for f in ("grid-pptx.lua", "movie-pptx.lua", "slide-layout.lua"):
+        assert '%%%02X' not in (ENGINE / f).read_text(), f"{f} encodes a path by its own gsub"
+
+
 def test_size_attributes_dropped(tmp_path):
     """A per-image width= or height= goes: the cell sizes the picture."""
     (g,), _ = read(tmp_path, "::: {.gallery}\n![A](g1.png){width=50% height=2in}\n\n![](g2.png){width=300}\n:::\n")

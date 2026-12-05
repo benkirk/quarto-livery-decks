@@ -1100,6 +1100,14 @@ local function decode_src(src)
   return (src:gsub("%%(%x%x)", function(h) return string.char(tonumber(h, 16)) end))
 end
 
+-- A file path as one word of a pptx marker or notes line (grid-pptx.lua, movie-pptx.lua,
+-- slide-layout.lua): percent-encoded where it would break the word (white space, `=`, `⟦`, `⟧`) or
+-- decode wrongly (`%`); the steps' unquote() is its twin. A path, not a src: decode_src() one first.
+local function encode_src(path)
+  return (path:gsub("[%s=%%]", function(c) return string.format("%%%02X", c:byte()) end)
+    :gsub("⟦", "%%E2%%9F%%A6"):gsub("⟧", "%%E2%%9F%%A7"))
+end
+
 -- Movies (`![Caption](movies/vortex.mp4){poster= href= autoplay=false loop=false muted=false poster-time=}`,
 -- docs/authoring.md "Movies"): an image whose source is a movie. movie() reads one the same for every
 -- format: { src, mime, poster, href, autoplay, loop, muted, time }, the paths decoded. autoplay, loop and
@@ -1575,7 +1583,7 @@ return {
   cell_figure = cell_figure, latex_figure = latex_figure, text_after_shape = text_after_shape, grid_draws = grid_draws, base64 = base64, simple_table = simple_table, tabled_row = tabled_row,
   composed_kind = composed_kind, unwrap_galleries = unwrap_galleries,
   grounds = grounds, deck_ground = deck_ground, ground_color = ground_color,
-  latex_file = latex_file, is_rendered = is_rendered, decode_src = decode_src,
+  latex_file = latex_file, is_rendered = is_rendered, decode_src = decode_src, encode_src = encode_src,
   is_movie = is_movie, movie = movie, strip_movie_attrs = strip_movie_attrs, ensure_poster = ensure_poster,
   movie_stand_in = movie_stand_in, file_exists = file_exists,
 }
