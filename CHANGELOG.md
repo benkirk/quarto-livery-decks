@@ -27,6 +27,28 @@ A release's entry is written here before its tag is pushed, and becomes its note
 - **A card's text is on top in PowerPoint**: a card's hairline border (a picked card's outline)
   lay over the whole card inside its group, so a click on the text hit the border. It now sits
   under the text, still drawn over the card's fill and head band; the card stays one group.
+- **A self-contained HTML deck is less than half the size** (#184): a deck built with
+  `embed-resources: true` was 99% framework (10.4 MB for 18 slides of text). Now the livery's
+  stylesheet names each logo and photo once (ncar's white logo was inlined eight times), the faces
+  go as WOFF2 and the logos at twice the width they are shown at, and `make html` drops the face
+  Quarto's reveal theme always brings and the engine never draws (Source Sans Pro, 3 MB). That deck
+  is about 4.9 MB, and a deck with no diagram and no pictures of its own about 1.9 MB under ncar.
+  The slide menu now wears the livery's face. Build it with `make`: a bare `quarto render` skips
+  the last step. docs/formats.md "A self-contained deck".
+- **Diagrams as pictures in HTML, when a deck asks** (#184): `mermaid-format: png` under
+  `format: engine-revealjs:` draws the diagrams as the pictures pptx and PDF carry, without the
+  2.75 MB of mermaid.js. They are sized as pptx sizes them and turned to the dark on a dark livery,
+  and wear mermaid's default theme, not the livery's colors and face (the trade). Live mermaid
+  stays the default.
+- **`html_weight.py`** (`common/utils/`) prints where a self-contained deck's bytes go.
+
+### Liveries
+
+- **`livery build` writes `build/web/`**, the HTML's own copies: every bundled font as WOFF2 (in
+  the build of the livery that owns the file, so a flavor names its parent's) and each logo the
+  HTML shows at twice its largest display width. Its stamps are in `livery.json` `web`, which
+  `livery build --check` compares. A livery of your own: run `livery build <dir>` and commit
+  `build/web/` with the rest of `build/`. The build needs `brotli` (in the conda env and the image).
 
 ## [26.11.2] - 2026-11-13
 

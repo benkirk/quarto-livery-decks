@@ -79,6 +79,9 @@ probes for a system copy
   slide's own text color, on a `{.brand-dark}` slide on-dark, so it reads on every field. A
   livery may set default text every deck under it shows; `watermark: none` drops it. A box
   placed on its own (a `{.full}` figure, a photo slide's panel) covers it.
+- `embed-resources: true` and `chalkboard: false` under `format: engine-revealjs:` make the HTML
+  one self-contained file, and `mermaid-format: png` there draws its diagrams as pictures, without
+  mermaid.js: [formats.md "A self-contained deck"](formats.md#a-self-contained-deck).
 - `mathfont=stix` (or `lm`, `pagella`, `sans`, `fira`, `poppins`, any
   OpenType math font) changes the math font; the default is New Computer
   Modern Math, scaled to sit with the text font. Quarto's own `mathfont:` key

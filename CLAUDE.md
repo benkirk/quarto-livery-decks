@@ -15,7 +15,9 @@ history (#57; `git log --follow` reaches back through it); it generalizes
 `benkirk/NCAR_beamer_template`, which is untouched and no longer cherry-picked from (port a fix
 by hand). Each brand is a **livery** directory under `liveries/` (`ncar`, `ucar`,
 `ucp`, `ncarucar`, `cu`, `nsi`, `nasa`, `nasa-dark`, `nasa-jsc-eg`, `nasa-ccp`), built by
-`livery build` into `build/livery.{json,sty,css,theme,mplstyle,gp}`. `livery.yml` starts with `schema: 1` and is
+`livery build` into `build/livery.{json,sty,css,theme,mplstyle,gp}` and `build/web/` (the HTML's copies: every bundled
+font as WOFF2, in the build of the livery that owns it, and the logos at twice their display width;
+stamped in `livery.json` `web`, which `--check` compares, not the copies' bytes; `brotli` in the env). `livery.yml` starts with `schema: 1` and is
 validated against `_extensions/engine/livery.schema.json` (`livery_schema.py`; an unknown key or an
 out-of-range value fails the build with its path); `liveries/REFERENCE.md` is generated from the
 schema (`livery schema --doc`; `tests/test_schema.py` holds it current). A key is renamed only with Ben's
@@ -561,7 +563,14 @@ and the image's smoke test a bare directory with no Makefile at all (`make -f
   the frame's content area; cap it with `{height="72%" fig-align="center"}`
   (pptx ignores the attribute and fits the placeholder anyway).
 - **HTML** is `--to engine-revealjs`, from the same extension (see
-  "revealjs (HTML) theme" below).
+  "revealjs (HTML) theme" below). The recipe then runs the engine's `html_post.py` (stdlib only):
+  in a self-contained deck (`embed-resources`, docs/formats.md "A self-contained deck") it drops
+  every embedded `@font-face` of reveal's default face, Source Sans Pro (Quarto's `quarto.scss`
+  imports it into every reveal theme; the scss sets the slide menu, its one other user, in the
+  livery's face), and of any family nothing names, written back in pandoc's encoding (every byte
+  but a letter or digit percent-encoded); Quarto embeds after its postprocessors, so no filter
+  can. `common/utils/html_weight.py` reports a self-contained deck's bytes (`--strict`: a payload
+  inlined twice, an unused face); CI holds `decks/fixtures/embed.html` to 3 MB.
 - **Theme options** (`themeoptions:` in a deck's front matter) are added to the
   shared list in `common/_quarto.yml` under Quarto 1.11, which combines an inherited list with a
   document's (the deck's come last, so its value for a key wins: `fonts=brand` over the shared
@@ -628,7 +637,7 @@ and the image's smoke test a bare directory with no Makefile at all (`make -f
 - **Several decks in one directory**: set `DECKS := a b c` before the include;
   each `<name>.qmd` builds `<name>.{pptx,html,pdf}`. They share one `.quarto/`
   cache, so `Make.common` is `.NOTPARALLEL`. `decks/fixtures/` is such a directory:
-  `photo` (a `titlegraphic:` title), `light` (`title=light`), `small` and `draft` (`watermark:`) on one `_body.qmd`, `details` (the details slides, a body of its own) and `shapes` (what pandoc's pptx writer and the checks got wrong, #178), in
+  `photo` (a `titlegraphic:` title), `light` (`title=light`), `small` and `draft` (`watermark:`) on one `_body.qmd`, `details` (the details slides, a body of its own), `shapes` (what pandoc's pptx writer and the checks got wrong, #178) and `embed` (a self-contained HTML deck with `mermaid-format: png`, weighed by CI), in
   CI and in `parity.sh` (which snapshots every deck of `DECKS`, PDF pages included, under
   ncar, cu and nsi).
 - **Installed brand fonts**: a livery may name a proprietary face (`installed-fonts`, cu:
@@ -960,9 +969,11 @@ bit while building it:
   slide. The waves are inline SVG in slide pixels, drawn by the Lua filter.
 - **`url()`s go in the livery's generated `build/livery.css`, never the scss.** The
   scss compiles into `libs/revealjs/dist/theme/`, where relative URLs break; the
-  livery's css is an HTML dependency whose resources (its fonts and logos) are
-  copied beside it and inlined under `embed-resources`. Web logos are
-  separate RGB files: the PDF lockups are CMYK and convert off-color.
+  livery's css is an HTML dependency whose resources (its fonts and logos, their `build/web/`
+  copies where they have one) are copied beside it and inlined under `embed-resources`, once per
+  `url()`: so `css_files_once()` names each file once (`--engine-file-<slug>` on `html:root`,
+  every rule a `var()`; an `@font-face` src takes no `var()`), and `test_css_files_once` holds it.
+  Web logos are separate RGB files: the PDF lockups are CMYK and convert off-color.
 - **`hash-type: number` strips `#title-slide`**: target `.engine-title`.
 - **`?print-pdf` moves slides into `.pdf-page` and forces `padding: 0
   !important`**: use descendant selectors (`section.slide`, not
@@ -1012,7 +1023,9 @@ bit while building it:
 ## Mermaid diagrams
 
 - ```{mermaid} blocks render to PNG at build time through a headless browser
-  (pptx and PDF; the HTML deck draws them live, in brand colors and Poppins);
+  (pptx and PDF; the HTML deck draws them live, in brand colors and Poppins, unless it sets
+  `mermaid-format: png`: then the same picture, sized by `engine-plots.lua`'s `diagram_inches()` at
+  the canvas scale and turned by `diagram-dark.lua` as in pptx);
   size with `%%| fig-width` (≈10 full-bleed, ≈5 in a column). Labels render in
   Trebuchet MS (mermaid's default theme font), not Poppins — diagrams are baked
   images, outside the template's font machinery.
@@ -1087,7 +1100,8 @@ bypassed, which is why the activation is `ENV`): `sample` (front matter on line 
 `livery build --check`, the sample deck in every format with its theme greps and its notes and
 captions check, the sample's `make qa`, quickstart and fixtures `all` with every notes slide's
 `clrMapOvr` checked, the plots deck's `qa` with its SVG, pptx-media and `pdffonts` greps, the movies
-deck's `qa` with its codec, `<video>`, `p14:media` and timing greps), `consumer` (the submodule layout, `docs/other-repos.md`, plus `make site`), `reusable`
+deck's `qa` with its codec, `<video>`, `p14:media` and timing greps, the `embed` fixture weighed by
+`html_weight.py --strict --budget 3`), `consumer` (the submodule layout, `docs/other-repos.md`, plus `make site`), `reusable`
 (`build-decks.yaml` on the quickstart), `site` and `pages` (the root `make site` to GitHub Pages: tags only, and only under `vars.PAGES == 'on'`), `latex` (the engine's `tests/`, then `latex`'s starter, examples,
 variants and the demo's HTML, with the Poppins and math-font `pdffonts` checks), and `livery`,
 one per directory under `liveries/` (a new
