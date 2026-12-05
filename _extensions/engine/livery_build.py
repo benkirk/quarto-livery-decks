@@ -81,6 +81,9 @@ W, H = 1600, 900   # revealjs slide pixels (engine-revealjs.scss)
 # art.<kind> files: backgrounds per slide kind, and titlegraphic, the title photo a deck sets none of
 ART_KINDS = ("title", "title-light", "section", "closing", "content", "titlegraphic")
 COMP_ART = ("title", "title-light", "section", "closing", "content")   # the kinds a composition's art names
+# the bands of art.content that are furniture (art.content-bands), kept under a deck's own ground: header, the
+# strip above the body (to frametitle.body); footer, the strip under it (from geometry.body-bottom)
+CONTENT_BANDS = ("header", "footer")
 # the title slide's composition (title: in livery.yml) when it is the band: fractions of the slide,
 # roles for the colors; its strip wears marks.<field>
 BAND = {"top": 0.27, "bottom": 0.72, "split": 0.62, "band": "primary", "field": "dark", "field-text": "background"}

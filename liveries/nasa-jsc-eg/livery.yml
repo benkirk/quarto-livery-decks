@@ -65,6 +65,7 @@ frametitle:
 art:
   title: art/title.jpg      # the cover: starfield, the yellow band, the lab photo, the division patch
   content: art/content.jpg  # starfield, the title band, the glow behind the insignia
+  content-bands: [header, footer]   # the band and glow, and the tick by the page number, under a deck's own ground
   title-light: art/title-light.jpg   # the template's light cover: the band and photo on white
   closing: art/closing.jpg  # starfield, the division patch centered, the rule beside the insignia
   section: art/closing.jpg  # the template's dividers are its closing layout ("Backup")

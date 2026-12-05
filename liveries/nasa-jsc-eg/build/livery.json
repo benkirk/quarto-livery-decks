@@ -2,6 +2,10 @@
   "art": {
     "closing": "art/closing.jpg",
     "content": "art/content.jpg",
+    "content-bands": [
+      "header",
+      "footer"
+    ],
     "section": "art/closing.jpg",
     "title": "art/title.jpg",
     "title-light": "art/title-light.jpg",

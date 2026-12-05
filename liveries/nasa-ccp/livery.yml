@@ -86,6 +86,7 @@ art:
   title: art/title.jpg      # the banner: Dragon, Starliner and the station over the sky (insignia out)
   closing: art/title.jpg
   content: art/content.jpg  # the title bar (its insignia the top-right mark)
+  content-bands: [header]   # the bar stays under a deck's own ground (background-image:)
   section: art/section.jpg  # the bar and the slate band fading to white under it
   titlegraphic: null        # the cover is the banner, not nasa's Earth limb
 

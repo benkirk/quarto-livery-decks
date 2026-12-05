@@ -5,7 +5,8 @@
 -- same in every format: the slide walk, breaks and kinds, the layout classes, the footnotes and
 -- citations, the details slides, a .full slide's parts, the sections and dividers, the cards, strips, status lists,
 -- rails, quotes, galleries and the agenda, a grid cell's picture or table, a movie and its poster,
--- the theme options, the livery, the deck's marking strips, watermark and cover fine print. What a format does with the
+-- the theme options, the livery, the deck's marking strips, watermark and cover fine print, the
+-- content slides' grounds. What a format does with the
 -- result stays in its filter: the drawers (wrap_layout, hoist_footnotes, size_plots, the cards,
 -- strips, rails, galleries, quotes and the agenda's rows, the tail of every slide).
 
@@ -1350,6 +1351,118 @@ local function top_galleries(blocks, who, draw)
                    function(b) return gallery_items(b, who) end, draw, who, "pictures")
 end
 
+-- The content slides' ground (#background-image): what lies behind a content slide's furniture, the
+-- livery's art.content picture and its waves by default. The deck's `background-image: none | <file>`
+-- and `background-color: <role | blend | hex>` set every content slide's; a content slide's heading
+-- attributes {background-image=...} and {background-color=...} set its own over the deck's, and
+-- {background-image=livery} gives it back the livery's whole ground (the deck's color too). A picture
+-- is drawn cover-fit and centered, over the color when one is set; a color alone is the ground in that
+-- color (none: the livery's background). The livery's furniture bands (livery.json art.bands: the parts
+-- of its picture that are the brand's, the title band, a footer) are drawn over either, in every format.
+-- Content slides only: a .feature slide's background-image is its photo (left on the heading for the
+-- feature's drawers), covers, dividers and the closing slide are untouched, and a .full slide or a light
+-- livery's .brand-dark slide (their own grounds) ignores the slide's attributes, warned, and the deck's.
+local GROUND_ATTRS = { "background-image", "background-color" }
+
+-- A ground color as "#RRGGBB": a livery role, a blend, or a hex (#rrggbb, rrggbb); nil and warned
+-- for anything else (where: the key, for the warning).
+local function ground_color(v, livery, who, where)
+  local hex = (livery.roles or {})[v] or (livery.blends or {})[v]
+  if not hex and v:match("^#?%x%x%x%x%x%x$") then hex = (v:sub(1, 1) == "#" and v or ("#" .. v)) end
+  if not hex then
+    warn(who .. ": " .. where .. " \"" .. v .. "\" is not a role, a blend or a hex color; ignored")
+    return nil
+  end
+  return hex:upper()
+end
+
+-- WCAG's contrast ratio of two "#RRGGBB" colors.
+local function contrast(a, b)
+  local function lum(h)
+    local c = {}
+    for i = 0, 2 do
+      local v = tonumber(h:sub(2 + 2 * i, 3 + 2 * i), 16) / 255
+      c[i + 1] = v <= 0.03928 and v / 12.92 or ((v + 0.055) / 1.055) ^ 2.4
+    end
+    return 0.2126 * c[1] + 0.7152 * c[2] + 0.0722 * c[3]
+  end
+  local la, lb = lum(a), lum(b)
+  return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05)
+end
+
+-- One side's values (the deck's metadata, or a heading's attributes) read: { image = "none" | "livery" |
+-- <path> | nil, color = "#RRGGBB" | nil }. A missing picture is warned of and dropped (the livery's
+-- ground, or the color, stands); a color the text reads poorly on (under 3:1 against the foreground)
+-- is warned of: the body keeps the livery's text colors ({.brand-dark} is the dark slide).
+local function ground_values(image, color, livery, who, where)
+  local g = {}
+  if image and image ~= "" then
+    if image == "none" or image == "livery" or file_exists(image) then
+      g.image = image
+    else
+      warn(who .. ": " .. where .. "background-image " .. image .. " not found; the livery's ground stands")
+    end
+  end
+  if color and color ~= "" then
+    g.color = ground_color(color, livery, who, where .. "background-color")
+    local fg = livery.roles and livery.roles.foreground
+    if g.color and fg and contrast(g.color, fg:upper()) < 3 then
+      warn(who .. ": " .. where .. "background-color " .. color .. " is under 3:1 against the text color "
+        .. fg .. "; the text keeps the livery's colors ({.brand-dark} is the dark slide)")
+    end
+  end
+  return g
+end
+
+-- The deck's ground (front matter), read once: { image, color } as ground_values() gives them.
+local function deck_ground(meta, livery, who)
+  local function str(k) return meta[k] ~= nil and pandoc.utils.stringify(meta[k]) or nil end
+  local g = ground_values(str("background-image"), str("background-color"), livery, who, "")
+  if g.image == "livery" then g.image = nil end
+  return g
+end
+
+-- The deck's content slides' grounds (the one walk every format uses): each slide-level heading's
+-- attributes taken off it (but a .feature slide's, its photo), resolved over the deck's ground, and an
+-- overridden content slide handed to mark(heading, ground), ground = { image = "none" | <path>, color =
+-- "#RRGGBB" | nil } (a color alone: image "none"). Before take_layout(), which takes .brand-dark off.
+local function grounds(blocks, meta, livery, level, who, mark)
+  local deck = deck_ground(meta, livery, who)
+  for _, b in ipairs(blocks) do
+    if b.t == "Header" and b.level == level and not has_class(b, "feature") and not has_class(b, "closing") then
+      local own = false
+      for _, k in ipairs(GROUND_ATTRS) do own = own or b.attributes[k] ~= nil end
+      local name = pandoc.utils.stringify(b.content)
+      local label = name ~= "" and ("\"" .. name .. "\"") or ("#" .. b.identifier)
+      local kind = has_class(b, "full") and "full"
+        or (has_class(b, "brand-dark") and livery.mode ~= "dark" and "brand-dark") or nil
+      local slide = {}
+      if own then
+        if kind then
+          warn(who .. ": a background on the {." .. kind .. "} slide " .. label .. " is ignored (it has its own)")
+        else
+          slide = ground_values(b.attributes["background-image"], b.attributes["background-color"], livery,
+            who, "the slide " .. label .. "'s ")
+        end
+        for _, k in ipairs(GROUND_ATTRS) do b.attributes[k] = nil end
+      end
+      if not kind then
+        local g
+        if slide.image == "livery" then
+          if slide.color then
+            warn(who .. ": the slide " .. label .. "'s background-color is ignored under background-image=livery")
+          end
+        else
+          local image, color = slide.image or deck.image, slide.color or deck.color
+          if image or color then g = { image = image or "none", color = color } end
+        end
+        if g then mark(b, g) end
+      end
+    end
+  end
+  return blocks
+end
+
 -- The slide a heading opens, when it is not a content slide: "feature" or "closing" (the composed
 -- slides, whose bodies are the composition's), "divider" (a heading above the slide level),
 -- "untitled" (no heading: the blocks before the first, or after a rule); nil for a content slide
@@ -1441,6 +1554,7 @@ return {
   is_gallery = is_gallery, gallery_items = gallery_items, para_images = para_images, top_galleries = top_galleries,
   cell_figure = cell_figure, latex_figure = latex_figure, text_after_shape = text_after_shape, grid_draws = grid_draws, base64 = base64, simple_table = simple_table, tabled_row = tabled_row,
   composed_kind = composed_kind, unwrap_galleries = unwrap_galleries,
+  grounds = grounds, deck_ground = deck_ground, ground_color = ground_color,
   latex_file = latex_file, is_rendered = is_rendered, decode_src = decode_src,
   is_movie = is_movie, movie = movie, strip_movie_attrs = strip_movie_attrs, ensure_poster = ensure_poster,
   movie_stand_in = movie_stand_in, file_exists = file_exists,

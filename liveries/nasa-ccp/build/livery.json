@@ -2,6 +2,9 @@
   "art": {
     "closing": "art/title.jpg",
     "content": "art/content.jpg",
+    "content-bands": [
+      "header"
+    ],
     "section": "art/section.jpg",
     "title": "art/title.jpg",
     "titlegraphic": null

@@ -173,6 +173,7 @@ Pictures and curves behind the fields. A path is relative to the livery.
 | `section` | null or path |  | A picture covering section slides' field. (null: none: a flavor unsetting its parent's) |
 | `closing` | null or path |  | A picture covering the closing slide's field (a band livery's default: title's). (null: none: a flavor unsetting its parent's) |
 | `content` | null or path |  | A picture behind every content slide. (null: none: a flavor unsetting its parent's) |
+| `content-bands` | list of `header` \| `footer` | `[]` | The bands of the content picture that are the brand's furniture, kept when a deck brings its own ground (background-image: none or a picture, background-color): header, the strip above the body (to frametitle's body top); footer, the strip under it (from geometry.body-bottom). Needs content. |
 | `titlegraphic` | null or path |  | The cover photo for decks that set none (a deck's titlegraphic: none keeps the plain cover). (null: none: a flavor unsetting its parent's) |
 | `waves` | object |  | The brand's wave lines, drawn by the engine in the roles' colors: bands on the cover, section and closing slides, faint lines behind content slides. |
 
