@@ -1,10 +1,15 @@
 {
   "art": {
+    "bands": {
+      "header": [
+        0,
+        0,
+        1,
+        0.2028
+      ]
+    },
     "closing": "art/title.jpg",
     "content": "art/content.jpg",
-    "content-bands": [
-      "header"
-    ],
     "section": "art/section.jpg",
     "title": "art/title.jpg",
     "titlegraphic": null

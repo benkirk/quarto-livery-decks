@@ -366,6 +366,8 @@ def resolve(d: Path) -> tuple[dict, dict]:
     m, top = g["margin"], out["frametitle"]["body"]
     g["body"] = [m, top, round(1 - 2 * m, 4), round(g["body-bottom"] - top, 4)]
     g["half"] = round((1 - 2 * m - out["boxes"]["columns"]["gap"]) / 2, 4)
+    if "art" in out:   # derived: art.content-bands as art.bands, the boxes at the cuts above
+        out["art"] = content_bands(d.name, out["art"], top, g["body-bottom"])
     b = data.get("bullets")   # list glyphs per level; null keeps each format's own shapes
     out["bullets"] = None if not b else {
         "glyphs": list(b["glyphs"]),
@@ -390,6 +392,21 @@ def resolve(d: Path) -> tuple[dict, dict]:
     scheme.update({k: hex_of(v, ("livery.yml", f"pptx.scheme.{k}")) for k, v in out["pptx"].get("scheme", {}).items()})
     out["pptx"]["scheme"] = scheme
     return out, sources
+
+
+def content_bands(name: str, art: dict, top: float, bottom: float) -> dict:
+    """art with art.content-bands (the yml's list) as art.bands, each declared band's box [x, y, w, h] in slide
+    fractions (y down) at the existing cuts: header from the paper's top to the body's (frametitle.body),
+    footer from geometry.body-bottom to the foot. Every drawer crops the content picture, stretched to the
+    paper, to these boxes over a deck's own ground. A list without art.content fails the build."""
+    art = dict(art)
+    names = art.pop("content-bands", None) or []
+    if names and not isinstance(art.get("content"), str):
+        sys.exit(f"{name}: art.content-bands needs art.content (the picture whose bands they are)")
+    boxes = {"header": [0, 0, 1, top], "footer": [0, bottom, 1, round(1 - bottom, 4)]}
+    if names:
+        art["bands"] = {n: boxes[n] for n in CONTENT_BANDS if n in names}
+    return art
 
 
 def corner_marks(name: str, spec: dict) -> dict:
@@ -1166,6 +1183,12 @@ def emit_sty(livery: dict, sources: dict, extra: str = "") -> str:
     for kind in ART_KINDS:   # (no hyphen in a TeX name: title-light is titlelight)
         if isinstance(art.get(kind), str):
             L.append(f"\\def\\engine@art@{kind.replace('-', '')}{{{stem(art[kind])}}}")
+    if art.get("bands"):   # art.bands: the content picture's furniture, clipped over a deck's own ground (\\engine@drawground)
+        L.append("% the content picture's furniture bands (art.content-bands): each one's bottom and top edge,")
+        L.append("% fractions of the paper's height from its foot")
+        L.append(f"\\def\\engine@bands{{{','.join(art['bands'])}}}")
+        for n, (x, y, w, h) in art["bands"].items():
+            L.append(f"\\def\\engine@band@{n}{{{max(0.0, round(1 - y - h, 4)):g}}}{{{round(1 - y, 4):g}}}")
     if livery.get("title", {}).get("style") == "band":   # its boxes and colors are the compositions'
         L.append("\\def\\engine@title@style{band}")
     L.append("% type: the body as a fraction of the paper height, each role's size and leading as ratios to it,")

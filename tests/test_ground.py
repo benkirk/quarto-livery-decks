@@ -101,3 +101,32 @@ def test_bands_key_in_the_template_liveries():
     for name, bands in (("nasa-ccp", ["header"]), ("nasa-jsc-eg", ["header", "footer"])):
         y = yaml.safe_load((ROOT / "liveries" / name / "livery.yml").read_text())
         assert y["art"]["content-bands"] == bands
+
+
+def test_band_boxes():
+    """The build's boxes at the existing cuts (frametitle.body, geometry.body-bottom), in livery.json and
+    livery.sty; none in a livery that declares none."""
+    for name, bands in (("nasa-ccp", ["header"]), ("nasa-jsc-eg", ["header", "footer"]), ("cu", []), ("ncar", [])):
+        j = json.loads((ROOT / "liveries" / name / "build" / "livery.json").read_text())
+        sty = (ROOT / "liveries" / name / "build" / "livery.sty").read_text()
+        art = j.get("art") or {}
+        assert "content-bands" not in art, "the yml's list becomes the boxes"
+        if not bands:
+            assert "bands" not in art and "\\engine@bands" not in sty
+            continue
+        top, bottom = j["frametitle"]["body"], j["geometry"]["body-bottom"]
+        want = {"header": [0, 0, 1, top], "footer": [0, bottom, 1, round(1 - bottom, 4)]}
+        assert art["bands"] == {b: want[b] for b in bands}, art["bands"]
+        assert f"\\def\\engine@bands{{{','.join(sorted(bands, key=['header', 'footer'].index))}}}" in sty
+        assert f"\\def\\engine@band@header{{{round(1 - top, 4):g}}}{{1}}" in sty
+        if "footer" in bands:
+            assert f"\\def\\engine@band@footer{{0}}{{{round(1 - bottom, 4):g}}}" in sty
+    assert json.loads((ROOT / "liveries" / "nasa-jsc-eg" / "build" / "livery.json").read_text())["frametitle"]["body"] == 0.1853
+
+
+def test_bands_need_the_picture(tmp_path):
+    """A list of bands on a livery without a content picture fails the build, naming the key."""
+    from conftest import flavor, run
+    d = flavor(tmp_path, "banded", "art:\n  content-bands: [header]\n")
+    r = run("build", d)
+    assert r.returncode != 0 and "art.content-bands needs art.content" in r.stderr, r.stderr

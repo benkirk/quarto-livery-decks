@@ -1,11 +1,21 @@
 {
   "art": {
+    "bands": {
+      "footer": [
+        0,
+        0.9222,
+        1,
+        0.0778
+      ],
+      "header": [
+        0,
+        0,
+        1,
+        0.1853
+      ]
+    },
     "closing": "art/closing.jpg",
     "content": "art/content.jpg",
-    "content-bands": [
-      "header",
-      "footer"
-    ],
     "section": "art/closing.jpg",
     "title": "art/title.jpg",
     "title-light": "art/title-light.jpg",
