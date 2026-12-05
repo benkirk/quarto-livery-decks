@@ -253,3 +253,22 @@ def test_pptx_color_and_none(tmp_path, pandoc_deck):
     assert color.name == "Ground color" and str(color.fill.fore_color.rgb) == j["roles"]["surface"].lstrip("#").upper()
     assert [s.name for s in b.shapes][:3] == ["Ground tab", "Ground rule", "Ground logo"]
     assert b._element.get("showMasterSp") == "0"
+
+
+def test_added_references_slide(tmp_path, pandoc_deck):
+    """A deck that cites without a References slide gets one added (C.ensure_refs()), and the deck's
+    ground reaches it in every format: each filter adds the slide before grounds() walks the deck."""
+    from conftest import slide_layout_shim
+    from test_beamer_filter import beamer
+    front = "title: t\nbackground-image: none\nbibliography: refs.bib"
+    body = "## Cites\n\n- A claim [@hamming1962].\n"
+    tex, _ = beamer(tmp_path, f"---\n{front}\n---\n\n{body}")
+    frames = [l for l in tex.splitlines() if l.startswith("\\begin{frame}")]
+    assert len(frames) == 2 and "{References}" in frames[1], frames
+    assert all("engineground={none}" in f for f in frames), frames
+    cites, refs = reveal(tmp_path, "ncar", front, body)
+    assert "engine-ground-none" in cites.split(">", 1)[0] and "engine-ground-none" in refs.split(">", 1)[0]
+    parts = pandoc_deck(tmp_path, f"---\n{front}\n---\n\n{body}", "t.pptx", "--slide-level", "2",
+                        "--lua-filter", str(slide_layout_shim(tmp_path)))
+    notes = [v.decode() for k, v in sorted(parts.items()) if k.startswith("ppt/notesSlides/notesSlide")]
+    assert len(notes) == 2 and all("engine-ground: none" in n for n in notes), [n[-300:] for n in notes]

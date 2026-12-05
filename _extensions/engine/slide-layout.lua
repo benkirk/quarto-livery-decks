@@ -132,6 +132,9 @@ function Pandoc(doc)
   watermark_meta(doc.meta, livery)
   fineprint_meta(doc.meta, livery)
   local level = C.slide_level()
+  -- the references slide (a deck that cites without one gets it last), before the walks below, so the
+  -- deck's ground reaches an added one as in HTML
+  doc.blocks = C.ensure_refs(doc.blocks, doc.meta, level)
   -- the content slides' grounds (C.grounds(), before take_layout(), which takes .brand-dark off), each
   -- marked for the loop below
   doc.blocks = C.grounds(doc.blocks, doc.meta, livery, level, "slide-layout", function(h, g)
@@ -139,8 +142,7 @@ function Pandoc(doc)
   end)
   -- the details slides (C.details_slides: the one reader), each marked for the loop below
   local hide = C.details_hidden(C.details_mode(doc.meta, "slide-layout"), "pptx")
-  local marked = C.details_slides(doc.blocks, level, "slide-layout", hide, function(h) h.attributes["engine-details"] = "1" end)
-  local blocks = C.ensure_refs(marked, doc.meta, level)
+  local blocks = C.details_slides(doc.blocks, level, "slide-layout", hide, function(h) h.attributes["engine-details"] = "1" end)
   local refs = C.refs_heading(blocks, level)
   local out, pending = pandoc.Blocks({}), {}
   local function flush()   -- the slide's lines (C.notes_lines: the steps read them line by line)

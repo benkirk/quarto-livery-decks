@@ -817,6 +817,10 @@ function Pandoc(doc)
   slide_level = C.slide_level()
   load_theme(doc)   -- first: the livery (LIVERY), which the grounds read
 
+  -- the references slide (a deck that cites without one gets it last), before the walks below, so the
+  -- deck's ground reaches an added one as in HTML
+  doc.blocks = C.ensure_refs(doc.blocks, doc.meta, slide_level)
+
   -- the details slides (C.details_slides): the frame key enginedetails, the theme's tab; the PDF
   -- shows every one whatever `details:` says (C.details_hidden)
   C.details_mode(doc.meta, "engine-beamer")   -- for its warning alone
@@ -883,12 +887,9 @@ function Pandoc(doc)
     doc.meta["header-includes"] = hi
   end
 
-  -- the references slide (a deck that cites without one gets it last): its frame breaks across
-  -- pages as the list needs
-  local cited = C.ensure_refs(doc.blocks, doc.meta, slide_level)
-  local refs = C.refs_heading(cited, slide_level)
-  if refs then add_frameoption(cited[refs], "allowframebreaks") end
-  doc.blocks = cited
+  -- the references slide (C.ensure_refs(), above): its frame breaks across pages as the list needs
+  local refs = C.refs_heading(doc.blocks, slide_level)
+  if refs then add_frameoption(doc.blocks[refs], "allowframebreaks") end
 
   local out = pandoc.Blocks({})
   local i, blocks = 1, wrap_layout(doc.blocks)
