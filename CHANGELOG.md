@@ -64,7 +64,8 @@ A release's entry is written here before its tag is pushed, and becomes its note
   was black on black, and ucar's, ucp's, nasa-dark's and nasa-jsc-eg's had the same trap. The head,
   a solid card's text and a strip in a solid card now keep the primary text color where it reads at
   3:1, else take whichever of the background and the foreground reads better. ncar's and
-  ncarucar's light-blue and orange heads change from white to navy.
+  ncarucar's light-blue and orange heads change from white to navy, and nasa-ccp's gold and
+  nasa-jsc-eg's yellow ones (each the second card of a row) from white to black.
 - **Plots follow a livery switch** made from a terminal. Quarto kept a deck's Jupyter kernel alive
   for five minutes and reused it, so `make LIVERY=cu` right after an ncar build drew its plots in
   ncar's colors until the kernel was killed, and an interactive `make all` could size the PDF's
