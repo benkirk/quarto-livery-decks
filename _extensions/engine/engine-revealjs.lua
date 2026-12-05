@@ -913,11 +913,11 @@ function Pandoc(doc)
     end
     quarto.doc.include_text("in-header", "<style>html:root { " .. table.concat(props, " ") .. " }</style>")
   end
-  -- a content slide's waves: none on a dark slide, a deck's own ground, or a slide's own reveal background
+  -- a content slide's waves: none on a dark slide or a deck's own ground (C.grounds() took reveal's own
+  -- background attributes off)
   local function waves(blk)
     if not content_art or has_class(blk, "engine-dark") or has_class(blk, "engine-ground-none")
-        or has_class(blk, "engine-ground-own") or blk.attributes["background"] or blk.attributes["background-image"]
-        or blk.attributes["data-background-image"] then
+        or has_class(blk, "engine-ground-own") then
       return {}
     end
     return { html(content_art) }
@@ -1045,8 +1045,6 @@ function Pandoc(doc)
     else
       out:insert(blk)
       i = i + 1
-      -- (not over a slide's own background image: the waves sit above
-      -- reveal's background layer)
       if blk.t == "Header" and blk.level == slide_level then out:extend(waves(blk)) end
     end
   end

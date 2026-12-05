@@ -491,7 +491,8 @@ and the image's smoke test a bare directory with no Makefile at all (`make -f
   livery's `.brand-dark` warn and ignore; a slide opened by `---` has no heading for the walk to
   mark and keeps the livery's, in every format alike). `engine-common.lua`'s `grounds()` the one walk (the
   attributes and the deck's keys taken off: pandoc's beamer template made a document's
-  background-image every frame's `\usebackgroundtemplate`), a picture (a `.jpg` or `.png`,
+  background-image every frame's `\usebackgroundtemplate`; reveal's own `background=`,
+  `background-*` and `data-background*` warned and taken off, `reveal_background()`), a picture (a `.jpg` or `.png`,
   `GROUND_TYPES`: what every format draws; another type or a missing file warned, the livery's ground
   kept) cover-fit, a color under it;
   everything but the art and waves stays. The livery's `art.content-bands` (header, footer:

@@ -20,6 +20,10 @@ A release's entry is written here before its tag is pushed, and becomes its note
 
 ### Decks
 
+- **reveal's own background attributes on a content slide are warned of and dropped**
+  (`background=`, `background-opacity=`, `data-background-image=`, ...): the HTML alone drew them,
+  the PDF and pptx passed over them silently. `background-image=` and `background-color=` are the
+  engine's, in every format (docs/authoring.md "Backgrounds").
 - **nasa-ccp's PDF prints its bullets**: its ● and ▪ printed nothing, since TeX Gyre Heros has
   neither. A livery's bullet glyph that its PDF face lacks is now set in DejaVu Sans, and a test
   compiles every livery's bullets and fails on a missing glyph.

@@ -1371,6 +1371,13 @@ end
 -- feature's drawers), covers, dividers and the closing slide are untouched, and a .full slide or a light
 -- livery's .brand-dark slide (their own grounds) ignores the slide's attributes, warned, and the deck's.
 local GROUND_ATTRS = { "background-image", "background-color" }
+
+-- reveal's own background attributes (background, background-size, -opacity, -video, data-background-*
+-- ...), which only the HTML would draw: off a content heading in every format, warned of (grounds())
+local function reveal_background(k)
+  return (k == "background" or k:match("^background%-") or k:match("^data%-background")) and k ~= "background-image"
+    and k ~= "background-color"
+end
 -- a ground picture's types: what every format draws (HTML draws more; python-pptx reads no .svg, XeLaTeX
 -- no .svg or .gif, and either stopped the build)
 local GROUND_TYPES = { jpg = true, jpeg = true, png = true }
@@ -1462,6 +1469,16 @@ local function grounds(blocks, meta, livery, level, who, mark)
       for _, k in ipairs(GROUND_ATTRS) do own = own or b.attributes[k] ~= nil end
       local name = pandoc.utils.stringify(b.content)
       local label = name ~= "" and ("\"" .. name .. "\"") or ("#" .. b.identifier)
+      local reveal = {}
+      for k, _ in pairs(b.attributes) do
+        if reveal_background(k) then table.insert(reveal, k) end
+      end
+      table.sort(reveal)
+      for _, k in ipairs(reveal) do
+        warn(who .. ": " .. k .. " on the slide " .. label .. " is reveal's, not the engine's; ignored in every"
+          .. " format (background-image= and background-color= are the engine's)")
+        b.attributes[k] = nil
+      end
       local kind = has_class(b, "full") and "full"
         or (has_class(b, "brand-dark") and livery.mode ~= "dark" and "brand-dark") or nil
       local slide = {}
