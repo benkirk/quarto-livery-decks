@@ -77,10 +77,15 @@ def mix(a: str, b: str, share: float) -> str:
     return "#" + "".join(f"{round(x * share + y * (1 - share)):02X}" for x, y in pairs)
 
 
+def linear(c: float) -> float:
+    """An sRGB channel in 0..1 as linear light (IEC 61966-2-1; WCAG's 0.03928 is the same on 8-bit
+    channels: none falls between it and 0.04045)."""
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
 def luminance(hexv: str) -> float:
     """WCAG relative luminance of '#RRGGBB'."""
-    ch = lambda c: c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
-    r, g, b = (ch(x / 255) for x in bytes.fromhex(hexv.lstrip("#")))
+    r, g, b = (linear(x / 255) for x in bytes.fromhex(hexv.lstrip("#")))
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 

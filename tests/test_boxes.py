@@ -17,6 +17,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+import livery as livery_mod
 import livery_build as lb
 
 from conftest import ROOT, css_url, run, run_steps
@@ -143,7 +144,6 @@ def test_dark_blends_and_marks(livery):
     dark-band 6%, dark-code 12%, dark-muted 70%), in livery.json, the css and the sty; marks per
     field role, the dark role's primary's unless the livery names its own; the css's per-role
     properties and the .engine-dark rule reading the dark role's mark."""
-    import livery as livery_mod
     j = json.loads((livery / "build" / "livery.json").read_text())
     css, sty = (livery / "build" / "livery.css").read_text(), (livery / "build" / "livery.sty").read_text()
     r = j["roles"]
@@ -219,7 +219,6 @@ def test_pptx_table_rules(pandoc_deck, tmp_path):
     """A table's head rule is boxes.table.head-rule of the canvas height in its role, the row rule
     boxes.table.rule in the table-rule blend; on a dark slide the role's swap (cu: primary-contrast,
     not the primary it was, and secondary on the dark slide)."""
-    import livery as livery_mod
     table = "| A | B |\n|---|---|\n| 1 | 2 |\n| 3 | 4 |\n"
     md = f"## Light\n\n{table}\n## Dark\n\n{table}\n::: notes\nengine-layout: dark\n:::\n"
     pandoc_deck(tmp_path, md, "t.pptx")
@@ -290,19 +289,9 @@ def test_geometry_derived(livery):
         assert not rule, f"{livery.name}: frametitle.rule is off, yet the master draws a title rule"
 
 
-def _contrast(a, b):
-    """WCAG contrast of two #RRGGBB colors."""
-    def lum(h):
-        c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
-        c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
-        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
-    hi, lo = sorted((lum(a), lum(b)), reverse=True)
-    return (hi + 0.05) / (lo + 0.05)
-
-
 def test_quote_bar_reads(livery):
     """The quote's default bar, a thin mark with no fill behind it, reads on the livery's background:
     3:1 at least (WCAG's non-text contrast). secondary did not (ncar 2.1, ucar 1.6)."""
     j = json.loads((livery / "build" / "livery.json").read_text())
-    c = _contrast(j["boxes"]["quote"]["bar-color"], j["roles"]["background"])
+    c = livery_mod.contrast(j["boxes"]["quote"]["bar-color"], j["roles"]["background"])
     assert c >= 3, f"{livery.name}: the quote bar {j['boxes']['quote']['bar-color']} on {j['roles']['background']} is {c:.1f}:1"
