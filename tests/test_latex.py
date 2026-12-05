@@ -13,7 +13,8 @@ default; the marking is on every page; a quote reads with its attribution, in a 
 sections, a hand subtitle under its title, the Backup not; a third card or step on a row opened for two is the share
 error; a gallery under its caption line, a bare [enginefull] frame filled with one, and four images on
 three cells or thirteen in all the gallery's errors; on a dark frame the lead, the strips and the
-caution body keep the livery's text on their light fills, read off the page. A second deck cites with biblatex (author-year, bibtex, as the cookbook): the citation reads
+caution body keep the livery's text on their light fills, read off the page. A deck's own ground (\\engineground{none} in the
+preamble, engineground= and enginegroundcolor= on a frame) read off the pages under cu and nasa-ccp's band. A second deck cites with biblatex (author-year, bibtex, as the cookbook): the citation reads
 on its frame, `\footcite` sets beamer's footnote there, the entries are on the References frame,
 and its log has no Overfull line; skipped without biblatex. Skipped without xelatex (CI's latex
 job runs in the image, which has TeX).
@@ -626,3 +627,46 @@ def test_figure_fits_its_frame(tmp_path):
     first, (kept, height) = int(record("plain").group(1)), map(int, record("fit").groups())
     assert 0 < first < 0.25 * height, f"the premise: the column runs {first} pt past the foot, under the cap of {height} pt"
     assert kept == first, f"the shrink crept from {first} pt to {kept} pt"
+
+
+GROUND = r"""\engineground{none}
+\begin{document}
+\begin{frame}{Deck's none}Text.\end{frame}
+\begin{frame}[engineground=livery]{Livery's back}Text.\end{frame}
+\begin{frame}[enginegroundcolor=red]{A color}Text.\end{frame}
+\begin{frame}[engineground={g4.png}]{A picture}Text.\end{frame}
+\end{document}
+"""
+
+
+def test_ground(tmp_path):
+    """A deck's own ground on the LaTeX layer (\\engineground{} in the preamble, the frame keys over it),
+    read off the pages: under cu the preamble's none is the background, not the Flatirons, =livery
+    brings the photo back, a color fills the page, a 3:2 picture covers it to the edges; under nasa-ccp
+    the title bar (art.content-bands: header) stays over none, the body below it the background."""
+    if not (shutil.which("xelatex") and shutil.which("latexmk")):
+        pytest.skip("xelatex and latexmk")
+    from PIL import Image
+    Image.new("RGB", (300, 200), (0, 160, 0)).save(tmp_path / "g4.png")
+
+    def page_px(name, page, *at):
+        subprocess.run(["pdftoppm", "-r", "20", "-f", str(page), "-l", str(page), "-png", "-singlefile",
+                        str(tmp_path / f"{name}.pdf"), str(tmp_path / f"{name}{page}")], check=True)
+        im = Image.open(tmp_path / f"{name}{page}.png").convert("RGB")
+        return [im.getpixel((round(x * (im.width - 1)), round(y * (im.height - 1)))) for x, y in at]
+
+    for livery in ("cu", "nasa-ccp"):
+        tex = DECK.split("\\begin{document}")[0].replace("liveries/ncar", f"liveries/{livery}").replace("\\enginemarking{TEST MARKING}\n", "")
+        r, log = compile_tex(tmp_path, livery, tex + GROUND)
+        assert r.returncode == 0, log[-2000:]
+        assert "Overfull" not in log
+    white = (255, 255, 255)
+    (none,) = page_px("cu", 1, (0.5, 0.75))
+    (back,) = page_px("cu", 2, (0.5, 0.75))
+    (red,) = page_px("cu", 3, (0.5, 0.75))
+    edge = page_px("cu", 4, (0.5, 0.75), (0.005, 0.5), (0.995, 0.5))
+    assert none == white and back != white, (none, back)
+    assert red[0] > 200 and red[1] < 60, red
+    assert all(abs(g - 160) < 20 and r < 40 for r, g, _ in edge), edge
+    bar, body = page_px("nasa-ccp", 1, (0.3, 0.12), (0.5, 0.75))
+    assert bar != white and body == white, (bar, body)

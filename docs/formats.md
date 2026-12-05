@@ -40,6 +40,8 @@ quarto-livery-decks/
 │   │                      #   its README.md, gallery.py (make gallery) and screenshots/
 │   ├── movies/            # the movies cookbook: its stills drawn at build time
 │   │                      #   (make_frames.py), the movie made from them
+│   ├── backgrounds/       # the backgrounds cookbook: its washed photo made at build
+│   │                      #   time in the livery's background (make_grounds.py)
 │   └── sample/            # the cookbook deck
 │       ├── Makefile        (one line: include ../../Make.common)
 │       ├── _quarto.yml     (symlink → ../../common/_quarto.yml)

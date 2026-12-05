@@ -1,0 +1,50 @@
+---
+title: "Fixture: the content ground"
+subtitle: "The deck sets none; its slides override it"
+author: "Parity fixture"
+date: 2026-12-05
+background-image: none
+---
+
+# Grounds
+
+The deck says `background-image: none`; slides override it.
+
+## The deck's ground
+
+- `background-image: none` in the front matter: no content picture, no waves
+- The title, its tab and rule, the marks and the page number stay
+- A livery's furniture bands stay too: the template liveries' title band
+
+## A slide's own picture {background-image="images/aurora.jpg"}
+
+- Cover-fit and centered: the photo is 3:2, the slide 16:9
+
+## A slide's own color {background-color=surface}
+
+- `background-color=surface`: the ground in a role's color
+- A hex works too, and a picture lies over it
+
+## The livery's ground, back {background-image=livery}
+
+- `background-image=livery`: this slide keeps the livery's picture and waves
+
+## A table and its note
+
+| Tier    | Share | Cores |
+|:--------|------:|------:|
+| Lab     |  40 % |  1024 |
+| Group   |  35 % |   896 |
+| Project |  25 % |   640 |
+
+::: note
+The band under the body is judged against the slide's own ground.
+:::
+
+## A feature slide keeps its photo {.feature background-image="images/aurora.jpg"}
+
+The `.feature` slide's `background-image` is its photo, as before.
+
+## A dark slide {.brand-dark background-image=none}
+
+- `.brand-dark` has its own ground: the attribute is warned of and ignored

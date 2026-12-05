@@ -1,5 +1,13 @@
 {
   "art": {
+    "bands": {
+      "header": [
+        0,
+        0,
+        1,
+        0.1898
+      ]
+    },
     "closing": "art/title.jpg",
     "content": "art/content.jpg",
     "section": "art/section.jpg",

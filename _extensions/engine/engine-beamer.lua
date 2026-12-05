@@ -815,14 +815,39 @@ end
 
 function Pandoc(doc)
   slide_level = C.slide_level()
+  load_theme(doc)   -- first: the livery (LIVERY), which the grounds read
+
+  -- the references slide (a deck that cites without one gets it last), before the walks below, so the
+  -- deck's ground reaches an added one as in HTML
+  doc.blocks = C.ensure_refs(doc.blocks, doc.meta, slide_level)
 
   -- the details slides (C.details_slides): the frame key enginedetails, the theme's tab; the PDF
   -- shows every one whatever `details:` says (C.details_hidden)
   C.details_mode(doc.meta, "engine-beamer")   -- for its warning alone
   doc.blocks = C.details_slides(doc.blocks, slide_level, "engine-beamer", false, function(h) add_frameoption(h, "enginedetails") end)
+  -- the content frames' grounds (C.grounds(): the deck's background-image:/background-color:, a slide's
+  -- own; before full_frames(), which reads .full): the frame keys engineground= (a deck-relative path,
+  -- as \titlegraphic's) and enginegroundcolor= (a color defined from its hex in the preamble), the
+  -- background template's \engine@drawground
+  local colors, defined = pandoc.List({}), {}
+  doc.blocks = C.grounds(doc.blocks, doc.meta, LIVERY, slide_level, "engine-beamer", function(h, g)
+    add_frameoption(h, "engineground={" .. g.image .. "}")
+    if g.color then
+      local hex = g.color:sub(2)
+      add_frameoption(h, "enginegroundcolor=EngineGround" .. hex)
+      if not defined[hex] then
+        defined[hex] = true
+        colors:insert(latex("\\definecolor{EngineGround" .. hex .. "}{HTML}{" .. hex .. "}"))
+      end
+    end
+  end)
+  if #colors > 0 then
+    local hi = header_includes(doc)
+    hi:insert(pandoc.Blocks(colors))
+    doc.meta["header-includes"] = hi
+  end
   doc.blocks = galleries(full_frames(movies(doc.blocks)))
   doc = bound_sized_images(doc)
-  load_theme(doc)
   doc = movie_boxes(size_plots(doc))
 
   -- `titlegraphic: none`: the plain cover, not the livery's default photo (pandoc's template
@@ -862,12 +887,9 @@ function Pandoc(doc)
     doc.meta["header-includes"] = hi
   end
 
-  -- the references slide (a deck that cites without one gets it last): its frame breaks across
-  -- pages as the list needs
-  local cited = C.ensure_refs(doc.blocks, doc.meta, slide_level)
-  local refs = C.refs_heading(cited, slide_level)
-  if refs then add_frameoption(cited[refs], "allowframebreaks") end
-  doc.blocks = cited
+  -- the references slide (C.ensure_refs(), above): its frame breaks across pages as the list needs
+  local refs = C.refs_heading(doc.blocks, slide_level)
+  if refs then add_frameoption(doc.blocks[refs], "allowframebreaks") end
 
   local out = pandoc.Blocks({})
   local i, blocks = 1, wrap_layout(doc.blocks)

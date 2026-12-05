@@ -120,6 +120,8 @@ MEASURE_JS = r"""
   const noteWrap = [...s.querySelectorAll('.engine-note p')].some(
     p => p.offsetHeight > 1.5 * parseFloat(getComputedStyle(p).lineHeight));
   return {level2: true, title: h.textContent.trim(), cls: cls.join(' '), kind,
+          // a deck's own ground's color (engine-revealjs.lua's --engine-ground-color; the PDF's ink check)
+          groundColor: s.style.getPropertyValue('--engine-ground-color').trim() || null,
           use: Math.max(0, (bot - shift - top) / (limit - top)), fit, scale,
           // the right edge: the padding, or on a {.wide} slide the wide margin the body widens to
           overRight: right > sr.width - (s.classList.contains('engine-wide')
@@ -402,6 +404,7 @@ INKS = {}            # set in main(): the background's and the dark role's RGB, 
 ART = None           # set in main(): the livery's art.content file, the content slide's paper when it names one
 DARK_MODE = False    # set in main(): a dark livery, whose .brand-dark is a no-op (its slides keep the art)
 MARKS = []           # set in main(): the content slide's corner marks' boxes (furniture.marks), left out of the band
+FOOTER_BAND = False  # set in main(): the livery keeps its content art's footer band under a deck's own ground
 INK_SHARE = 0.2      # of the band under the body: inked past this, a picture or drawing runs into it
                      # (content pages measure under 0.07, nsi's furniture the most; an overflow ~0.6)
 INK_SKIP = {"full", "feature", "closing"}   # a slide drawn to the paper's foot on purpose
@@ -414,19 +417,22 @@ def _art(path, size):
     return Image.open(path).convert("RGB").resize(size, Image.BILINEAR).load()
 
 
-def ink_below(png, dark=False):
+def ink_below(png, dark=False, ground=None):
     """The share of the band under the body's foot (geometry.body-bottom to 0.97 of the height,
     0.12 to 0.88 of the width: off the corners' number and marks; a marking strip's box and a corner
     mark's left out, which may reach far in: nasa-jsc-eg's division bar spans 0.79 of the width)
     whose pixels are far from the slide's paper: the dark role's on a light livery's dark slide (no
-    art there), else the livery's content art pixel by pixel when it names one (cu's photo fills the
+    art there), a deck's own ground's color (ground: "#RRGGBB", or "background" for none) where it
+    lies there, else the livery's content art pixel by pixel when it names one (cu's photo fills the
     band: against the background every content page read 81% inked), else the background."""
     from PIL import Image
     im = Image.open(png).convert("RGB")
     w, h = im.size
-    flat = dark and not DARK_MODE
+    flat = (dark and not DARK_MODE) or ground is not None
     art = _art(ART, (w, h)) if ART and not flat else None
-    paper = INKS["dark" if flat else "background"]
+    paper = (INKS["dark"] if dark and not DARK_MODE else
+             tuple(int(ground.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)) if ground and ground != "background" else
+             INKS["background"])
     px, n, inked, skip = im.load(), 0, 0, STRIPS + MARKS
     for y in range(int(BODY_BOTTOM * h) + 1, int(0.97 * h)):
         for x in range(int(0.12 * w), int(0.88 * w)):
@@ -435,6 +441,17 @@ def ink_below(png, dark=False):
             n += 1
             inked += sum(abs(a - b) for a, b in zip(px[x, y], art[x, y] if art else paper)) > 90
     return inked / n if n else 0.0
+
+
+def ink_ground(cls, slide):
+    """What ink_below() reads a page's band against under a deck's own ground (the HTML slide's class,
+    engine-revealjs.lua's from C.grounds(), and its --engine-ground-color): None, the livery's ground;
+    "skip", a picture there (skipped as a full slide is); else the ground's color, "#RRGGBB" or
+    "background" for none. A livery's footer band (art.bands) keeps the content art there either way."""
+    own, none = "engine-ground-own" in cls, "engine-ground-none" in cls
+    if not (own or none) or FOOTER_BAND:
+        return None
+    return "skip" if own else (slide or {}).get("groundColor") or "background"
 
 
 def check_pdf(deck, qa, slides):
@@ -463,8 +480,9 @@ def check_pdf(deck, qa, slides):
         # a picture or drawing past the body's foot: no text check sees one (beamer's \pandocbounded caps a
         # figure at the text height, not at the room the text above it leaves, #178)
         cls = set((meta or {}).get("cls", "").split())
-        if meta and len(pngs) == len(pages) and not cls & INK_SKIP:
-            share = ink_below(pngs[n - 1], dark="engine-dark" in cls)
+        ground = ink_ground(cls, meta)
+        if meta and len(pngs) == len(pages) and not cls & INK_SKIP and ground != "skip":
+            share = ink_below(pngs[n - 1], dark="engine-dark" in cls, ground=ground)
             if share > INK_SHARE:
                 found.setdefault("past the body's foot", []).append(
                     "a picture or drawing runs under the body (%d%% of the band inked); size it to fit, or trim the text above it"
@@ -760,7 +778,7 @@ def main():
     args = ap.parse_args()
     qa = args.out
     os.makedirs(qa, exist_ok=True)
-    global EDGE, WIDE_EDGE, FULL_EDGE, STRIPS, WATERMARK, WM_HEIGHT, BODY_BOTTOM, INKS, ART, DARK_MODE, MARKS
+    global EDGE, WIDE_EDGE, FULL_EDGE, STRIPS, WATERMARK, WM_HEIGHT, BODY_BOTTOM, INKS, ART, DARK_MODE, MARKS, FOOTER_BAND
     sys.path.append(os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "..", "_extensions", "engine"))
     sys.path.append(os.path.dirname(os.path.realpath(__file__)))   # pptx_pdf
     import livery as livery_mod   # the engine's; here, not at import: screenshots.py imports serve() alone
@@ -775,6 +793,7 @@ def main():
     ART = os.path.join(livery["dir"], art) if isinstance(art, str) else None
     DARK_MODE = livery.get("mode") == "dark"
     MARKS = [m["box"] for m in livery["furniture"]["marks"].values() if m]
+    FOOTER_BAND = "footer" in ((livery.get("art") or {}).get("bands") or {})
     WM_HEIGHT = livery["watermark"]["size"] / livery["type"]["canvas"]["h"]
     pptx_fail = os.environ.get("QA_PPTX_FAIL", "1") != "0"   # the pptx's problems fail; =0 for hints
 

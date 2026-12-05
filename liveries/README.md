@@ -95,7 +95,16 @@ From a reference PowerPoint, or a brand guide alone, to a deck in the new brand:
      list glyphs; the glyphs must exist in `pptx.typeface`.
    - **Art.** `art`: wave curves (`common/utils/fit-waves.py` fits them to the brand's cover
      art), or a picture per slide kind, or nothing; `titlegraphic` for a default title photo,
-     `title-light` for the light cover's own picture.
+     `title-light` for the light cover's own picture. When the `content` picture carries brand
+     furniture (a template's title band, a footer rule), `content-bands: [header]` or `[header,
+     footer]` keeps those parts when a deck brings its own ground (`background-image:`,
+     docs/authoring.md "Backgrounds"): header is the strip above the body (to the title's foot
+     plus its gap), footer the strip under it (from `geometry.body-bottom`). Where the furniture
+     ends short of the body, an entry gives its own cut as a fraction of the height from the top:
+     `content-bands: [{header: 0.19}]` ends the header there, `{footer: 0.95}` starts the footer
+     there (measure it on the picture; otherwise the band carries the picture's own paper over a
+     deck's ground as a strip). Without the key a deck's ground replaces the whole picture.
+     nasa-ccp keeps its header to its bar's foot, nasa-jsc-eg both bands at the defaults.
    - **Type.** `type:` in points and `pptx.size`, the brand template's canvas (docs/authoring.md "Text
      sizes and the slide size").
    - **Chart colors.** A brand guide's published data palette goes in `charts:` (`ramps`,

@@ -358,3 +358,28 @@ def test_type3_lines_are_not_a_collision(deck_qa, monkeypatch, tmp_path):
     assert chart("turned.pdf", 3, turned) == [], "an axis label's two lines on their side"
     assert "overlapping text" in chart("stacked.pdf", 3, stacked), "words over words excused"
     assert "overlapping text" in chart("stacked42.pdf", 42, stacked), "the TrueType premise"
+
+
+def test_ink_under_a_decks_own_ground(deck_qa, monkeypatch, tmp_path):
+    """A deck's own ground (background-image:, background-color:): a none page reads against the
+    background, a colored one against its color, never against the livery's art it replaced; a picture
+    ground is skipped; a livery's footer band keeps the art there, so the art stands (ink_ground())."""
+    from PIL import Image, ImageDraw
+    monkeypatch.setattr(deck_qa, "BODY_BOTTOM", 0.9)
+    monkeypatch.setattr(deck_qa, "INKS", {"background": (255, 255, 255), "dark": (0, 30, 60)})
+    monkeypatch.setattr(deck_qa, "STRIPS", [])
+    monkeypatch.setattr(deck_qa, "MARKS", [])
+    art = Image.new("RGB", (800, 450), (120, 120, 120))   # a photo filling the paper (cu's)
+    art.save(tmp_path / "art.png")
+    monkeypatch.setattr(deck_qa, "ART", str(tmp_path / "art.png"))
+    white, tinted = (tmp_path / "white.png"), (tmp_path / "tinted.png")
+    Image.new("RGB", (400, 225), (255, 255, 255)).save(white)
+    Image.new("RGB", (400, 225), (240, 236, 228)).save(tinted)
+    assert deck_qa.ink_below(str(white)) > deck_qa.INK_SHARE, "the premise: against the art a plain page reads as ink"
+    monkeypatch.setattr(deck_qa, "FOOTER_BAND", False)
+    none, colored = deck_qa.ink_ground({"engine-ground-none"}, {}), deck_qa.ink_ground({"engine-ground-none"}, {"groundColor": "#F0ECE4"})
+    assert (none, colored) == ("background", "#F0ECE4")
+    assert deck_qa.ink_below(str(white), ground=none) == 0 and deck_qa.ink_below(str(tinted), ground=colored) == 0
+    assert deck_qa.ink_ground({"engine-ground-own"}, {}) == "skip" and deck_qa.ink_ground(set(), {}) is None
+    monkeypatch.setattr(deck_qa, "FOOTER_BAND", True)
+    assert deck_qa.ink_ground({"engine-ground-own"}, {}) is None and deck_qa.ink_ground({"engine-ground-none"}, {}) is None

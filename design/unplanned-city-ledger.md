@@ -448,3 +448,16 @@ branched from, not a window read).
 - Deferred by the corner-marks sprint (2026-10-24, `design/marks-watermark-mpl-handoff.md` open
   question 2): composed slides taking named corners (their mark and sign-off slots and the logo
   entry's `*-height` keys stay as they were).
+- Noted by #188's review (the background-image sprint, F7), for the window sweep after it:
+  - the notes-line path encoder has three copies with three character sets: `grid-pptx.lua`
+    (`[%s=]`, so a literal `%41` in a file name decodes wrongly), `movie-pptx.lua` (`[%s%%]`) and
+    `slide-layout.lua`'s `ground_line()` (`[%s=%%]`); one `encode_src()` beside `decode_src()` in
+    `engine-common.lua`, the steps' `unquote()` its twin;
+  - a second cover-fit in the LaTeX theme: the outer theme's `\engine@coverimage` (a ground)
+    beside the inner theme's gallery cell (`fit=cover`);
+  - `engine-revealjs.lua`'s `waves()` still tests a heading's `background-image`, which
+    `C.grounds()` has taken off by then; reveal's companion attributes (`background-opacity`,
+    `background-size`) stay on a content heading unread and unwarned, where an author coming from
+    Quarto would write `background-opacity` to wash a photo (the cookbook's `make_grounds.py`);
+  - a deck-wide ground does not reach a slide opened by `---` (documented by F6): a deck default
+    per drawer (the PDF's `\engineground{}` exists) if a deck ever needs it.

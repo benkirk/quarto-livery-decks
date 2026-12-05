@@ -126,6 +126,25 @@ $body-height: calc(var(--engine-body-bottom) - var(--engine-body-top));
   margin: 0;
   pointer-events: none;
 }
+// a deck's own content ground (engine-revealjs.lua, C.grounds(): background-image:, background-color:):
+// the section on its color (--engine-ground-color; none: the page's), no livery art (livery.css) or
+// waves; its picture an element in the marks box painting --engine-ground-<n> (the file named once in the
+// page's header by the filter), cover-fit and centered, under the livery's furniture bands (livery.css
+// .engine-ground-band-<name>) and everything else
+.reveal .slides section.engine-ground-none,
+.reveal .slides section.engine-ground-own {
+  background: var(--engine-ground-color, transparent);
+}
+.reveal .slides section .engine-marks .engine-ground-img {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  z-index: -1;
+  pointer-events: none;
+}
 .reveal .slides section .engine-mark {
   position: absolute;
   margin: 0;

@@ -13,7 +13,10 @@
 -- (C.watermark_text) and the cover's fine print `engine-fineprint`, a line per paragraph
 -- (C.fineprint_paragraphs), each `none` for none. A details slide ({.details}, C.details_slides) gets a
 -- notes line of its own, `engine-details: hide` (or `show`, the deck's `details: show`), for
--- pptx_steps/details.py.
+-- pptx_steps/details.py. A content slide with a deck's own ground (C.grounds(): background-image:,
+-- background-color:, a slide's own) gets `engine-ground: none` or `engine-ground: src=<path>` (deck-
+-- relative, white space, `=` and `%` percent-encoded), ` color=<RRGGBB>` after either, for
+-- slide_layout.py; its attributes are off the heading, so pandoc writes no <p:bg> of its own.
 
 if not quarto.doc.is_format("pptx") then
   return {}
@@ -113,6 +116,14 @@ local function watermark_meta(meta, livery)
   meta["engine-watermark"] = pandoc.MetaString(t and pandoc.utils.stringify(t) or "none")
 end
 
+-- a ground's notes line (C.grounds()): its picture's path percent-encoded where it would break the line's
+-- words (white space, `=`) or decode wrongly (`%`); slide_layout.py decodes it once
+local function ground_line(g)
+  local src = g.image == "none" and "none"
+    or ("src=" .. g.image:gsub("[%s=%%]", function(c) return string.format("%%%02X", c:byte()) end))
+  return "engine-ground: " .. src .. (g.color and (" color=" .. g.color:sub(2)) or "")
+end
+
 function Pandoc(doc)
   if light_title(doc.meta) then doc.meta["engine-title"] = pandoc.MetaString("light") end
   byline_meta(doc.meta)
@@ -121,10 +132,17 @@ function Pandoc(doc)
   watermark_meta(doc.meta, livery)
   fineprint_meta(doc.meta, livery)
   local level = C.slide_level()
+  -- the references slide (a deck that cites without one gets it last), before the walks below, so the
+  -- deck's ground reaches an added one as in HTML
+  doc.blocks = C.ensure_refs(doc.blocks, doc.meta, level)
+  -- the content slides' grounds (C.grounds(), before take_layout(), which takes .brand-dark off), each
+  -- marked for the loop below
+  doc.blocks = C.grounds(doc.blocks, doc.meta, livery, level, "slide-layout", function(h, g)
+    h.attributes["engine-ground"] = ground_line(g)
+  end)
   -- the details slides (C.details_slides: the one reader), each marked for the loop below
   local hide = C.details_hidden(C.details_mode(doc.meta, "slide-layout"), "pptx")
-  local marked = C.details_slides(doc.blocks, level, "slide-layout", hide, function(h) h.attributes["engine-details"] = "1" end)
-  local blocks = C.ensure_refs(marked, doc.meta, level)
+  local blocks = C.details_slides(doc.blocks, level, "slide-layout", hide, function(h) h.attributes["engine-details"] = "1" end)
   local refs = C.refs_heading(blocks, level)
   local out, pending = pandoc.Blocks({}), {}
   local function flush()   -- the slide's lines (C.notes_lines: the steps read them line by line)
@@ -134,11 +152,12 @@ function Pandoc(doc)
   for k, b in ipairs(blocks) do
     if C.is_slide_break(b, level) then flush() end
     if b.t == "Header" and b.level == level then
-      local details = b.attributes["engine-details"]
-      b.attributes["engine-details"] = nil
+      local details, ground = b.attributes["engine-details"], b.attributes["engine-ground"]
+      b.attributes["engine-details"], b.attributes["engine-ground"] = nil, nil
       local line = take_layout(b, k == refs)
       if line then table.insert(pending, line) end
       if details then table.insert(pending, "engine-details: " .. (hide and "hide" or "show")) end
+      if ground then table.insert(pending, ground) end
     end
     out:insert(b)
   end

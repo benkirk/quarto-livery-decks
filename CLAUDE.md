@@ -80,7 +80,8 @@ root: each deck is its own Quarto project through its linked one.
 `decks/quickstart/quickstart.qmd` is the short exemplar to copy for new decks;
 `decks/sample/sample.qmd` is the cookbook of every pattern, `decks/plots/plots.qmd` that of
 plots (`jupyter: python3`; `decks/plots/README.md`), `decks/movies/movies.qmd` that of movies (its
-stills drawn at build time by `make_frames.py`, its Makefile's rule). `docs/formats.md` covers the layout tree, the
+stills drawn at build time by `make_frames.py`, its Makefile's rule), `decks/backgrounds/backgrounds.qmd`
+that of a content slide's ground (its washed photo made in the livery's background by `make_grounds.py`). `docs/formats.md` covers the layout tree, the
 build pipeline, template constraints and font embedding; `docs/container.md` the image's use;
 `docs/other-repos.md` the submodule layout and publishing.
 
@@ -483,6 +484,33 @@ and the image's smoke test a bare directory with no Makefile at all (`make -f
   none` keeps the plain cover (both engine filters and `slide_layout.py`; beamer
   `\enginenotitlegraphic`). `decks/fixtures/light.qmd` opts out, so the plain light cover stays
   in CI and parity. The quickstart sets none, so the gallery shows each livery's own.
+- **Backgrounds** (a deck's own content ground; docs/authoring.md "Backgrounds"): front matter
+  `background-image: none | <file>` and `background-color: <role | blend | hex>`, a content slide's
+  `{background-image=...}`/`{background-color=...}` over them, `=livery` the livery's whole ground
+  back; content slides only (a `.feature`'s background-image is its photo, `.full` and a light
+  livery's `.brand-dark` warn and ignore; a slide opened by `---` has no heading for the walk to
+  mark and keeps the livery's, in every format alike). `engine-common.lua`'s `grounds()` the one walk (the
+  attributes and the deck's keys taken off: pandoc's beamer template made a document's
+  background-image every frame's `\usebackgroundtemplate`), a picture (a `.jpg` or `.png`,
+  `GROUND_TYPES`: what every format draws; another type or a missing file warned, the livery's ground
+  kept) cover-fit, a color under it;
+  everything but the art and waves stays. The livery's `art.content-bands` (header, footer:
+  `livery_build.content_bands()`, the boxes at `frametitle.body` and `geometry.body-bottom` as
+  `livery.json` `art.bands` and `\engine@band@<name>`; an entry `{header: 0.1898}` its band's own
+  cut, a fraction from the top, where the furniture ends short of the body) are the content art's
+  furniture, cropped over the ground (nasa-ccp its header to the bar's foot, measured on the
+  picture: to the body's top it carried a white strip over the ground; nasa-jsc-eg both). HTML: `.engine-ground-none|-own` on the
+  section (livery.css's art selector skips them, no waves), the color the section's own
+  `--engine-ground-color` (reveal's data-background-color flags a slide dark), the picture an element
+  painting `--engine-ground-<n>`, each file named once in a `<style>` the filter puts in the page's
+  header (embed-resources inlines a `<style>`'s `url()` once; an `<img>` a slide was a copy a slide),
+  and the bands elements inside the one `.engine-marks` box. PDF: `engineground=`,
+  `enginegroundcolor=` (a color defined from the hex), `\engineground{}` in a preamble,
+  `\engine@drawground` in the background template. pptx: slide-layout.lua's `engine-ground: none |
+  src=<path> [color=RRGGBB]`, `slide_layout.draw_ground()` (showMasterSp, "Ground", "Ground band
+  <name>", the furniture shared with `draw_dark()` as `furniture()`). `deck_qa`'s `ink_ground()`.
+  The cookbook `decks/backgrounds/` (CI's `qa` and greps), the fixture `decks/fixtures/ground.qmd`
+  (the deck's none, the warnings), `tests/test_ground.py`.
 - **Chart colors** (`design/charts-and-plots.md`): `livery.json` `charts` holds every livery's chart
   colors per mode, `light` and `dark` (categorical, families, sequential, diverging, status,
   muted), and `figsize`, the content area in canvas inches. The engine's `livery_charts.py`
@@ -649,7 +677,7 @@ and the image's smoke test a bare directory with no Makefile at all (`make -f
 - **Several decks in one directory**: set `DECKS := a b c` before the include;
   each `<name>.qmd` builds `<name>.{pptx,html,pdf}`. They share one `.quarto/`
   cache, so `Make.common` is `.NOTPARALLEL`. `decks/fixtures/` is such a directory:
-  `photo` (a `titlegraphic:` title), `light` (`title=light`), `small` and `draft` (`watermark:`) on one `_body.qmd`, `details` (the details slides, a body of its own), `shapes` (what pandoc's pptx writer and the checks got wrong, #178) and `embed` (a self-contained HTML deck with `mermaid-format: png`, weighed by CI), in
+  `photo` (a `titlegraphic:` title), `light` (`title=light`), `small` and `draft` (`watermark:`) on one `_body.qmd`, `details` (the details slides, a body of its own), `shapes` (what pandoc's pptx writer and the checks got wrong, #178), `embed` (a self-contained HTML deck with `mermaid-format: png`, weighed by CI) and `ground` (a deck's own content ground, `background-image:`), in
   CI and in `parity.sh` (which snapshots every deck of `DECKS`, PDF pages included, under
   ncar, cu and nsi).
 - **Installed brand fonts**: a livery may name a proprietary face (`installed-fonts`, cu:
@@ -750,7 +778,7 @@ it does, by area, beyond the format notes above:
   with the `quarto` shim, `pandoc_deck`, `tmp_livery`, `flavor`, `run_steps` for pptx steps in a
   subprocess, `title_ph`, `bare_env`, `flat`); expensive setup is a module-scoped fixture, which
   `loadfile` keeps on one worker. For anything that can move pixels, `tests/parity.sh baseline`
-  before and `check` after (every deck of quickstart, sample, fixtures, plots and movies under
+  before and `check` after (every deck of quickstart, sample, fixtures, plots, movies and backgrounds under
   `PARITY_LIVERIES`, default `ncar cu nsi`; a deck added since the baseline is named and not compared; under `nasa` and `nasa-dark` the quickstart's
   screenshot step stops it, no PDF page reads "MPAS-A") and `tests/parity-latex.sh
   baseline|check` (latex's PDFs page by page, the demo's HTML), same checkout, same day. Two builds
@@ -775,7 +803,7 @@ it does, by area, beyond the format notes above:
   LaTeX; Keep a Changelog) gets every user-visible change under `[Unreleased]` in the PR that
   makes it; a release renames that section to `[x.y.z] - date` before its tag, and the entry
   becomes the release's notes. Ask Ben before any tag. Before it, on a Mac with Keynote and
-  PowerPoint, build the decks (`make all` in quickstart, sample, fixtures, plots and movies) and run
+  PowerPoint, build the decks (`make all` in quickstart, sample, fixtures, plots, movies and backgrounds) and run
   `tests/app-open.sh`: it opens each `decks/*/*.pptx` in both apps by their own AppleScript
   (no keystrokes; a refused import or a Repair? prompt is a FAIL), after controls that show its
   verdicts are real. No CI runner has either app (GitHub's macOS images: neither), so it is a

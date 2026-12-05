@@ -81,6 +81,10 @@ W, H = 1600, 900   # revealjs slide pixels (engine-revealjs.scss)
 # art.<kind> files: backgrounds per slide kind, and titlegraphic, the title photo a deck sets none of
 ART_KINDS = ("title", "title-light", "section", "closing", "content", "titlegraphic")
 COMP_ART = ("title", "title-light", "section", "closing", "content")   # the kinds a composition's art names
+# the bands of art.content that are furniture (art.content-bands), kept under a deck's own ground: header, the
+# strip above the body (to frametitle.body); footer, the strip under it (from geometry.body-bottom); an entry
+# {header: 0.19} or {footer: 0.95} its band's own cut, where the picture's furniture ends short of the body
+CONTENT_BANDS = ("header", "footer")
 # the title slide's composition (title: in livery.yml) when it is the band: fractions of the slide,
 # roles for the colors; its strip wears marks.<field>
 BAND = {"top": 0.27, "bottom": 0.72, "split": 0.62, "band": "primary", "field": "dark", "field-text": "background"}
@@ -363,6 +367,8 @@ def resolve(d: Path) -> tuple[dict, dict]:
     m, top = g["margin"], out["frametitle"]["body"]
     g["body"] = [m, top, round(1 - 2 * m, 4), round(g["body-bottom"] - top, 4)]
     g["half"] = round((1 - 2 * m - out["boxes"]["columns"]["gap"]) / 2, 4)
+    if "art" in out:   # derived: art.content-bands as art.bands, the boxes at the cuts above
+        out["art"] = content_bands(d.name, out["art"], top, g["body-bottom"])
     b = data.get("bullets")   # list glyphs per level; null keeps each format's own shapes
     out["bullets"] = None if not b else {
         "glyphs": list(b["glyphs"]),
@@ -387,6 +393,31 @@ def resolve(d: Path) -> tuple[dict, dict]:
     scheme.update({k: hex_of(v, ("livery.yml", f"pptx.scheme.{k}")) for k, v in out["pptx"].get("scheme", {}).items()})
     out["pptx"]["scheme"] = scheme
     return out, sources
+
+
+def content_bands(name: str, art: dict, top: float, bottom: float) -> dict:
+    """art with art.content-bands (the yml's list) as art.bands, each declared band's box [x, y, w, h] in slide
+    fractions (y down): header from the paper's top to the body's (frametitle.body), footer from
+    geometry.body-bottom to the foot, the existing cuts; an entry that is a one-key map gives its band's own
+    cut, a fraction of the height from the top ({header: 0.1898}: nasa-ccp's bar ends there, and to the
+    body's top the band carried a strip of the picture's white over a deck's ground). Every drawer crops the
+    content picture, stretched to the paper, to these boxes over a deck's own ground. A list without
+    art.content, or a band named twice, fails the build."""
+    art = dict(art)
+    cut = {}   # each declared band's own cut, None for the default
+    for entry in art.pop("content-bands", None) or []:
+        band, at = (entry, None) if isinstance(entry, str) else next(iter(entry.items()))
+        if band in cut:
+            sys.exit(f"{name}: art.content-bands names {band} twice")
+        cut[band] = at
+    if cut and not isinstance(art.get("content"), str):
+        sys.exit(f"{name}: art.content-bands needs art.content (the picture whose bands they are)")
+    top = top if cut.get("header") is None else cut["header"]
+    bottom = bottom if cut.get("footer") is None else cut["footer"]
+    boxes = {"header": [0, 0, 1, top], "footer": [0, bottom, 1, round(1 - bottom, 4)]}
+    if cut:
+        art["bands"] = {n: boxes[n] for n in CONTENT_BANDS if n in cut}
+    return art
 
 
 def corner_marks(name: str, spec: dict) -> dict:
@@ -1163,6 +1194,12 @@ def emit_sty(livery: dict, sources: dict, extra: str = "") -> str:
     for kind in ART_KINDS:   # (no hyphen in a TeX name: title-light is titlelight)
         if isinstance(art.get(kind), str):
             L.append(f"\\def\\engine@art@{kind.replace('-', '')}{{{stem(art[kind])}}}")
+    if art.get("bands"):   # art.bands: the content picture's furniture, clipped over a deck's own ground (\\engine@drawground)
+        L.append("% the content picture's furniture bands (art.content-bands): each one's bottom and top edge,")
+        L.append("% fractions of the paper's height from its foot")
+        L.append(f"\\def\\engine@bands{{{','.join(art['bands'])}}}")
+        for n, (x, y, w, h) in art["bands"].items():
+            L.append(f"\\def\\engine@band@{n}{{{{{max(0.0, round(1 - y - h, 4)):g}}}{{{round(1 - y, 4):g}}}}}")
     if livery.get("title", {}).get("style") == "band":   # its boxes and colors are the compositions'
         L.append("\\def\\engine@title@style{band}")
     L.append("% type: the body as a fraction of the paper height, each role's size and leading as ratios to it,")
@@ -1421,8 +1458,16 @@ def emit_css(livery: dict, extra: str = "") -> str:
     f = livery.get("art", {}).get("content")   # content slides' static background (the compositions carry the rest)
     if isinstance(f, str):
         # (not a dark slide, which promises the dark color: white text on the photo vanished)
-        sel = "section.slide.level2:not(.engine-section):not(.closing):not(.feature):not(.full):not(.engine-dark)"
+        # (nor a deck's own ground, .engine-ground-none or -own: engine-revealjs.lua's, C.grounds())
+        sel = "section.slide.level2:not(.engine-section):not(.closing):not(.feature):not(.full):not(.engine-dark):not(.engine-ground-none):not(.engine-ground-own)"
         L.append(f'.reveal .slides {sel} {{ background: url("{Path(f).name}") center / cover no-repeat; }}')
+        bands = livery.get("art", {}).get("bands") or {}
+        if bands:   # its furniture bands over a deck's own ground: the picture at the slide's size, cropped by each box
+            L.append(f'.reveal .slides section.slide .engine-ground-band {{ position: absolute; left: 0; width: {W}px; margin: 0; '
+                     f'z-index: -1; pointer-events: none; background: url("{Path(f).name}") no-repeat; background-size: {W}px {H}px; }}')
+            for n, (x, y, w, h) in bands.items():
+                L.append(f".reveal .slides section.slide .engine-ground-band-{n} {{ top: {px(y)}; height: {px(h)}; "
+                         f"background-position: 0 {'-' + px(y) if y else '0'}; }}")
     # the marks per field role (--engine-mark-<role>-<name>), worn by the content slides (background),
     # the fields (primary) and the inverted content slide (dark)
     L.append("html:root {\n" + "".join(f'  --engine-mark-{role}-{name}: url("{Path(path).name}");\n'
