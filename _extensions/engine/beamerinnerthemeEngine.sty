@@ -794,7 +794,7 @@
 \def\engine@cardtitle{\raggedright\strut\engine@ctitle\par
   \ifx\engine@csub\@empty\else{\normalsize\mdseries\strut\engine@csub\par}\fi}
 \def\engine@begincard#1{\begin{tcolorbox}[enhanced,nobeforeafter,box align=top,valign=top,boxsep=0pt,
-  before skip=0pt,after skip=0pt,coltitle=BrandPrimaryText,fonttitle=\usebeamerfont{block title}\bfseries#1]}
+  before skip=0pt,after skip=0pt,fonttitle=\usebeamerfont{block title}\bfseries#1]}
 % \engine@hasopt{<word>}: \ifin@ for the card's options (\in@ does not expand its arguments)
 \def\engine@hasopt#1{\edef\engine@tmpc{\noexpand\in@{#1}{\engine@copts}}\engine@tmpc}
 \def\engine@drawcard#1{%
