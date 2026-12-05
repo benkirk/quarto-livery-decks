@@ -142,3 +142,27 @@ def test_rows_measured_at_the_faces_line(tmp_path):
                                   "print(table_height(t, s), face_line(BODY), other_size(s))\n")
     assert float(line) >= 1.4, line
     assert int(h) >= 7 * int(size) * 127 * 1.4, (h, size)   # sz in hundredths of a point; 12700 EMU a point
+
+
+def test_an_empty_cell_ends_at_the_tables_size(tmp_path):
+    """An empty cell is an end mark at its row's size, as PowerPoint writes one: pandoc's empty run
+    (an a:t with no text, sized) is dropped by LibreOffice with its size, so the paragraph took the
+    template's 18 pt and drew its row a line taller than the measure, under the note placed by it
+    (the budget deck's ledger under nasa)."""
+    from pptx import Presentation
+    from pptx.oxml.ns import qn
+    md = "## T\n\n| Item | FY26 | FY27 |\n|---|--:|--:|\n| facility work |  | -2.25 |\n| GPU refresh | | -28.1 |\n"
+    out = tmp_path / "e.pptx"
+    subprocess.run([pandoc_exe(), "--reference-doc", str(NCAR / "template.pptx"), "-o", str(out)], input=md, text=True,
+                   cwd=tmp_path, check=True, capture_output=True)
+    run_steps(out, ["style_tables"], NCAR)
+    tbl = next(sh for sh in Presentation(str(out)).slides[0].shapes if sh.has_table).table
+    empty = [c for row in list(tbl.rows)[1:] for c in row.cells if not c.text_frame.text]
+    assert len(empty) == 2
+    full = next(c for c in tbl.rows[1].cells if c.text_frame.text == "-2.25")._tc.find(".//" + qn("a:p"))
+    size = full.find(qn("a:endParaRPr")).get("sz")
+    assert size and all(r.get("sz") in (None, size) for r in full.iter(qn("a:rPr")))
+    for c in empty:
+        p = c._tc.find(".//" + qn("a:p"))
+        assert p.find(qn("a:r")) is None, "pandoc's empty run kept"
+        assert p.find(qn("a:endParaRPr")).get("sz") == size, "the empty cell's size is not its row's"

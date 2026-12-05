@@ -29,6 +29,11 @@ A release's entry is written here before its tag is pushed, and becomes its note
   lines of a label "overlapped" on chart after chart (18 pages of a 150-slide deck). On a page
   with a Type 3 font the check now looks at the page's pixels and passes two words with blank
   leading between them; text drawn over text still fails.
+- **A note under a pptx table no longer sits on its last row when the table has an empty cell**:
+  pandoc writes an empty cell as an empty run, which LibreOffice drops with its size, so the row
+  was drawn at the template's 18 pt, a line taller than the rest and than the measure the note is
+  placed by (Public Sans liveries showed it; Poppins' taller rows hid it). An empty cell is now an
+  end mark at its row's size, as PowerPoint writes one, and its row is as tall as the others.
 - **A card's text is on top in PowerPoint**: a card's hairline border (a picked card's outline)
   lay over the whole card inside its group, so a click on the text hit the border. It now sits
   under the text, still drawn over the card's fill and head band; the card stays one group.

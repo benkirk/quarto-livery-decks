@@ -189,6 +189,24 @@ def settle(tbl, base):
     return short
 
 
+def _end_sizes(tc, base):
+    """Each paragraph of a cell ends at its runs' size (a:endParaRPr), and an empty one is that mark
+    alone, as PowerPoint writes an empty cell: pandoc's empty run (an a:t with no text) is dropped by
+    LibreOffice with its size, and the paragraph took the template's default, 18 pt, drawing the row
+    a line taller than the rest, past the measured height a note under the table is placed by."""
+    for p in tc.iter(qn("a:p")):
+        runs = p.findall(qn("a:r"))
+        sz = next((r.find(qn("a:rPr")).get("sz") for r in runs if r.find(qn("a:rPr")) is not None and r.find(qn("a:rPr")).get("sz")), None)
+        for r in runs:
+            if not "".join(t.text or "" for t in r.iter(qn("a:t"))):
+                p.remove(r)
+        end = p.find(qn("a:endParaRPr"))
+        if end is None:
+            end = etree.SubElement(p, qn("a:endParaRPr"))
+        if end.get("sz") is None:
+            end.set("sz", sz or str(base))
+
+
 def style_table(tbl, base, ink):
     """A table styled in ink (common.palette(): the head rule in boxes.table's role, the row rules and
     bands the table blends; on a dark slide the role's swap (primary-contrast's secondary), the dark
@@ -215,6 +233,7 @@ def style_table(tbl, base, ink):
             tc_pr.set("marT", str(CELL_MAR)); tc_pr.set("marB", str(CELL_MAR))
             if is_head:
                 _header_runs(tc, base)
+            _end_sizes(tc, base)
     if ink is DARK_INK:   # the cells' text on the dark slide
         on_dark(list(tbl.iter(qn("a:p"))), ink["foreground"])
     return rebalance(tbl, base)
