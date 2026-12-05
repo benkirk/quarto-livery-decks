@@ -12,12 +12,10 @@ drops them by: reveal's default face, and a family nothing else names); --budget
 over that many MB. Only Python's standard library and the engine's html_post.py."""
 
 import argparse
-import base64
 import collections
 import hashlib
 import re
 import sys
-import urllib.parse
 from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "_extensions" / "engine"))
@@ -29,7 +27,7 @@ MIN_DUP = 1024
 
 def payload(m: re.Match) -> bytes:
     try:
-        return base64.b64decode(m["data"]) if ";base64" in m["meta"] else urllib.parse.unquote(m["data"]).encode()
+        return html_post.raw(m["meta"], m["data"])
     except ValueError:
         return b""
 

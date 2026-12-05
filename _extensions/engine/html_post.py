@@ -31,8 +31,14 @@ def family(face: str) -> str:
     return m.group(1).strip() if m else ""
 
 
+def raw(meta: str, data: str) -> bytes:
+    """A data: URI's payload (meta its ;params, data after the comma) as bytes: base64 or percent-encoded."""
+    return base64.b64decode(data) if ";base64" in meta else urllib.parse.unquote_to_bytes(data)
+
+
 def decode(meta: str, data: str) -> str:
-    return base64.b64decode(data).decode("utf-8") if ";base64" in meta else urllib.parse.unquote(data)
+    """A stylesheet's payload as text (a percent-encoded one as unquote() reads it, bad bytes replaced)."""
+    return raw(meta, data).decode("utf-8") if ";base64" in meta else urllib.parse.unquote(data)
 
 
 def encode(meta: str, css: str, like: str) -> str:
