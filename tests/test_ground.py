@@ -130,3 +130,59 @@ def test_bands_need_the_picture(tmp_path):
     d = flavor(tmp_path, "banded", "art:\n  content-bands: [header]\n")
     r = run("build", d)
     assert r.returncode != 0 and "art.content-bands needs art.content" in r.stderr, r.stderr
+
+
+def reveal(tmp_path, livery, front, body):
+    """The deck through engine-revealjs.lua under plain pandoc (test_marking's shim): its slides' HTML,
+    one string per level-2 slide."""
+    import re
+    import subprocess
+    from conftest import ENGINE, pandoc_exe
+    from test_marking import REVEAL_SHIM
+    shim = tmp_path / "reveal-shim.lua"
+    shim.write_text(REVEAL_SHIM.format(engine=ENGINE))
+    md = f"---\nlivery: {ROOT / 'liveries' / livery}\n{front}\n---\n\n# Part\n\n{body}"
+    html = subprocess.run([pandoc_exe(), "-t", "revealjs", "--slide-level", "2", "--lua-filter", str(shim)],
+                          input=md, text=True, capture_output=True, check=True, cwd=tmp_path).stdout
+    return [s for s in re.split(r"<section\b", html)[1:] if "level2" in s.split(">", 1)[0]]
+
+
+def test_html(tmp_path):
+    """The section's class, its color on the section (not reveal's data-background-color, which flags the
+    slide dark), its picture an <img> inside the one marks box (embed-resources inlines it), the livery's
+    bands beside it; no waves on an overridden slide, the livery's ground back on =livery."""
+    (tmp_path / "images").mkdir()
+    (tmp_path / "images" / "p.jpg").write_bytes(b"")
+    body = ("## None\n\nx\n\n## Own {background-image=\"images/p.jpg\" background-color=\"#223344\"}\n\nx\n\n"
+            "## Back {background-image=livery}\n\nx\n")
+    none, own, back = reveal(tmp_path, "nasa-jsc-eg", "background-image: none", body)
+    head = lambda s: s.split(">", 1)[0]
+    assert "engine-ground-none" in head(none) and "engine-ground-own" in head(own) and "engine-ground" not in head(back)
+    assert 'style="--engine-ground-color: #223344;"' in head(own) and "data-background" not in head(own)
+    marks = own.split('<div class="engine-marks">', 1)[1]
+    assert marks.startswith('<img class="engine-ground-img" src="images/p.jpg" alt="">'
+                            '<div class="engine-ground-band engine-ground-band-header"></div>'
+                            '<div class="engine-ground-band engine-ground-band-footer"></div>'), marks[:300]
+    assert "engine-ground-band" in none and "engine-ground-band" not in back and "engine-ground-img" not in none
+    assert all(s.count('class="engine-marks"') == 1 for s in (none, own, back)), "the marks box stays one element"
+    none, back = reveal(tmp_path, "ncar", "background-color: surface", "## None\n\nx\n\n## Back {background-image=livery}\n\nx\n")
+    assert "engine-waves" not in none and "engine-waves" in back and "engine-ground-band" not in none
+
+
+def test_css():
+    """livery.css paints no art on an overridden slide, and its band rules name the content picture once
+    (css_files_once): no url() in the scss, none written by the filter."""
+    import re
+    from conftest import ENGINE
+    assert "url(" not in (ENGINE / "engine-revealjs.scss").read_text()
+    for name in ("nasa-ccp", "nasa-jsc-eg", "cu"):
+        css = (ROOT / "liveries" / name / "build" / "livery.css").read_text()
+        art = next(l for l in css.splitlines() if "section.slide.level2:not(" in l and "background:" in l)
+        assert ":not(.engine-ground-none):not(.engine-ground-own)" in art
+        bands = re.findall(r"\.engine-ground-band-(\w+) \{ top: ([\d.]+)px; height: ([\d.]+)px;", css)
+        j = json.loads((ROOT / "liveries" / name / "build" / "livery.json").read_text())
+        want = [(n, f"{round(b[1] * 900, 1):g}", f"{round(b[3] * 900, 1):g}") for n, b in (j["art"].get("bands") or {}).items()]
+        assert sorted(bands) == sorted(want), (name, bands)
+        if want:
+            rule = next(l for l in css.splitlines() if ".engine-ground-band {" in l)
+            assert "var(--engine-file-" in rule and "background-size: 1600px 900px" in rule

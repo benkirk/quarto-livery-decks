@@ -250,7 +250,10 @@ html:root {
   --mermaid-label-fg-color: var(--engine-primary-contrast);
   --mermaid-font-family: var(--engine-font-family), Helvetica, Arial, sans-serif;
 }
-.reveal .slides section.slide.level2:not(.engine-section):not(.closing):not(.feature):not(.full):not(.engine-dark) { background: var(--engine-file-content-jpg) center / cover no-repeat; }
+.reveal .slides section.slide.level2:not(.engine-section):not(.closing):not(.feature):not(.full):not(.engine-dark):not(.engine-ground-none):not(.engine-ground-own) { background: var(--engine-file-content-jpg) center / cover no-repeat; }
+.reveal .slides section.slide .engine-ground-band { position: absolute; left: 0; width: 1600px; margin: 0; z-index: -1; pointer-events: none; background: var(--engine-file-content-jpg) no-repeat; background-size: 1600px 900px; }
+.reveal .slides section.slide .engine-ground-band-header { top: 0px; height: 166.8px; background-position: 0 0; }
+.reveal .slides section.slide .engine-ground-band-footer { top: 830px; height: 70px; background-position: 0 -830px; }
 html:root {
   --engine-mark-background-logo: var(--engine-file-meatball-png);
   --engine-mark-background-signoff: var(--engine-file-eg-footer-png);

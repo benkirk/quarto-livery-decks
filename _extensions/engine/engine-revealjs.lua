@@ -31,6 +31,11 @@ The same Markdown as the beamer theme (engine-beamer.lua):
       its accents secondary, the dark role's marks, no content art or waves (the
       pptx and the PDF draw it too); a no-op on a dark livery
 
+  ## Title {background-image="images/x.jpg"}   (or none; background-color=<role|hex>)
+      the slide's own ground in place of the livery's content art and waves, over
+      the deck's background-image:/background-color: (=livery: the livery's back);
+      the livery's furniture bands (art.bands) kept (C.grounds())
+
   metadata `livery: <dir>`, `themeoptions: [title=light]`, `titlegraphic:`,
   `fineprint:` (`none`, else the livery's default), `institute:` -- as for beamer; HTML also reads `autofit=false`
 
@@ -468,6 +473,17 @@ local function add_marks(blocks, livery)
   for _, c in ipairs(CORNERS) do
     if type(livery.geometry.marks[c]) == "table" then table.insert(worn, c) end
   end
+  -- a deck's own ground (C.grounds(): .engine-ground-none or -own on the slide): its picture an <img> in the
+  -- box (pandoc's embed-resources inlines an <img src>, not a style's url(); reveal's own background would
+  -- flag the slide dark by a color under it), cover-fit by the scss, then the livery's furniture bands
+  -- (livery.json art.bands), each livery.css's crop of the content picture at its full-slide placement,
+  -- over it (the box must stay one element)
+  local bands = {}
+  for _, b in ipairs({ "header", "footer" }) do
+    if livery.art and livery.art.bands and livery.art.bands[b] then
+      table.insert(bands, '<div class="engine-ground-band engine-ground-band-' .. b .. '"></div>')
+    end
+  end
   local out = pandoc.Blocks({})
   for _, blk in ipairs(blocks) do
     out:insert(blk)
@@ -475,6 +491,12 @@ local function add_marks(blocks, livery)
       out:insert(html('<div class="engine-signoff"></div>'))
     elseif C.content_heading(blk, slide_level, MARK_SKIP) then
       local marks = {}
+      local img = blk.attributes["data-engine-ground"]
+      blk.attributes["data-engine-ground"] = nil
+      if img then table.insert(marks, '<img class="engine-ground-img" src="' .. attr_html(img) .. '" alt="">') end
+      if has_class(blk, "engine-ground-none") or has_class(blk, "engine-ground-own") then
+        for _, b in ipairs(bands) do table.insert(marks, b) end
+      end
       for _, c in ipairs(worn) do table.insert(marks, '<div class="engine-mark engine-mark-' .. c .. '"></div>') end
       out:insert(html('<div class="engine-marks">' .. table.concat(marks) .. '</div>'))
     end
@@ -864,6 +886,24 @@ function Pandoc(doc)
     quarto.doc.include_text("in-header", "<script>document.documentElement.classList.add('engine-details-hide')</script>")
   end
 
+  -- the content slides' grounds (C.grounds(): the deck's background-image:/background-color:, a slide's
+  -- own): .engine-ground-none or -own on the slide, which livery.css paints no art on and the loop below
+  -- gives no waves; its color the section's own (--engine-ground-color, the scss), its picture add_marks()'s
+  doc.blocks = C.grounds(doc.blocks, meta, livery, slide_level, "engine-revealjs", function(h, g)
+    h.classes:insert(g.image == "none" and "engine-ground-none" or "engine-ground-own")
+    if g.image ~= "none" then h.attributes["data-engine-ground"] = g.image end
+    if g.color then h.attributes["style"] = "--engine-ground-color: " .. g.color .. ";" .. (h.attributes["style"] or "") end
+  end)
+  -- a content slide's waves: none on a dark slide, a deck's own ground, or a slide's own reveal background
+  local function waves(blk)
+    if not content_art or has_class(blk, "engine-dark") or has_class(blk, "engine-ground-none")
+        or has_class(blk, "engine-ground-own") or blk.attributes["background"] or blk.attributes["background-image"]
+        or blk.attributes["data-background-image"] then
+      return {}
+    end
+    return { html(content_art) }
+  end
+
   local out = pandoc.Blocks({})
   local i, blocks, section = 1, wrap_layout(lead_boxes(card_columns(strips(quote_boxes(flex_columns(status_items(galleries(rails(doc.blocks, livery)))), livery), livery), livery)), livery), 0
   local secs = C.sections(blocks, slide_level)   -- the dividers, for an agenda slide
@@ -955,7 +995,7 @@ function Pandoc(doc)
           .. "\" needs one figure or a gallery, then only paragraphs; drawn as an ordinary slide")
         blk.classes = blk.classes:filter(function(c) return c ~= "full" end)
         out:insert(blk)
-        if content_art then out:insert(html(content_art)) end
+        out:extend(waves(blk))
         out:extend(slide)
       end
     elseif C.is_agenda(blk, slide_level) then
@@ -964,7 +1004,7 @@ function Pandoc(doc)
       -- dropped (warned), its notes kept
       blk.classes = blk.classes:filter(function(c) return c ~= "agenda" end)
       out:insert(blk)
-      if content_art then out:insert(html(content_art)) end
+      out:extend(waves(blk))
       i = i + 1
       local body
       body, i = C.slide_from(blocks, i, slide_level)
@@ -988,11 +1028,7 @@ function Pandoc(doc)
       i = i + 1
       -- (not over a slide's own background image: the waves sit above
       -- reveal's background layer)
-      if content_art and blk.t == "Header" and blk.level == slide_level and not has_class(blk, "engine-dark")
-          and not blk.attributes["background"] and not blk.attributes["background-image"]
-          and not blk.attributes["data-background-image"] then
-        out:insert(html(content_art))
-      end
+      if blk.t == "Header" and blk.level == slide_level then out:extend(waves(blk)) end
     end
   end
   doc.blocks = add_tail(add_details(mark_notes(unwrap_layout(hoist_footnotes(add_marks(out, livery)))), livery.boxes.details.label),

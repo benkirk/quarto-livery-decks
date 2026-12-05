@@ -1447,8 +1447,16 @@ def emit_css(livery: dict, extra: str = "") -> str:
     f = livery.get("art", {}).get("content")   # content slides' static background (the compositions carry the rest)
     if isinstance(f, str):
         # (not a dark slide, which promises the dark color: white text on the photo vanished)
-        sel = "section.slide.level2:not(.engine-section):not(.closing):not(.feature):not(.full):not(.engine-dark)"
+        # (nor a deck's own ground, .engine-ground-none or -own: engine-revealjs.lua's, C.grounds())
+        sel = "section.slide.level2:not(.engine-section):not(.closing):not(.feature):not(.full):not(.engine-dark):not(.engine-ground-none):not(.engine-ground-own)"
         L.append(f'.reveal .slides {sel} {{ background: url("{Path(f).name}") center / cover no-repeat; }}')
+        bands = livery.get("art", {}).get("bands") or {}
+        if bands:   # its furniture bands over a deck's own ground: the picture at the slide's size, cropped by each box
+            L.append(f'.reveal .slides section.slide .engine-ground-band {{ position: absolute; left: 0; width: {W}px; margin: 0; '
+                     f'z-index: -1; pointer-events: none; background: url("{Path(f).name}") no-repeat; background-size: {W}px {H}px; }}')
+            for n, (x, y, w, h) in bands.items():
+                L.append(f".reveal .slides section.slide .engine-ground-band-{n} {{ top: {px(y)}; height: {px(h)}; "
+                         f"background-position: 0 {'-' + px(y) if y else '0'}; }}")
     # the marks per field role (--engine-mark-<role>-<name>), worn by the content slides (background),
     # the fields (primary) and the inverted content slide (dark)
     L.append("html:root {\n" + "".join(f'  --engine-mark-{role}-{name}: url("{Path(path).name}");\n'
