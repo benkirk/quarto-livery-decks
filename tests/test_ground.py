@@ -198,3 +198,58 @@ print(tostring(doc.meta["background-image"]) .. " " .. tostring(doc.meta["backgr
 """
     out, _ = lua_common(tmp_path, body, deck("title: t\nbackground-image: none\nbackground-color: \"#ffffff\"", "## A\n\nx\n"))
     assert out.split() == ["nil", "nil", "true"]
+
+
+def test_pptx(tmp_path, pandoc_deck):
+    """The pptx step under nasa-jsc-eg: the overridden slide's master hidden, its picture cover-cropped
+    (an integer srcRect, Keynote's and PowerPoint's rule), the livery's two bands cropped from the
+    content art, the furniture redrawn at the back; the slide after it (=livery) untouched; no
+    decimal anywhere in the slide's XML attributes."""
+    import re
+    import shutil
+    import zipfile
+    from pptx import Presentation
+    from conftest import run_steps, slide_layout_shim
+    livery = ROOT / "liveries" / "nasa-jsc-eg"
+    (tmp_path / "images").mkdir()
+    shutil.copy(ROOT / "decks" / "sample" / "images" / "gallery-4.jpg", tmp_path / "images" / "my photo.jpg")
+    md = ("---\ntitle: t\nbackground-image: none\n---\n\n## Own {background-image=\"images/my photo.jpg\"}\n\n- x\n\n"
+          "## Back {background-image=livery}\n\n- y\n")
+    pandoc_deck(tmp_path, md, "t.pptx", "--slide-level", "2", "--reference-doc", str(livery / "template.pptx"),
+                "--lua-filter", str(slide_layout_shim(tmp_path)), "-M", f"livery={livery}")
+    run_steps(tmp_path / "t.pptx", ["slide_layout"], livery)
+    prs = Presentation(tmp_path / "t.pptx")
+    _, own, back = prs.slides
+    assert own._element.get("showMasterSp") == "0" and back._element.get("showMasterSp") is None
+    names = [s.name for s in own.shapes]
+    assert names[:6] == ["Ground", "Ground band footer", "Ground band header", "Ground rule", "Ground signoff", "Ground logo"], names
+    assert not any(s.name.startswith("Ground") for s in back.shapes)
+    pic = own.shapes[0]
+    assert pic.left == 0 and pic.top == 0 and pic.width == prs.slide_width and pic.height == prs.slide_height
+    assert pic.crop_left == pic.crop_right == 0 and pic.crop_top == pic.crop_bottom > 0, "3:2 on 16:9: cropped top and bottom"
+    header = next(s for s in own.shapes if s.name == "Ground band header")
+    assert header.top == 0 and header.crop_bottom == round(1 - 0.1853, 5)
+    assert not any("engine-ground" in s.notes_slide.notes_text_frame.text for s in prs.slides if s.has_notes_slide)
+    with zipfile.ZipFile(tmp_path / "t.pptx") as z:
+        xml = z.read("ppt/slides/slide2.xml").decode()
+    assert re.search(r'<a:srcRect t="\d+" b="\d+"/>', xml), "an integer cover crop"
+    assert not re.search(r'="-?\d+\.\d+"', xml), "a decimal attribute"
+
+
+def test_pptx_color_and_none(tmp_path, pandoc_deck):
+    """A color is a full-slide rectangle at the back, under the picture; none alone draws no ground shape
+    (the master's background shows) but still hides the master and redraws the furniture (ncar: tab,
+    rule, logo)."""
+    from pptx import Presentation
+    from conftest import run_steps, slide_layout_shim
+    livery = ROOT / "liveries" / "ncar"
+    md = "---\ntitle: t\n---\n\n## A {background-color=surface}\n\n- x\n\n## B {background-image=none}\n\n- y\n"
+    pandoc_deck(tmp_path, md, "t.pptx", "--slide-level", "2", "--reference-doc", str(livery / "template.pptx"),
+                "--lua-filter", str(slide_layout_shim(tmp_path)), "-M", f"livery={livery}")
+    run_steps(tmp_path / "t.pptx", ["slide_layout"], livery)
+    _, a, b = Presentation(tmp_path / "t.pptx").slides
+    j = json.loads((livery / "build" / "livery.json").read_text())
+    color = a.shapes[0]
+    assert color.name == "Ground color" and str(color.fill.fore_color.rgb) == j["roles"]["surface"].lstrip("#").upper()
+    assert [s.name for s in b.shapes][:3] == ["Ground tab", "Ground rule", "Ground logo"]
+    assert b._element.get("showMasterSp") == "0"

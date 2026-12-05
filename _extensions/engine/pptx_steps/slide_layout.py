@@ -35,6 +35,7 @@ number keeps it."""
 import copy
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 
 from lxml import etree
 from pptx.dml.color import RGBColor
@@ -649,34 +650,80 @@ def draw_feature(slide, width, height, photo):
             _recolor(shape, text, livery_mod.type_pt(LIVERY, "body"))
 
 
+def furniture(slide, width, height, role, rule, prefix):
+    """The master's furniture, hidden by showMasterSp, redrawn on the slide from livery.json furniture:
+    the tab in the accent ("<prefix> tab"), the hairline in rule, a six-digit hex ("<prefix> rule"), the
+    role's mark in each corner the livery wears ("<prefix> <mark>"). The shapes, in that order, for
+    the caller to place (draw_dark(), draw_ground())."""
+    fu = LIVERY["furniture"]
+    made = []
+    if fu["tab"]:
+        made.append(_rect(slide, fu["tab"], width, height, livery_mod.hex(LIVERY, "accent"), name=f"{prefix} tab"))
+    if fu["rule"]:   # the line along y, h its width
+        x, y, w, h = fu["rule"]
+        made.append(_rect(slide, [x, y - h / 2, w, h], width, height, rule, name=f"{prefix} rule"))
+    for corner in sorted(c for c, mk in fu["marks"].items() if mk):
+        mk = fu["marks"][corner]
+        path = livery_mod.mark(LIVERY, role, mk["mark"])
+        if path:
+            made.append(_box_picture(slide, Path(LIVERY["dir"]) / path, mk["box"], width, height, f"{prefix} {mk['mark']}"))
+    return made
+
+
+def _to_back(slide, made):
+    """The shapes at the back of the slide, in their order, after the tree's own properties."""
+    tree = slide.shapes._spTree
+    for sh in reversed(made):
+        tree.remove(sh._element)
+        tree.insert(2, sh._element)
+
+
+GROUND_KEY = "engine-ground:"   # slide-layout.lua's notes line for a deck's own ground (C.grounds())
+BANDS = (LIVERY.get("art") or {}).get("bands") or {}   # the content picture's furniture (art.content-bands)
+CONTENT_ART = (LIVERY.get("art") or {}).get("content")
+
+
+def draw_ground(slide, width, height, words, deck_dir):
+    """A content slide on a deck's own ground (slide-layout.lua's `engine-ground: none | src=<path>
+    [color=<RRGGBB>]`): the master's shapes hidden (showMasterSp: no content art, no waves), then at the
+    back, in order: the color as a full-slide rectangle ("Ground color"; none: the master's background
+    shows), the picture cover-fit and centered ("Ground", an integer a:srcRect), each of the livery's
+    bands as the content art cropped to its box at its full-slide placement ("Ground band <name>"), and
+    the furniture() in the background role's inks ("Ground tab", "Ground rule", "Ground <mark>"). The
+    title and body keep the livery's colors, as HTML's and the PDF's."""
+    slide._element.set("showMasterSp", "0")
+    src = next((unquote(w[len("src="):]) for w in words if w.startswith("src=")), None)
+    color = next((w[len("color="):] for w in words if w.startswith("color=")), None)
+    made = []
+    if color:
+        made.append(_rect(slide, [0, 0, 1, 1], width, height, color, name="Ground color"))
+    if src:
+        p = deck_dir / src
+        if p.exists():
+            made.append(fit_picture(slide, p, 0, 0, width, height, "cover", name="Ground"))
+        else:
+            print(f"slide_layout: WARNING: background-image {src} not found", file=sys.stderr)
+    for name, (x, y, w, h) in sorted(BANDS.items()):
+        pic = slide.shapes.add_picture(str(Path(LIVERY["dir"]) / CONTENT_ART), 0, int(y * height), width, int(h * height))
+        pic.crop_top, pic.crop_bottom = y, 1 - y - h   # the art stretched to the slide, as the master's
+        pic.name = f"Ground band {name}"
+        made.append(pic)
+    made += furniture(slide, width, height, "background", LIVERY["frametitle"]["rule-color"].lstrip("#"), "Ground")
+    _to_back(slide, made)
+
+
 def draw_dark(slide, width, height, words):
     """A {.brand-dark} slide on a light livery: the slide on the dark role (its background a solid
     fill, common.is_dark()), the master's furniture hidden (showMasterSp: no content art, no waves)
-    and redrawn from livery.json furniture: the tab in the accent ("Dark tab"), the hairline in the
-    dark-rule blend ("Dark rule"), the dark role's mark and sign-off in their corners ("Dark logo",
-    "Dark signoff"), at the back; the title and the slide number on-dark, and every body
+    and redrawn at the back (furniture(): the tab in the accent, the hairline in the dark-rule blend,
+    the dark role's marks, "Dark ..."); the title and the slide number on-dark, and every body
     placeholder's text that takes the master's color (on_dark()), but a grid slide's marker spans
     (grid.py draws those lines, a card's or a lead's on its own fill) and a caution slide's body
     (on its own field). The steps after this read the swapped colors from common.palette()."""
     slide._element.set("showMasterSp", "0")
     slide.background.fill.solid()
     slide.background.fill.fore_color.rgb = _rgb("dark")
-    fu = LIVERY["furniture"]
-    made = []
-    if fu["tab"]:
-        made.append(_rect(slide, fu["tab"], width, height, livery_mod.hex(LIVERY, "accent"), name="Dark tab"))
-    if fu["rule"]:   # the line along y, h its width
-        x, y, w, h = fu["rule"]
-        made.append(_rect(slide, [x, y - h / 2, w, h], width, height, livery_mod.hex(LIVERY, "dark-rule"), name="Dark rule"))
-    for corner in sorted(c for c, mk in fu["marks"].items() if mk):
-        mk = fu["marks"][corner]
-        path = livery_mod.mark(LIVERY, "dark", mk["mark"])
-        if path:
-            made.append(_box_picture(slide, Path(LIVERY["dir"]) / path, mk["box"], width, height, f"Dark {mk['mark']}"))
-    tree = slide.shapes._spTree
-    for sh in reversed(made):   # at the back, after the tree's own properties
-        tree.remove(sh._element)
-        tree.insert(2, sh._element)
+    _to_back(slide, furniture(slide, width, height, "dark", livery_mod.hex(LIVERY, "dark-rule"), "Dark"))
     on = livery_mod.hex(LIVERY, "on-dark")
     for sh in slide.placeholders:
         kind = sh.placeholder_format.type
@@ -729,6 +776,7 @@ def run(prs, path: Path) -> None:
         else:
             print(f"slide_layout: WARNING: titlegraphic {graphic} not found", file=sys.stderr)
     markers = [take_marker(slide, LAYOUT_KEY) for slide in prs.slides]
+    grounds = [take_marker(slide, GROUND_KEY) for slide in prs.slides]
     for slide, words in zip(prs.slides, markers):   # before numbering: the number is the new layout's
         if words and "closing" in words:
             if use_layout(prs, slide, "Closing (light)" if light else "Closing"):
@@ -737,7 +785,11 @@ def run(prs, path: Path) -> None:
             else:
                 print("slide_layout: WARNING: {.closing} slide, but the template has no Closing layout", file=sys.stderr)
     numbered = sum(add_slide_number(slide) for slide in prs.slides)
-    for slide, words in zip(prs.slides, markers):
+    for slide, words, ground in zip(prs.slides, markers, grounds):
+        if ground:   # a deck's own ground (slide-layout.lua writes none on a feature, full or dark slide)
+            draw_ground(slide, w, h, ground, path.parent)
+            if words is None:
+                done += 1
         if words is None:
             continue
         if not words or words == ["closing"]:   # a closing slide with nothing else to do
