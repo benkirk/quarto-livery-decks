@@ -1414,10 +1414,13 @@ local function ground_values(image, color, livery, who, where)
   return g
 end
 
--- The deck's ground (front matter), read once: { image, color } as ground_values() gives them.
+-- The deck's ground (front matter), read once: { image, color } as ground_values() gives them. The keys
+-- come off the metadata: pandoc's beamer template makes a document's background-image every frame's
+-- \usebackgroundtemplate (the theme's background gone, `none` an image named none).
 local function deck_ground(meta, livery, who)
   local function str(k) return meta[k] ~= nil and pandoc.utils.stringify(meta[k]) or nil end
   local g = ground_values(str("background-image"), str("background-color"), livery, who, "")
+  for _, k in ipairs(GROUND_ATTRS) do meta[k] = nil end
   if g.image == "livery" then g.image = nil end
   return g
 end

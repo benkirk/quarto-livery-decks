@@ -118,9 +118,9 @@ def test_band_boxes():
         want = {"header": [0, 0, 1, top], "footer": [0, bottom, 1, round(1 - bottom, 4)]}
         assert art["bands"] == {b: want[b] for b in bands}, art["bands"]
         assert f"\\def\\engine@bands{{{','.join(sorted(bands, key=['header', 'footer'].index))}}}" in sty
-        assert f"\\def\\engine@band@header{{{round(1 - top, 4):g}}}{{1}}" in sty
+        assert f"\\def\\engine@band@header{{{{{round(1 - top, 4):g}}}{{1}}}}" in sty
         if "footer" in bands:
-            assert f"\\def\\engine@band@footer{{0}}{{{round(1 - bottom, 4):g}}}" in sty
+            assert f"\\def\\engine@band@footer{{{{0}}{{{round(1 - bottom, 4):g}}}}}" in sty
     assert json.loads((ROOT / "liveries" / "nasa-jsc-eg" / "build" / "livery.json").read_text())["frametitle"]["body"] == 0.1853
 
 
@@ -186,3 +186,15 @@ def test_css():
         if want:
             rule = next(l for l in css.splitlines() if ".engine-ground-band {" in l)
             assert "var(--engine-file-" in rule and "background-size: 1600px 900px" in rule
+
+
+def test_deck_keys_leave_the_metadata(tmp_path):
+    """The deck's keys come off the metadata once read: pandoc's beamer template makes a document's
+    background-image every frame's \\usebackgroundtemplate (the theme's background gone)."""
+    body = r"""
+local doc = pandoc.read(io.read("a"), "markdown")
+C.grounds(doc.blocks, doc.meta, { roles = { foreground = "#000000" }, blends = {} }, 2, "t", function() end)
+print(tostring(doc.meta["background-image"]) .. " " .. tostring(doc.meta["background-color"]) .. " " .. tostring(doc.meta.title ~= nil))
+"""
+    out, _ = lua_common(tmp_path, body, deck("title: t\nbackground-image: none\nbackground-color: \"#ffffff\"", "## A\n\nx\n"))
+    assert out.split() == ["nil", "nil", "true"]

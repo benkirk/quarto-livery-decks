@@ -1188,7 +1188,7 @@ def emit_sty(livery: dict, sources: dict, extra: str = "") -> str:
         L.append("% fractions of the paper's height from its foot")
         L.append(f"\\def\\engine@bands{{{','.join(art['bands'])}}}")
         for n, (x, y, w, h) in art["bands"].items():
-            L.append(f"\\def\\engine@band@{n}{{{max(0.0, round(1 - y - h, 4)):g}}}{{{round(1 - y, 4):g}}}")
+            L.append(f"\\def\\engine@band@{n}{{{{{max(0.0, round(1 - y - h, 4)):g}}}{{{round(1 - y, 4):g}}}}}")
     if livery.get("title", {}).get("style") == "band":   # its boxes and colors are the compositions'
         L.append("\\def\\engine@title@style{band}")
     L.append("% type: the body as a fraction of the paper height, each role's size and leading as ratios to it,")

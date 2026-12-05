@@ -366,13 +366,55 @@
       {\includegraphics[width=\paperwidth,height=\paperheight]{\csname engine@art@#1\endcsname}};
   \fi}
 
+% A deck's own ground on a content frame (#background-image): [engineground=none|livery|<file>] and
+% [enginegroundcolor=<color>] (the Quarto filter writes both per frame from background-image: and
+% background-color:, engine-common.lua's grounds()); \engineground{...} and \enginegroundcolor{...} in the
+% preamble set every content frame's, a frame's key over them (=livery: the livery's ground back, its
+% color too). In place of the livery's content art and waves: the color (none: the background role's), the
+% picture over it cover-fit and centered, clipped to the paper; then the livery's furniture bands
+% (livery.sty's \engine@bands, art.content-bands), each the content art at its full-page placement
+% clipped to the band. A dark frame keeps its own ground.
+\def\engine@ground@default{}\def\engine@groundcolor@default{}
+\let\engine@ground\engine@ground@default\let\engine@groundcolor\engine@groundcolor@default
+\newcommand\engineground[1]{\def\engine@ground@default{#1}\def\engine@ground{#1}}
+\newcommand\enginegroundcolor[1]{\def\engine@groundcolor@default{#1}\def\engine@groundcolor{#1}}
+\newif\ifengine@ownground
+\def\engine@tmpnone{none}\def\engine@tmplivery{livery}
+\def\engine@groundcheck{\engine@owngroundfalse
+  \ifx\engine@ground\engine@tmplivery\else
+    \ifx\engine@ground\@empty\ifx\engine@groundcolor\@empty\else\engine@owngroundtrue\fi
+    \else\engine@owngroundtrue\fi
+  \fi}
+% \engine@coverimage{<file>}: the picture covering the paper, its aspect kept, centered (the caller clips)
+\def\engine@coverimage#1{%
+  \setbox\@tempboxa\hbox{\includegraphics{#1}}%
+  \ifdim\fpeval{\strip@pt\dimexpr\wd\@tempboxa\relax/\strip@pt\dimexpr\ht\@tempboxa\relax}pt
+      >\fpeval{\strip@pt\paperwidth/\strip@pt\paperheight}pt
+    \node[inner sep=0pt] at (.5\paperwidth,.5\paperheight) {\includegraphics[height=\paperheight]{#1}};%
+  \else
+    \node[inner sep=0pt] at (.5\paperwidth,.5\paperheight) {\includegraphics[width=\paperwidth]{#1}};%
+  \fi}
+\def\engine@bandclip#1#2{\clip (0,#1\paperheight) rectangle (\paperwidth,#2\paperheight);}
+\def\engine@drawground{%
+  % the color, else the background's (a dark livery's page is its art: under none it would be white)
+  \fill[\ifx\engine@groundcolor\@empty BrandBackground\else\engine@groundcolor\fi] (0,0) rectangle (\paperwidth,\paperheight);
+  \ifx\engine@ground\@empty\else\ifx\engine@ground\engine@tmpnone\else
+    \begin{scope}\clip (0,0) rectangle (\paperwidth,\paperheight);\engine@coverimage{\engine@ground}\end{scope}%
+  \fi\fi
+  \ifdefined\engine@bands\@for\engine@b:=\engine@bands\do{\begin{scope}%
+    \expandafter\expandafter\expandafter\engine@bandclip\csname engine@band@\engine@b\endcsname
+    \engine@art{content}\end{scope}}\fi}
+
 \defbeamertemplate*{background}{Engine}{%
   \begin{tikzpicture}[x=1pt,y=1pt]
     \useasboundingbox (0,0) rectangle (\paperwidth,\paperheight);
     \engine@ifstyle{normal}{%
       \ifengine@darkframe\else   % a dark frame: on the dark role, no content art or waves
-        \engine@art{content}%
-        \ifengine@waves\engine@lines{\engine@waveshift@content}{BrandSurface}\fi
+        \engine@groundcheck
+        \ifengine@ownground\engine@drawground\else   % a deck's own ground (engineground=)
+          \engine@art{content}%
+          \ifengine@waves\engine@lines{\engine@waveshift@content}{BrandSurface}\fi
+        \fi
       \fi
       \@for\engine@c:=\engine@corners\do{\engine@ifworn{\engine@c}{\engine@drawcorner{\engine@c}}{}}%
     }{}%
@@ -536,6 +578,7 @@ background canvas,frametitle rule,page number in head/foot,footline,caption,foot
 \def\engine@resetframe{%
   \def\engine@framestyle{normal}\global\engine@haspanelfalse\global\engine@galn=\z@   % no gallery carried over
   \engine@darkframefalse\engine@detailsframefalse\engine@ftroom{light}%
+  \let\engine@ground\engine@ground@default\let\engine@groundcolor\engine@groundcolor@default   % the preamble's ground
   % the text color too: a field's hook (\engine@fieldcolors) sets it where the frame's group
   % does not undo it, so the frame after a closing slide had white body text
   \def\engine@framehook{\usebeamercolor[fg]{normal text}}%
@@ -595,6 +638,10 @@ background canvas,frametitle rule,page number in head/foot,footline,caption,foot
   \setbeamercolor{footnote}{fg=BrandDarkMuted}%
   \engine@darkswap
   \engine@ftroom{dark}}
+
+% [engineground=none|livery|<file>], [enginegroundcolor=<color>]: the frame's own ground (\engine@drawground)
+\define@key{beamerframe}{engineground}{\def\engine@ground{#1}}
+\define@key{beamerframe}{enginegroundcolor}{\def\engine@groundcolor{#1}}
 
 % [enginedetails]: a details frame ({.details}): the background draws its tab (\engine@drawdetails)
 \define@key{beamerframe}{enginedetails}[true]{\engine@detailsframetrue}
