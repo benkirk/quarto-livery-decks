@@ -244,8 +244,9 @@ end
 local function strips(blocks, livery)
   return blocks:walk({ Div = function(d)
     if not has_class(d, "strip") then return nil end
-    local out = pandoc.Blocks({ html(string.format('<div class="engine-strip" style="--engine-strip-role: var(--engine-%s)">',
-      C.box_role(livery, d.attributes["role"], "accent", "engine-revealjs"))) })
+    local role = C.box_role(livery, d.attributes["role"], "accent", "engine-revealjs")
+    local out = pandoc.Blocks({ html(string.format('<div class="engine-strip" style="--engine-strip-role: var(--engine-%s); --engine-strip-on: var(--engine-on-%s, var(--engine-primary-text))">',
+      role, role)) })
     out:extend(C.split_lines(d.content))
     out:insert(html("</div>"))
     return out
@@ -324,7 +325,7 @@ local function card_columns(blocks, livery)
     if not c then return nil end
     c.role = C.box_role(livery, c.role, default, "engine-revealjs")
     local cls = "engine-card" .. (c.pick and " engine-pick" or "") .. (c.solid and " engine-solid" or "")
-    local out = pandoc.Blocks({ html(string.format('<div class="%s" style="--engine-card-role: var(--engine-%s)">', cls, c.role)) })
+    local out = pandoc.Blocks({ html(string.format('<div class="%s" style="--engine-card-role: var(--engine-%s); --engine-card-on: var(--engine-on-%s, var(--engine-primary-text))">', cls, c.role, c.role)) })
     if c.title or c.sub then
       local head = '<div class="engine-card-head">'
       if c.title then head = head .. '<div class="engine-card-title">' .. inline_html(c.title) .. "</div>" end

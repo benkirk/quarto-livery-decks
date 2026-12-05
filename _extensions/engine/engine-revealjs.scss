@@ -559,7 +559,7 @@ div.reveal div.slides section.engine-title.quarto-title-block .engine-watermark,
   &.engine-pick::after { box-shadow: inset 0 0 0 var(--engine-card-outline) var(--engine-card-outline-color); }
   .engine-card-head {
     background: var(--engine-card-role);
-    color: var(--engine-primary-text);
+    color: var(--engine-card-on, var(--engine-primary-text));   // the role's text (livery.json on)
     padding: var(--engine-card-head-pad);
   }
   .engine-card-body {
@@ -585,7 +585,7 @@ div.reveal div.slides section.engine-title.quarto-title-block .engine-watermark,
   &.engine-solid {
     background: var(--engine-card-role);
     .engine-card-head { background: none; }
-    &, p, li, strong, .engine-label, .engine-big { color: var(--engine-primary-text); }
+    &, p, li, strong, .engine-label, .engine-big { color: var(--engine-card-on, var(--engine-primary-text)); }
   }
 }
 // a picture in a card or a column: at most the column's width, its aspect kept, centered, its caption
@@ -598,7 +598,7 @@ div.reveal div.slides section.engine-title.quarto-title-block .engine-watermark,
   table { max-width: 100%; }
 }
 // ::: {.strip role=...}: a band tinted in its role (boxes.strip.tint over the background), at a
-// card's full width in a card; on a solid card the role itself, its text primary-text
+// card's full width in a card; on a solid card the role itself, its text the role's (livery.json on)
 .reveal .slides section .engine-strip {
   background: color-mix(in srgb, var(--engine-strip-role) var(--engine-strip-tint), var(--engine-background));
   padding: var(--engine-strip-pad);
@@ -611,7 +611,7 @@ div.reveal div.slides section.engine-title.quarto-title-block .engine-watermark,
 }
 .reveal .slides section .engine-card.engine-solid .engine-strip {
   background: var(--engine-strip-role);
-  &, p, li, strong { color: var(--engine-primary-text); }
+  &, p, li, strong { color: var(--engine-strip-on, var(--engine-primary-text)); }
 }
 // steps and timelines (::: {.steps} / ::: {.timeline}): a grid of --engine-rail-n equal columns,
 // the livery's column gap between them; each item's parts are its cells (the item is display:

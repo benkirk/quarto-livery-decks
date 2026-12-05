@@ -130,6 +130,7 @@ def check_livery(d: Path, swatch: Path | None = None, verbose: bool = False) -> 
             ratio = livery_mod.contrast(roles[fg], roles[bg])
             (r.ok if ratio >= 4.5 else r.warn)(f"contrast {fg} on {bg}: {ratio:.1f}:1")
     check_details(r, livery, roles)
+    check_box_ink(r, livery, roles)
     check_charts(r, livery, swatch)
     r.summary()
     return not r.failed
@@ -151,6 +152,15 @@ def check_details(r, livery, roles):
     (r.ok if d["size"] <= room else r.warn)(f"details label ({d['size']:g} pt) inside its tab ({room:.1f} pt wide)")
     (r.ok if d["width"] <= g["wide-margin"] else r.warn)(
         f"details tab ({d['width']:g} of the width) clear of a {{.wide}} body (wide-margin {g['wide-margin']:g})")
+
+
+def check_box_ink(r, livery, roles):
+    """The text on a box filled with a role (a card's head, a solid card: livery.json on, by
+    livery_build.on_ink()) reads at ON_MIN or better; a role neither the primary-text, the background
+    nor the foreground reads on is warned of. Roles only: a blend is a tint, not a box's fill."""
+    low = [f"{n} {livery_mod.contrast(roles[ink], roles[n]):.1f}:1" for n, ink in sorted(livery.get("on", {}).items())
+           if n in livery["roles"] and livery_mod.contrast(roles[ink], roles[n]) < livery_build.ON_MIN]
+    (r.warn if low else r.ok)(f"text on a box of each role at {livery_build.ON_MIN:g}:1" + (f" (under it: {', '.join(low)})" if low else ""))
 
 
 def check_charts(r, livery, swatch=None):

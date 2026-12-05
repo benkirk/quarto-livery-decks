@@ -222,8 +222,10 @@ Each trades local capacity against a share of the consortium system.
 - **`.card`** on a column draws a head band in its `role=` (any livery role) over a body. A card
   without one takes the livery's `boxes.card.roles` in turn by its place in the row (by default
   primary, secondary, accent), so a row's cards differ. The `###` is the band's title, a `[...]{.sub}` paragraph right after it the band's
-  second line. `.pick` outlines the chosen card; `.solid` makes the whole card the role's color,
-  its text in the livery's primary text color. Every other card has a hairline round its edge
+  second line. The band's text is the livery's primary text color where that reads on the role
+  (3:1 or better), else whichever of the background and the foreground reads better, so a
+  `role="foreground"` card stays readable on a livery whose primary text is black. `.pick` outlines
+  the chosen card; `.solid` makes the whole card the role's color, its text in the band's. Every other card has a hairline round its edge
   (the livery's `boxes.card.border`, in the `rule` blend; `0` draws none). Its body sits on the
   livery's surface, off the page as a lead is, and code in it on the background; a livery's
   `boxes.card.tint` washes each body in its own role instead (`fill: background, tint: 0.09`).

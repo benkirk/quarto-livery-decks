@@ -210,16 +210,22 @@ def _card_height(tb, slide):
     return int(text_height(tb, slide, gap=Pt(BODY_GAP)))
 
 
-def _card_text(paras, solid):
+def _on(role):
+    """The text's six-digit hex on a box filled with role (a role or blend's name): livery.json on
+    (primary-text where it reads, else the background or the foreground: livery_build.on_ink())."""
+    return _hex(LIVERY.get("on", {}).get(role, "primary-text"))
+
+
+def _card_text(paras, solid, role):
     """A card's paragraphs, their prefix markers taken off and styled: (head, body) lists. The band's
-    title in the subhead size, bold, and its sub in the body size, both primary-text; a label in the
-    eyebrow size, caps, muted; a big number in the display size, bold, primary-contrast; on a solid
-    card the body in primary-text."""
+    title in the subhead size, bold, and its sub in the body size, both in the role's text color
+    (_on()); a label in the eyebrow size, caps, muted; a big number in the display size, bold,
+    primary-contrast; on a solid card the body in the role's text color."""
     head, body = [], []
-    on_role = _hex("primary-text")
+    on_role = _on(role)
     for p in paras:
         if isinstance(p, tuple):   # a strip: its own lines styled as a card's body; a quote, a picture: their drawers'
-            body.append(p if p[0] in ("quote", "picture") else (p[0], p[1], _card_text(p[2], solid)[1]))   # a table: never (tabled_row())
+            body.append(p if p[0] in ("quote", "picture") else (p[0], p[1], _card_text(p[2], solid, role)[1]))   # a table: never (tabled_row())
             continue
         kind = _prefix(p)
         _close(p)
@@ -248,14 +254,14 @@ def _flat(items):
 
 def draw_strip(slide, x, y, w, room, paras, role, solid, name):
     """A strip: its text box padded by boxes.strip.pad over a rectangle the strip.tint of its role
-    over the background (on a solid card the role itself, its text primary-text), cut to its text.
+    over the background (on a solid card the role itself, its text the role's: _on()), cut to its text.
     (text box, rectangle) at y, its measured height."""
     vpad, hpad = pads("strip")
     tb = body_box(slide, x, y, w, room, paras, f"{name} text")
     inset(tb.text_frame, vpad, hpad)
     if solid:
         for p in paras:
-            style_runs(p, color=_hex("primary-text"))
+            style_runs(p, color=_on(role))
     tb.height = min(_card_height(tb, slide), room)
     fill = _hex(role) if solid else _hex(livery_mod.mix(_hex(role), _hex("background"), BOXES["strip"]["tint"]))
     return tb, rect(slide, x, y, w, tb.height, fill, name, behind=tb)
@@ -501,7 +507,8 @@ def draw_cards(slide, columns, frames, y, room, n_col, slide_height, deck_dir):
             cards.append(dict(plain=_plain_column(slide, x, y, w, room, paras, f"Column {n_col}", slide_height, deck_dir), attrs=attrs))
             continue
         solid = attrs.get("solid")
-        head, items = _card_text(paras, solid)
+        role = _pick_role(attrs, ROLES[(k - 1) % len(ROLES)], slide)
+        head, items = _card_text(paras, solid, role)
         hb = body_box(slide, x, y, w, room, head, f"Card {n_col} title") if head else None
         if hb is not None:
             inset(hb.text_frame, hv, hh)
@@ -546,14 +553,14 @@ def draw_cards(slide, columns, frames, y, room, n_col, slide_height, deck_dir):
             parts = [(kind, sh, r, bv + sh.height + (r.height if r is not None else 0)) if kind == "picture" else (kind, sh, r, h)
                      for kind, sh, r, h in parts]
             body_h = sum(h for _, _, _, h in parts)
-        cards.append(dict(attrs=attrs, k=k, x=x, w=w, n=n_col, hb=hb, parts=parts, first=first, head_h=head_h, h=head_h + body_h))
+        cards.append(dict(attrs=attrs, k=k, role=role, x=x, w=w, n=n_col, hb=hb, parts=parts, first=first, head_h=head_h, h=head_h + body_h))
     total = min(int(max(c["h"] for c in cards if "plain" not in c) * SLACK), room)   # the slack once, at the foot
     for c in cards:
         if "plain" in c:
             _place(slide, c["plain"], y, total)
             continue
         attrs, x, w, n, hb, head_h = c["attrs"], c["x"], c["w"], c["n"], c["hb"], c["head_h"]
-        role, solid = _hex(_pick_role(attrs, ROLES[(c["k"] - 1) % len(ROLES)], slide)), attrs.get("solid")
+        role, solid = _hex(c["role"]), attrs.get("solid")   # resolved (and warned of) once, above
         fill = role if solid else _hex(livery_mod.mix(role, _hex(card["fill"]), card["tint"]))   # the role's tint over the fill
         mine = [shape(slide, x, y, w, total, radius, fill, f"Card {n} fill", behind=c["first"])]
         if hb is not None and not solid:   # rounded at the top only, square where the body starts

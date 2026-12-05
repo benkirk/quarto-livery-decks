@@ -846,7 +846,10 @@ the suite on another pandoc.
   "Lead fill", "Card n strip k", "Card n border"...), one group per card, lead or strip ("Card n", "Lead", "Strip": a
   click selects it whole; tests look inside groups), under text boxes whose `lstStyle` is the master's body style
   (bullets and sizes as the placeholder's), each head its own height, a row's cards one height;
-  `status_glyphs.py` makes a glyph the bullet (`a:buChar`). Every card but a picked or solid one
+  `status_glyphs.py` makes a glyph the bullet (`a:buChar`). A card head's text, a solid card's and a solid strip's is its role's
+  `livery.json` `on` (`livery_build.on_ink()`: primary-text at `ON_MIN` 3:1 or better on the fill, else the
+  better of background and foreground; `--engine-on-<name>` a var of its role, `\engine@on@<TeX color>`,
+  `grid._on()`; `livery check` warns of a role under it). Every card but a picked or solid one
   wears `boxes.card.border`, a hairline drawn as the pick's outline is in all three formats (HTML
   the card's overlay ring, the PDF the tcolorbox frame, a `pick=<n>` card's other steps a
   `borderline`). A picture in a card is

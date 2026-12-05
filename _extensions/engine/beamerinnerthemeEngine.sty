@@ -523,6 +523,10 @@
     \PackageWarning{Engine}{role=#1 is not a role of the livery or a color; #3}%
     \edef\engine@rolename{#2}%
   \fi\fi}
+% \engine@oncolor{<color>}: the text's color on a box filled with that color (livery.sty's
+% \engine@on@<color>, livery.json on: primary-text where it reads, else the background or the
+% foreground), primary-text for a color that is not a role's or a blend's; expandable
+\def\engine@oncolor#1{\ifcsname engine@on@#1\endcsname\csname engine@on@#1\endcsname\else BrandPrimaryText\fi}
 % \engine@nthrole{<k>}: \engine@nthrolename is the k-th of livery.sty's \engine@boxes@card@roles,
 % around again past its end (a card's default role, by its place in the row)
 \newcount\engine@tmpcnt
@@ -587,7 +591,7 @@
   \def\engine@striprole{}\pgfkeys{/engine/strip/.cd,#1}%
   \ifx\engine@striprole\@empty\edef\engine@rolename{\csname engine@role@accent\endcsname}%
   \else\engine@rolecolor{\engine@striprole}{accent}\fi
-  \ifengine@solidcard\colorlet{engine@strip}{\engine@rolename}\color{BrandPrimaryText}%
+  \ifengine@solidcard\colorlet{engine@strip}{\engine@rolename}\color{\engine@oncolor{\engine@rolename}}%
   \else\colorlet{engine@strip}{\engine@rolename!\fpeval{round(100*\engine@boxes@strip@tint)}!BrandBackground}\fi
   \ifengine@incard
     \advance\linewidth by 2\dimexpr\engine@boxes@card@padx em\relax
@@ -706,8 +710,8 @@
     \raggedright\usebeamerfont{normal text}%
     % on a solid card the text is the tcolorbox's coltext (no \color here: its whatsit would put
     % \parskip over the first paragraph, which an empty list does not get)
-    \ifengine@cardsolid\setbeamercolor{normal text}{fg=BrandPrimaryText}%
-      \def\engine@labelcolor{BrandPrimaryText}\def\engine@bigcolor{BrandPrimaryText}%
+    \ifengine@cardsolid\edef\engine@tmpa{\engine@oncolor{\engine@rolename}}\setbeamercolor{normal text}{fg=\engine@tmpa}%
+      \let\engine@labelcolor\engine@tmpa\let\engine@bigcolor\engine@tmpa
     \else\@ifundefined{\string\color@shadecolor}{}{\colorlet{shadecolor}{EngineBoxesCardCode}}\fi}   % code off the card's fill
 % the row's height: the tallest of each card's body and its own head (\engine@cardrow)
 \def\endenginecard{\endengine@cellbox{\engine@ncards}{\engine@cardbody}%
@@ -739,7 +743,7 @@
     top=\the\dimexpr\engine@boxes@card@pady em\relax,bottom=\the\dimexpr\engine@boxes@card@pady em\relax,
     lefttitle=\the\dimexpr\engine@boxes@card@headpadx em\relax,righttitle=\the\dimexpr\engine@boxes@card@headpadx em\relax,
     toptitle=\the\dimexpr\engine@boxes@card@headpady em\relax,bottomtitle=\the\dimexpr\engine@boxes@card@headpady em\relax,
-    colbacktitle=\engine@crole,
+    colbacktitle=\engine@crole,coltitle=\engine@oncolor{\engine@crole},
     \ifdim\engine@boxes@card@radius\paperheight=\z@ sharp corners\else arc=\the\dimexpr\engine@boxes@card@radius\paperheight\relax\fi}%
   % coltext: tcolorbox's default is black, which a dark livery's card fill hides (lists and strips
   % color their own text; a paragraph took the default)
@@ -747,7 +751,7 @@
   \ifin@\engine@add{opacityback=0,opacityframe=0,coltext=BrandText}%
   \else
     \engine@hasopt{solid}%
-    \ifin@\edef\engine@tmpb{colback=\engine@crole,coltext=BrandPrimaryText,colframe=\engine@crole}%
+    \ifin@\edef\engine@tmpb{colback=\engine@crole,coltext=\engine@oncolor{\engine@crole},colframe=\engine@crole}%
     \else\edef\engine@tmpb{colback=\engine@crole!\fpeval{round(100*\engine@boxes@card@tint)}!EngineBoxesCardFill,   % its tint over the fill
       colframe=EngineBoxesCardBorderColor,coltext=BrandText}\fi
     \expandafter\engine@add\expandafter{\engine@tmpb}%

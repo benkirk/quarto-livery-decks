@@ -41,6 +41,12 @@ A release's entry is written here before its tag is pushed, and becomes its note
   and wear mermaid's default theme, not the livery's colors and face (the trade). Live mermaid
   stays the default.
 - **`html_weight.py`** (`common/utils/`) prints where a self-contained deck's bytes go.
+- **A card head reads in every role** (all three formats). Its text was always the livery's
+  primary text color: on cu and nsi that is black, so a `role="foreground"` or `role="dark"` card
+  was black on black, and ucar's, ucp's, nasa-dark's and nasa-jsc-eg's had the same trap. The head,
+  a solid card's text and a strip in a solid card now keep the primary text color where it reads at
+  3:1, else take whichever of the background and the foreground reads better. ncar's and
+  ncarucar's light-blue and orange heads change from white to navy.
 - **Plots follow a livery switch** made from a terminal. Quarto kept a deck's Jupyter kernel alive
   for five minutes and reused it, so `make LIVERY=cu` right after an ncar build drew its plots in
   ncar's colors until the kernel was killed, and an interactive `make all` could size the PDF's
@@ -53,6 +59,9 @@ A release's entry is written here before its tag is pushed, and becomes its note
 
 ### Liveries
 
+- **`livery.json` gains `on`**: for each role and blend, the role whose color is text on a box of
+  that fill (a card's head). `livery build` derives it; `livery check` warns of a role that neither
+  the primary text, the background nor the foreground reads on at 3:1.
 - **`livery new` needs only the engine** (#87): its stand-in face, Public Sans, now sits beside
   the engine (`_extensions/engine/stand-in/`), so a bare copy of the engine can scaffold a livery.
 - **`livery build` writes `build/web/`**, the HTML's own copies: every bundled font as WOFF2 (in

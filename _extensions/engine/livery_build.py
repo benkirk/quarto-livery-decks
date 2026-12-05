@@ -58,6 +58,20 @@ BEAMER_BLENDS = {"table-band": "enginetableband", "table-rule": "enginetablerule
 BEAMER_DARK_KEEPS = ("foreground", "primary")
 # livery role -> the LaTeX color the themes read (the 14 roles; livery.json latex.roles carries them
 # and the blends' names to the beamer filter); on-dark is derived unless a livery names it
+# the text on a box filled with a role or blend (a card's head, a solid card, a strip in one): the
+# primary-text role where it reads at ON_MIN (the bold head's WCAG large-text bar) or better on the
+# fill, else whichever of the background and the foreground reads better (cu's black primary-text on
+# a foreground card was black on black). livery.json `on` (name -> role), derived, not a key.
+ON_MIN = 3.0
+
+
+def on_ink(fill: str, roles: dict) -> str:
+    """The role whose color is text on a box filled with fill (hex): ON_MIN's rule."""
+    if "primary-text" in roles and livery_mod.contrast(roles["primary-text"], fill) >= ON_MIN:
+        return "primary-text"
+    return max(("background", "foreground"), key=lambda r: livery_mod.contrast(roles[r], fill))
+
+
 ROLE_TEX = {"primary": "BrandPrimary", "primary-text": "BrandPrimaryText",
             "primary-contrast": "BrandPrimaryContrast", "secondary": "BrandSecondary",
             "accent": "BrandAccent", "highlight": "BrandHighlight", "foreground": "BrandText", "background": "BrandBackground",
@@ -317,6 +331,7 @@ def resolve(d: Path) -> tuple[dict, dict]:
     # \engine@role@<name> for a card's or strip's role=; the filters check a role= against it)
     out.setdefault("latex", {})["roles"] = {**{r: t for r, t in ROLE_TEX.items() if r in roles},
                                             **{b: tex_name("brand-" + b, {}) for b in blends}}
+    out["on"] = {n: on_ink(roles.get(n) or blends[n], roles) for n in out["latex"]["roles"]}
     g = out.setdefault("geometry", {})   # the margin, a {.wide} slide's side margin, and the body's foot
     g.setdefault("margin", 0.06)
     g.setdefault("wide-margin", round(g["margin"] / 2, 4))
@@ -996,6 +1011,9 @@ def emit_sty(livery: dict, sources: dict, extra: str = "") -> str:
     L.append("% the roles and blends by name (a card's or strip's role=): \\engine@role@<name> is its color")
     for role, tex in livery["latex"]["roles"].items():   # hyphenated names: through \csname
         L.append(f"\\expandafter\\def\\csname engine@role@{role}\\endcsname{{{tex}}}")
+    L.append("% text on a box of that fill (livery.json on): \\engine@on@<its TeX color> is the text's color")
+    for role, tex in livery["latex"]["roles"].items():
+        L.append(f"\\expandafter\\def\\csname engine@on@{tex}\\endcsname{{{ROLE_TEX[livery['on'][role]]}}}")
     swap = {ROLE_TEX.get(k) or BEAMER_BLENDS[k]: ROLE_TEX.get(v) or tex_name("brand-" + v, {})
             for k, v in livery_mod.DARK_SWAP.items() if k not in BEAMER_DARK_KEEPS}
     L.append("% the dark frame ([enginedark]): \\engine@darkswap its swapped colors, \\engine@darkswapped their names")
@@ -1317,6 +1335,7 @@ def emit_css(livery: dict, extra: str = "") -> str:
                      f'src: {local}{face_src(livery, f["path"])}; }}')
     props = [f"--engine-{k}: {v};" for k, v in livery["roles"].items()]
     props += [f"--engine-{k}: {v};" for k, v in livery["blends"].items()]
+    props += [f"--engine-on-{k}: var(--engine-{v});" for k, v in livery["on"].items()]   # text on a box of that fill (on_ink())
     geom = livery.get("geometry", {})
     px = lambda frac, axis=H: f"{round(frac * axis, 1):g}px"
     mark_w = lambda e: f"{round(e['height'] * H, 1) * e['aspect']:.1f}px"   # a corner mark's width: its height's px times its aspect
