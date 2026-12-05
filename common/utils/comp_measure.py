@@ -242,10 +242,6 @@ def ring_color(im, box):
     return tuple(sorted(p[i] for p in pts)[len(pts) // 2] for i in range(3))
 
 
-def rgb(hexv):
-    return tuple(bytes.fromhex(hexv.lstrip("#")))
-
-
 def measure(im, comp, L, fmt):
     """[(box, edge, expected, measured, tolerance)] for one shot."""
     from PIL import ImageChops, ImageFilter
@@ -306,9 +302,9 @@ def measure(im, comp, L, fmt):
     f = comp["field"]
     if f and f["box"][2] < 1:   # beyond a field narrower than the slide: the photo, whose darks may be the text's color
         cut.append([f["box"][0] + f["box"][2], 0, 1 - f["box"][0] - f["box"][2], 1])
-    mask = mask_of(im, g, rgb(roles[col["role"]]), near=True, cut=cut)
+    mask = mask_of(im, g, livery_mod.rgb(roles[col["role"]]), near=True, cut=cut)
     if comp["eyebrow"]:   # the divider's stack starts with its eyebrow, in a color of its own
-        mask = ImageChops.lighter(mask, mask_of(im, g, rgb(comp["eyebrow"]["color"]), near=True, cut=cut))   # a hex (livery_build)
+        mask = ImageChops.lighter(mask, mask_of(im, g, livery_mod.rgb(comp["eyebrow"]["color"]), near=True, cut=cut))   # a hex (livery_build)
     b = bbox(mask, g, 2)
     if col.get("align") == "center":   # column.align: the ink centered across the box, not at its left
         add("column", "center-x", x + w / 2, b and (b[0] + b[2]) / 2, TOL)
@@ -324,7 +320,7 @@ def measure(im, comp, L, fmt):
     if by and by["box"]:   # the byline's stack in its box, by its own anchor and alignment
         bx, byy, bw, bh = by["box"]
         gb = grown(by["box"])
-        b = bbox(mask_of(im, gb, rgb(roles[by["role"]]), near=True,
+        b = bbox(mask_of(im, gb, livery_mod.rgb(roles[by["role"]]), near=True,
                          cut=[grown(comp[k]["box"]) for k in ("mark", "signoff") if comp[k]]), gb, 2)
         if by["align"] == "center":
             add("byline", "center-x", bx + bw / 2, b and (b[0] + b[2]) / 2, TOL)

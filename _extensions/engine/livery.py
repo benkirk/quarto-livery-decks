@@ -83,6 +83,11 @@ def linear(c: float) -> float:
     return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
 
 
+def rgb(hexv: str) -> tuple[int, int, int]:
+    """'#RRGGBB' as its three 0..255 channels (a pixel's, PIL's)."""
+    return tuple(bytes.fromhex(hexv.lstrip("#")))
+
+
 def luminance(hexv: str) -> float:
     """WCAG relative luminance of '#RRGGBB'."""
     r, g, b = (linear(x / 255) for x in bytes.fromhex(hexv.lstrip("#")))
