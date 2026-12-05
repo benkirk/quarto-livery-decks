@@ -80,6 +80,14 @@ A release's entry is written here before its tag is pushed, and becomes its note
   `livery build --check` compares. A livery of your own: run `livery build <dir>` and commit
   `build/web/` with the rest of `build/`. The build needs `brotli` (in the conda env and the image).
 
+### Plots
+
+- **`livery_mpl.fade(color, t=0.7)`**: a pale color that still shows on a dark livery. It moves
+  `color` toward the plot's surface as `mix(color, surface, t)` does, but stops at 1.5:1 contrast
+  with a light surface and 2:1 with a dark one, where a mix toward black sank nasa-dark's blue to
+  1.1:1 (a de-emphasized path that vanished). On light liveries most fades are unchanged
+  (`decks/plots/README.md`).
+
 ## [26.11.2] - 2026-11-13
 
 What a long consumer talk (the Derecho explainer, #178) asked for: pptx slides of text and a
