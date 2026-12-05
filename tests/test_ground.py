@@ -101,6 +101,18 @@ def test_warnings(tmp_path):
     assert "background-color dark is under 3:1" in text and "ignored under background-image=livery" in text
 
 
+def test_empty_keys_are_warned_of(tmp_path):
+    """An unquoted hex in the front matter is a YAML comment, so the key arrives empty: warned of, with
+    the quotes it needs, and nothing marked; a quoted one is read. An empty background-image too."""
+    out, warns = lua_common(tmp_path, READER, deck("background-color: #F4F1EA\nbackground-image:", "## A\n\nx\n"))
+    assert out == "", out
+    text = "\n".join(warns)
+    assert 'background-color is empty; ignored (a hex needs quotes in the front matter: background-color: "#F4F1EA")' in text
+    assert "background-image is empty; ignored" in text and len(warns) == 2, warns
+    out, warns = lua_common(tmp_path, READER, deck('background-color: "#F4F1EA"', "## A\n\nx\n"))
+    assert out.splitlines() == ["A|none|#F4F1EA"] and warns == []
+
+
 def test_bands_key_in_the_template_liveries():
     """nasa-ccp keeps its title bar, nasa-jsc-eg its band and footer tick."""
     import yaml

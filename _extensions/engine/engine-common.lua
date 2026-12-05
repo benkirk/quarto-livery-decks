@@ -1400,6 +1400,14 @@ end
 -- ({.brand-dark} is the dark slide).
 local function ground_values(image, color, livery, who, where)
   local g = {}
+  -- a key that arrives empty says nothing by itself: in the front matter an unquoted hex is a YAML
+  -- comment (background-color: #F4F1EA), and the deck built on the livery's ground without a word
+  for key, v in pairs({ ["background-image"] = image, ["background-color"] = color }) do
+    if v == "" then
+      warn(who .. ": " .. where .. key .. " is empty; ignored" .. ((key == "background-color" and where == "")
+        and " (a hex needs quotes in the front matter: background-color: \"#F4F1EA\")" or ""))
+    end
+  end
   if image and image ~= "" then
     if image == "none" or image == "livery" then
       g.image = image

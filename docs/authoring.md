@@ -149,8 +149,9 @@ background-image: none          # every content slide: no livery picture, no wav
 ```
 
 - `background-image: none` or `background-image: <file>` in the front matter sets every content
-  slide's ground; `background-color: <role | hex>` (`surface`, `#F4F1EA`) does too, alone or
-  under a picture.
+  slide's ground; `background-color: <role | hex>` (`surface`, `"#F4F1EA"`) does too, alone or
+  under a picture. Quote a hex in the front matter: YAML reads an unquoted `#` as the start of a
+  comment, and the key arrives empty (`make` warns of an empty key).
 - `{background-image=...}` and `{background-color=...}` on a content slide's heading set its
   own over the deck's. `{background-image=livery}` gives one slide the livery's picture and waves
   back (the deck's color too).
