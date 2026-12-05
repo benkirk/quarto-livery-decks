@@ -20,6 +20,16 @@ A release's entry is written here before its tag is pushed, and becomes its note
 
 ### Decks
 
+- **A deck's own content background** (docs/authoring.md "Backgrounds"): `background-image:
+  none` in the front matter takes the livery's content picture and waves off every content slide,
+  `background-image: <file>` puts your picture there (cover-fit and centered), and
+  `background-color: <role | hex>` a color, alone or under a picture. A slide's own
+  `{background-image=...}` or `{background-color=...}` overrides the deck's, and
+  `{background-image=livery}` gives one slide the livery's back. The title, its tab and rule, the
+  marks, the page number, the marking strips and the watermark stay, in every format. A `.feature`
+  slide's photo is unchanged; `.full` and `.brand-dark` slides keep their own ground (warned).
+  `make qa` reads the band under the body against your ground.
+
 - **`make qa` no longer fails a table slide under a watermark**: a letter of the turned watermark
   over a table read as a cell running into the next column (a deck with `watermark: DRAFT` failed
   three table slides on an "A" and a "T"). The table check now drops the watermark's pieces, as
@@ -78,6 +88,11 @@ A release's entry is written here before its tag is pushed, and becomes its note
 
 ### Liveries
 
+- **`art.content-bands`** (`[header]`, `[header, footer]`): the parts of a livery's content picture
+  that are brand furniture, kept over a deck's own ground. `livery build` derives their boxes into
+  `livery.json` `art.bands` and `livery.sty`; nasa-ccp keeps its title bar, nasa-jsc-eg its band
+  and footer tick. A livery of your own whose content picture holds a title band: add the key and
+  run `livery build`.
 - **`livery.json` gains `on`**: for each role and blend, the role whose color is text on a box of
   that fill (a card's head). `livery build` derives it; `livery check` warns of a role that neither
   the primary text, the background nor the foreground reads on at 3:1.

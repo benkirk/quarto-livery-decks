@@ -483,6 +483,25 @@ and the image's smoke test a bare directory with no Makefile at all (`make -f
   none` keeps the plain cover (both engine filters and `slide_layout.py`; beamer
   `\enginenotitlegraphic`). `decks/fixtures/light.qmd` opts out, so the plain light cover stays
   in CI and parity. The quickstart sets none, so the gallery shows each livery's own.
+- **Backgrounds** (a deck's own content ground; docs/authoring.md "Backgrounds"): front matter
+  `background-image: none | <file>` and `background-color: <role | blend | hex>`, a content slide's
+  `{background-image=...}`/`{background-color=...}` over them, `=livery` the livery's whole ground
+  back; content slides only (a `.feature`'s background-image is its photo, `.full` and a light
+  livery's `.brand-dark` warn and ignore). `engine-common.lua`'s `grounds()` the one walk (the
+  attributes and the deck's keys taken off: pandoc's beamer template made a document's
+  background-image every frame's `\usebackgroundtemplate`), a picture cover-fit, a color under it;
+  everything but the art and waves stays. The livery's `art.content-bands` (header, footer:
+  `livery_build.content_bands()`, the boxes at `frametitle.body` and `geometry.body-bottom` as
+  `livery.json` `art.bands` and `\engine@band@<name>`) are the content art's furniture, cropped
+  over the ground (nasa-ccp header, nasa-jsc-eg both). HTML: `.engine-ground-none|-own` on the
+  section (livery.css's art selector skips them, no waves), the color the section's own
+  `--engine-ground-color` (reveal's data-background-color flags a slide dark), the picture an `<img>`
+  and the bands elements inside the one `.engine-marks` box. PDF: `engineground=`,
+  `enginegroundcolor=` (a color defined from the hex), `\engineground{}` in a preamble,
+  `\engine@drawground` in the background template. pptx: slide-layout.lua's `engine-ground: none |
+  src=<path> [color=RRGGBB]`, `slide_layout.draw_ground()` (showMasterSp, "Ground", "Ground band
+  <name>", the furniture shared with `draw_dark()` as `furniture()`). `deck_qa`'s `ink_ground()`.
+  `decks/fixtures/ground.qmd`, `tests/test_ground.py`.
 - **Chart colors** (`design/charts-and-plots.md`): `livery.json` `charts` holds every livery's chart
   colors per mode, `light` and `dark` (categorical, families, sequential, diverging, status,
   muted), and `figsize`, the content area in canvas inches. The engine's `livery_charts.py`
@@ -649,7 +668,7 @@ and the image's smoke test a bare directory with no Makefile at all (`make -f
 - **Several decks in one directory**: set `DECKS := a b c` before the include;
   each `<name>.qmd` builds `<name>.{pptx,html,pdf}`. They share one `.quarto/`
   cache, so `Make.common` is `.NOTPARALLEL`. `decks/fixtures/` is such a directory:
-  `photo` (a `titlegraphic:` title), `light` (`title=light`), `small` and `draft` (`watermark:`) on one `_body.qmd`, `details` (the details slides, a body of its own), `shapes` (what pandoc's pptx writer and the checks got wrong, #178) and `embed` (a self-contained HTML deck with `mermaid-format: png`, weighed by CI), in
+  `photo` (a `titlegraphic:` title), `light` (`title=light`), `small` and `draft` (`watermark:`) on one `_body.qmd`, `details` (the details slides, a body of its own), `shapes` (what pandoc's pptx writer and the checks got wrong, #178), `embed` (a self-contained HTML deck with `mermaid-format: png`, weighed by CI) and `ground` (a deck's own content ground, `background-image:`), in
   CI and in `parity.sh` (which snapshots every deck of `DECKS`, PDF pages included, under
   ncar, cu and nsi).
 - **Installed brand fonts**: a livery may name a proprietary face (`installed-fonts`, cu:

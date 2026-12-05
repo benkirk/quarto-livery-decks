@@ -90,6 +90,9 @@ probes for a system copy
   also works. [latex/README.md "Math fonts"](../latex/README.md#math-fonts) shows every preset on one slide.
 - `waves=false` removes the faint wave lines behind content slides of a
   livery that has them (they are on the pptx master too).
+- `background-image: none` (or a picture, or `background-color:`) replaces the livery's content
+  background, its picture and its waves, on every content slide; a slide's own attributes
+  override it (["Backgrounds"](#backgrounds)).
 
 **Conditional content is outside the engine's elements.** Quarto rewrites a
 `::: {.content-visible when-format="pptx"}` (or `.content-hidden`) div before the engine's filters
@@ -128,6 +131,46 @@ element once for every format; a format-specific variant of an element is not su
 - `## Thank you! {.closing}` makes a closing slide.
 - `### Heading {.example}` / `{.alert}` give block variants.
 - `[text]{.alert}` emphasizes text.
+
+## Backgrounds
+
+A content slide's background is the livery's: a picture (cu's Flatirons, nasa-dark's starfield,
+the title band of the NASA template liveries) or the faint wave lines (ncar and its family). A
+deck can switch it off or bring its own, for every content slide or for one:
+
+```markdown
+---
+background-image: none          # every content slide: no livery picture, no waves
+---
+
+## A photo of our own {background-image="images/site.jpg"}
+## A quiet slide {background-color=surface}
+## The livery's look, here {background-image=livery}
+```
+
+- `background-image: none` or `background-image: <file>` in the front matter sets every content
+  slide's ground; `background-color: <role | hex>` (`surface`, `#F4F1EA`) does too, alone or
+  under a picture.
+- `{background-image=...}` and `{background-color=...}` on a content slide's heading set its
+  own over the deck's. `{background-image=livery}` gives one slide the livery's picture and waves
+  back (the deck's color too).
+- A picture covers the slide, cropped to fill it and centered (a 3:2 photo loses a strip top and
+  bottom on 16:9), in every format.
+- What stays: the title with its tab and rule, the corner marks, the page number, the marking
+  strips, the watermark, a details tab, and the body. The text keeps the livery's colors, so pick
+  a ground it reads on: `make` warns of a color under 3:1 against the text. For a dark slide on a
+  light livery use `{.brand-dark}`, which swaps the text colors too.
+- `waves=false` (in `themeoptions:`) drops only the wave lines and keeps the livery's picture.
+- A livery may keep parts of its picture as furniture: nasa-ccp's title bar, nasa-jsc-eg's title
+  band and the tick by its page number (the livery's `art.content-bands`). Those parts stay over
+  your ground, so the title still sits on its band.
+- Content slides only. A `.feature` slide's `background-image` is its photo, as always; a `.full`
+  or `.brand-dark` slide has a ground of its own and ignores the attributes (with a warning) and
+  the deck's setting; covers, dividers and the closing slide keep the livery's.
+- A picture that is missing is warned of, and the livery's ground stays.
+
+`decks/fixtures/ground.qmd` shows each case. In LaTeX: `\engineground{none}` in the preamble and
+the `engineground=` frame key ([latex/authoring.md](../latex/authoring.md)).
 
 ## Linked images
 
