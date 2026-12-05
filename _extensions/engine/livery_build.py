@@ -1342,9 +1342,9 @@ def emit_sty_compositions(livery: dict, stem) -> list[str]:
 
 def face_src(livery: dict, path: str) -> str:
     """A face's url() and format: its WOFF2 copy (web_plan()), else the file as bundled."""
-    w = livery.get("web", {}).get(path)
-    if w:
-        return f'url("{Path(w["file"]).name}") format("woff2")'
+    web = livery_mod.web_file(livery, path)
+    if web != path:
+        return f'url("{Path(web).name}") format("woff2")'
     return f'url("{Path(path).name}") format("{"opentype" if Path(path).suffix == ".otf" else "truetype"}")'
 
 

@@ -109,9 +109,8 @@ def fonts(livery, out):
         faces = []
         for f in font.get("files", []):
             src = pathlib.Path(livery["dir"]) / f["path"]
-            web = livery.get("web", {}).get(f["path"])
-            copy = pathlib.Path(livery["dir"]) / web["file"] if web else None
-            woff2 = copy is not None and copy.exists()
+            copy = pathlib.Path(livery["dir"]) / livery_mod.web_file(livery, f["path"])
+            woff2 = copy != src and copy.exists()   # (a build keeps the copy it has: maybe none yet)
             if woff2:
                 src = copy
             shutil.copy(src, out / "fonts" / src.name)

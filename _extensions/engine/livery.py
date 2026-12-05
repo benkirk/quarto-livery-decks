@@ -149,6 +149,13 @@ def font_file(livery: dict, family: str, weight: int = 400, italic: bool = False
                             f"{' italic' if italic else ''}")
 
 
+def web_file(livery: dict, path: str) -> str:
+    """The file the HTML shows for a bundled one (a font, a logo), relative to the livery dir: its
+    build/web/ copy when livery.json web names one (livery_build.web_plan()), else the file itself."""
+    w = (livery.get("web") or {}).get(path)
+    return w["file"] if w else path
+
+
 def mark(livery: dict, role: str, kind: str = "logo") -> str | None:
     """The image of the mark named kind (logo, signoff, any name geometry.marks wears) a field of this
     role wears, relative to the livery dir; None for a name no corner wears (logo is always there: the
