@@ -21,6 +21,68 @@ branched from, not a window read).
 
 ## Entries
 
+## 2026-12-05: window #182–#188 and the deferred list
+
+- Mode: window
+- Range: `7952bd3..c35e12b`. #182 (a watermark letter in `make qa`'s table check), #186 (the 26.12.0
+  sprint: lean HTML, the watermark as a picture, card ink, the PDF figure fit) and #188 (content
+  backgrounds and the furniture bands) read; #180 was the last sweep and #181 its release. Ben also
+  asked for the deferred list: every Untriaged item and the 2026-11-13 Open list checked against the
+  tree. Sixteen findings; Ben picked the fixes, the prose and every lift that leaves the decks as they
+  were, and "warn and take off" for reveal's own background attributes. The visual items wait.
+- End commit: `c35e12b`
+- Done (this PR):
+  - **nasa-ccp's PDF bullets.** Its ● and ▪ printed nothing: TeX Gyre Heros has neither. The first fix,
+    a ● beside ▪ in `engine_livery.sty`'s `\newunicodechar` list, did nothing, and a test that only
+    read the list passed it. `livery.sty`, which holds the glyphs, is read before that list, so the
+    borrow never reached a bullet; the slide shot showed none. The itemize templates now set a glyph
+    the face lacks in DejaVu Sans (`\engine@bulletglyph`, `\iffontchar`), and the test compiles a
+    three-level list under every livery that names glyphs and fails on "Missing character".
+  - **One path encoder**, `C.encode_src()`, for grid-pptx, movie-pptx and slide-layout (#188's F7).
+  - **reveal's own background attributes** (`background=`, `background-opacity=`,
+    `data-background-image=`, ...) on a content heading: warned of and taken off in every format; the
+    HTML alone drew them. `waves()` lost three attribute tests.
+  - **Lua:** `role_hex()` for three role-or-blend lookups; `grounds()` gated by `composed_kind()`; two
+    dead exports. **One band order**, `livery.CONTENT_BANDS`, held to the Lua copy by
+    `test_twins_across_languages_agree` (the pptx drew footer first).
+  - **Python:** `slide_layout.hide_master()` and `_back_picture()` through `_to_back()`;
+    `measure.face_path()` for the watermark; `livery.linear()` (two sRGB-to-linear functions: 0.03928
+    and 0.04045 agree on 8-bit channels); `html_post.raw()` for `html_weight`; `livery.web_file()`;
+    `livery.rgb()` for `deck_qa` and `comp_measure`; `conftest.reveal_shim()`; `livery_build.half()`
+    through `livery.half_pt()`.
+  - **LaTeX:** one file cover-fit, `\engine@coverfile`, for a ground and a gallery cell (#188's F7);
+    `\engine@begincard`'s dead `coltitle`.
+  - **Prose and plans:** docs/authoring.md (a blend; only a light livery's `.brand-dark` ignores a
+    ground; reveal's attributes), docs/formats.md (`html_post` drops unnamed faces), README.md (the
+    stand-in face's license); the background-image handoff, the #136–#149 sweep's and the catalogue
+    roadmap marked done.
+  - **The ledger:** three Untriaged items dropped as fixed (white by hand, held by `test_cli.py`'s
+    ratchet; small-caps tracking, `type.tracking`; strip spacing, `boxes.strip.gap`), the duplicate
+    `version:` readers item dropped (the 2026-10-20 entry's Open list keeps it), the sprint-124 pointer
+    spelled out, the note citation narrowed, #188's F7 notes taken.
+  - **The skill** gains a "Proof on the page" heuristic (the bullet fix's lesson).
+  - **Parity** (ncar, cu, nsi): every pptx, HTML and PDF unchanged, but for the order of the pptx
+    ground's band shapes (header first now). `parity-latex`: 435 pages identical. Only nasa-ccp's PDF
+    changes (its bullets print), outside parity's liveries: seen by `make shot`.
+- Tried and dropped:
+  - The ground through `\engine@coverbox`, the title photo's. Not flat: its `\resizebox` rounds the
+    scale to five digits (0.47333), the washed photo came out 0.006pt larger, and the backgrounds
+    deck's two photo pages moved by resampling noise up to 15/255. `\engine@coverfile` (graphicx's
+    own `height=`/`width=`) is pixel-identical at 150 dpi; the photos keep `\engine@coverbox` (a
+    `\titlegraphic` is a box).
+  - `design/engine-and-liveries.md` section 10 still says `livery new` took Public Sans from
+    `liveries/nasa`: a dated log, left as written.
+- Noted, not proposed: `\engine@fitcap` (0.25) beside the HTML autofit's `MIN` (0.65), two mechanisms
+  that need not agree; `latex/Makefile`'s bare `quarto render` (no executed cells, no
+  `embed-resources`); Public Sans stored twice, in the engine and in `liveries/nasa` (each ships
+  alone).
+- Open:
+  - A step badge's number in `on[role]` (Untriaged, finding 17), and the visual items there unchanged:
+    the columns `nth-child(3)` margin, the five `ex` gaps, the inline-code tints, the fine print's
+    0.85, the page number's numbers, the title-stack fractions, `corner_room()`.
+  - The 2026-11-13 Open list stands: two routes for a picture and text in pptx, PDF table widths, the
+    Courier stand-in.
+
 ## 2026-11-13: window #176–#179
 
 - Mode: window
@@ -376,26 +438,16 @@ branched from, not a window read).
 - `engine-revealjs.scss` mixin candidates: the section, closing and feature-cover slides' identical
   flex-column block (×3, with its `html.reveal-print` restatements), the title tab (×2) and the
   field-code rule (×2); cosmetic.
-- White by hand on dark fields: `#fff`/`white` literals in the scss (the feature bar's number, the
-  closing, the band), the inner and outer beamer themes and `slide_layout.py` (the feature bar's
-  number and panel text), where the composition's column role already reaches every format.
-- Small-caps tracking per format: HTML 0.1em/0.08/0.04 by element, beamer `LetterSpace=4`, pptx
-  `spc="100"` (grid.py), 0.1em (section_subtitle.py) and none (style_tables.py); one `livery.json`
-  number would do.
-- Strip spacing per format: the scss, `grid.py` and the inner theme each set the gap above and
-  below a strip on their own numbers.
 - The title-stack fractions (`livery_template.py`'s band stack and `slide_layout.py`'s
   `band_stack`/`draw_feature`): hand numbers (0.04, 0.01, 0.015, 0.02, 0.16, 0.185, 0.21) beside
   the compositions' boxes.
 - `build-decks.yaml`: a `framework:` input picking the submodule's tag, so a consumer pins one thing.
 - `deck_qa.py`'s `h * 0.16` for the title line (nsi and nasa-jsc-eg sit lower).
-- `livery.canvas_scale()` bypassed by `livery_template.py`'s own `self.k`; `livery_build.half` beside
-  `livery.half_pt`.
-- The sprint-124 handoff's three follow-ups and the stress-test measuring scripts (this window's
-  open list).
-- The `version:` line's three shell readers (`image.mk`, `release.yml`, `ci.yaml`), which must
-  stay shell since the host side runs without Python; `livery_mpl.py` keeps its own reader because
-  it ships alone in the charts zip.
+- `livery.canvas_scale()` bypassed by `livery_template.py`'s own `self.k`.
+- The sprint-124 handoff's three follow-ups: the status colors are not in `livery_check.py`'s
+  `CONTRAST` (no warning of a status glyph that does not read); `status_glyphs.py` sets no `a:latin`
+  on the glyph (it shows in the run's face); `type_step.py` scales `sz` and `spc`, not a box's insets.
+  And the stress-test measuring scripts.
 - Deferred by the three element sprints of 2026-10-22 (`design/citations-handoff.md`, "Deferred"):
   chevron steps (`style="chevron"`), alternating timeline labels, subsections in the agenda,
   `agenda: each`, the quote's quotation-mark glyph, `current=` on the agenda, a note-style CSL
@@ -411,9 +463,9 @@ branched from, not a window read).
   strip too); `measure.py` measures an italic quote face upright (`font()` takes a weight, no
   style); the pptx agenda's number sits on its title's line by a hand constant (0.8 of the two
   sizes' difference).
-- A citation in a `::: note` is lost in the PDF: `engine-beamer.lua`'s `note_frames()` writes the
-  note as raw LaTeX (`pandoc.write`), so citeproc never sees it; the footnote hoist moved to pandoc
-  inlines between raw wrappers in the citations sprint, and the note could take the same shape.
+- A citation in a `::: note` that holds more than paragraphs is lost in the PDF: a note of paragraphs
+  keeps pandoc's inlines (`engine-beamer.lua`'s `note_frames()`, "a note may cite"), any other goes
+  through `pandoc.write(..., "latex")`, so citeproc never sees it.
 - A long reference list in HTML (30 entries on one slide) shrinks to the autofit floor, then
   scrolls under Quarto's `scrollable` and runs over the slide number; the PDF breaks the frame.
 - Quarto's `.reveal .slide .columns:nth-child(3) { margin-block-start: 0.8em }` counts a slide's
@@ -448,16 +500,9 @@ branched from, not a window read).
 - Deferred by the corner-marks sprint (2026-10-24, `design/marks-watermark-mpl-handoff.md` open
   question 2): composed slides taking named corners (their mark and sign-off slots and the logo
   entry's `*-height` keys stay as they were).
-- Noted by #188's review (the background-image sprint, F7), for the window sweep after it:
-  - the notes-line path encoder has three copies with three character sets: `grid-pptx.lua`
-    (`[%s=]`, so a literal `%41` in a file name decodes wrongly), `movie-pptx.lua` (`[%s%%]`) and
-    `slide-layout.lua`'s `ground_line()` (`[%s=%%]`); one `encode_src()` beside `decode_src()` in
-    `engine-common.lua`, the steps' `unquote()` its twin;
-  - a second cover-fit in the LaTeX theme: the outer theme's `\engine@coverimage` (a ground)
-    beside the inner theme's gallery cell (`fit=cover`);
-  - `engine-revealjs.lua`'s `waves()` still tests a heading's `background-image`, which
-    `C.grounds()` has taken off by then; reveal's companion attributes (`background-opacity`,
-    `background-size`) stay on a content heading unread and unwarned, where an author coming from
-    Quarto would write `background-opacity` to wash a photo (the cookbook's `make_grounds.py`);
-  - a deck-wide ground does not reach a slide opened by `---` (documented by F6): a deck default
-    per drawer (the PDF's `\engineground{}` exists) if a deck ever needs it.
+- A deck-wide ground does not reach a slide opened by `---` (documented by #188's F6): a deck default
+  per drawer (the PDF's `\engineground{}` exists) if a deck ever needs it.
+- A step badge's number is knocked out in the background color in all three formats (scss, `grid.py`
+  `_badge()`, the inner theme's `enginesteps`), where #186's `on` gives each role its text color:
+  `on[role]` would read on a light role's badge too. Moves pixels where the two differ (window
+  #182–#188, finding 17).
