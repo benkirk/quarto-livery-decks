@@ -1047,19 +1047,16 @@
     \ifnum\engine@galcol=\engine@galcols \engine@galcol=\z@ \advance\engine@galrow\@ne \fi
   \ifnum\engine@galk<\engine@galn\repeat
   \endgroup}
-% one picture in its box: contain, scaled to fit it whole; cover, scaled to fill it (by its height when
-% it is wider than the box, else its width) and clipped to it
+% one picture in its box: contain, scaled to fit it whole; cover, scaled to fill it (the outer theme's
+% \engine@coverfile) and clipped to it
 \def\engine@galpicture#1{%
   \ifx\engine@galfitg\engine@galcover
-    \setbox\@tempboxa\hbox{\includegraphics{#1}}\dimen@=\wd\@tempboxa \dimen@ii=\ht\@tempboxa
-    \ifnum\fpeval{\strip@pt\dimen@ * \strip@pt\engine@galph > \strip@pt\dimen@ii * \strip@pt\engine@galpw}=\@ne
-      \edef\engine@galopt{height=\the\engine@galph}\else\edef\engine@galopt{width=\the\engine@galpw}\fi
     \begin{scope}
       \clip \engine@pt{\engine@galcx+\engine@galpx}{\engine@galcy-\engine@galpy}
         rectangle \engine@pt{\engine@galcx+\engine@galpx+\engine@galpw}{\engine@galcy-\engine@galpy-\engine@galph};
       \node[anchor=center, inner sep=0pt]
         at \engine@pt{\engine@galcx+\engine@galpx+.5\engine@galpw}{\engine@galcy-\engine@galpy-.5\engine@galph}
-        {\expandafter\includegraphics\expandafter[\engine@galopt]{#1}};
+        {\engine@coverfile{\engine@galpw}{\engine@galph}{#1}};
     \end{scope}
   \else
     \node[anchor=center, inner sep=0pt]
