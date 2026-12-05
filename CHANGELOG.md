@@ -20,6 +20,9 @@ A release's entry is written here before its tag is pushed, and becomes its note
 
 ### Decks
 
+- **nasa-ccp's PDF prints its bullets**: its ● and ▪ printed nothing, since TeX Gyre Heros has
+  neither. A livery's bullet glyph that its PDF face lacks is now set in DejaVu Sans, and a test
+  compiles every livery's bullets and fails on a missing glyph.
 - **A deck's own content background** (docs/authoring.md "Backgrounds"): `background-image:
   none` in the front matter takes the livery's content picture and waves off every content slide,
   `background-image: <file>` puts your picture there (a `.jpg` or `.png`, cover-fit and centered), and

@@ -189,11 +189,17 @@
   \tikz[baseline=-0.62ex]\draw[BrandPrimaryContrast,line width=0.9pt] (0,0) circle (0.36ex);}
 \setbeamertemplate{itemize subsubitem}{%
   \tikz[baseline=-0.62ex]\fill[BrandPrimaryContrast] (-0.35ex,-0.1ex) rectangle (0.35ex,0.1ex);}
-% a livery's own glyphs per level (bullets:; livery.sty), in place of the shapes
+% a livery's own glyphs per level (bullets:; livery.sty), in place of the shapes: each in the face when it
+% has it, else in DejaVu Sans (engine_livery.sty's \engine@symbols). livery.sty is read before that
+% file's \newunicodechar borrows, so a glyph the face lacks never reached them: nasa-ccp's ● and ▪,
+% in TeX Gyre Heros, printed nothing.
+\def\engine@bulletglyph#1{\expandafter\engine@bulletglyph@#1\relax}
+\def\engine@bulletglyph@#1#2\relax{\iffontchar\font`#1\relax#1#2\else
+  \ifdefined\engine@symbols{\engine@symbols#1#2}\else#1#2\fi\fi}
 \ifdefined\engine@bullet@i
-  \setbeamertemplate{itemize item}{{\color{EngineBullet}\engine@bullet@i}}
-  \setbeamertemplate{itemize subitem}{{\color{EngineBullet}\engine@bullet@ii}}
-  \setbeamertemplate{itemize subsubitem}{{\color{EngineBullet}\engine@bullet@iii}}
+  \setbeamertemplate{itemize item}{{\color{EngineBullet}\engine@bulletglyph\engine@bullet@i}}
+  \setbeamertemplate{itemize subitem}{{\color{EngineBullet}\engine@bulletglyph\engine@bullet@ii}}
+  \setbeamertemplate{itemize subsubitem}{{\color{EngineBullet}\engine@bulletglyph\engine@bullet@iii}}
 \fi
 \setbeamertemplate{enumerate item}{\textbf{\insertenumlabel.}}
 \setbeamertemplate{enumerate subitem}{\textbf{\insertenumlabel.\insertsubenumlabel}}

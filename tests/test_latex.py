@@ -670,3 +670,23 @@ def test_ground(tmp_path):
     assert all(abs(g - 160) < 20 and r < 40 for r, g, _ in edge), edge
     bar, body = page_px("nasa-ccp", 1, (0.3, 0.12), (0.5, 0.75))
     assert bar != white and body == white, (bar, body)
+
+
+def test_bullet_glyphs_print(tmp_path):
+    """A livery's own bullet glyphs (bullets:) print at every level, in its face or in DejaVu Sans
+    (\\engine@bulletglyph): nasa-ccp's ● and ▪ printed nothing in TeX Gyre Heros, which has neither, and
+    the log said "Missing character". Every livery that names glyphs, a three-level list, no such line."""
+    if not (shutil.which("xelatex") and shutil.which("latexmk")):
+        pytest.skip("xelatex and latexmk")
+    import json
+    named = [p.parent.parent.name for p in sorted((ROOT / "liveries").glob("*/build/livery.json"))
+             if json.loads(p.read_text())["bullets"]]
+    assert "nasa-ccp" in named, named
+    body = ("\\begin{frame}{Bullets}\\begin{itemize}\\item one\\begin{itemize}\\item two\\begin{itemize}"
+            "\\item three\\end{itemize}\\end{itemize}\\end{itemize}\\end{frame}\n\\end{document}\n")
+    for livery in named:
+        tex = DECK.split("\\begin{document}")[0].replace("liveries/ncar", f"liveries/{livery}")
+        r, log = compile_tex(tmp_path, livery, tex + "\\begin{document}\n" + body)
+        assert r.returncode == 0, (livery, log[-2000:])
+        missing = [line for line in log.splitlines() if line.startswith("Missing character")]
+        assert not missing, (livery, missing)
