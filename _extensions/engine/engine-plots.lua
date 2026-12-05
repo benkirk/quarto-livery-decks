@@ -6,7 +6,7 @@
 -- itself (pandoc places a picture at its natural size); HTML and beamer need the width written:
 -- reveal would stretch a lone picture to the slide's free height, and beamer's paper is not the
 -- canvas. A figure is a Jupyter cell's picture in Quarto's figure-<format>/ directory with no size
--- of its own.
+-- of its own, or a diagram Quarto baked to a picture there at its fig-width (diagram_inches()).
 
 local M = {}
 
@@ -45,6 +45,17 @@ function M.figure_path(img, format)
   if not src:match("figure%-" .. format:gsub("%-", "%%-") .. "/[^/]*%-output%-%d+%.%w+$") then return nil end
   if src:match("^/") then return src end
   return pandoc.path.join({ pandoc.system.get_working_directory(), src })
+end
+
+-- the width in inches of a diagram Quarto baked to a picture for this format (a mermaid or
+-- Graphviz cell, in HTML under `mermaid-format: png`): its fig-width, which Quarto writes as the
+-- image's width in inches; nil for anything else
+function M.diagram_inches(img, format)
+  local dir = "figure%-" .. format:gsub("%-", "%%-") .. "/"
+  if not (img.src:match(dir .. "mermaid%-figure%-%d+%.png$") or img.src:match(dir .. "dot%-figure%-%d+%.png$")) then
+    return nil
+  end
+  return tonumber((img.attributes.width or ""):match("^([%d.]+)in$"))
 end
 
 return M

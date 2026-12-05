@@ -111,14 +111,20 @@ local PLOTS = dofile(pandoc.path.join({ EXTDIR, "engine-plots.lua" }))
 -- Plots at the canvas scale (engine-plots.lua): a figure shown at its natural inches times the
 -- slide pixels per canvas inch (and the autofit's factor, as the text), kept out of reveal's
 -- stretch, which would size it to the slide's free height; the scss's max-width keeps an
--- oversized one inside its column.
+-- oversized one inside its column. A diagram baked to a picture (`mermaid-format: png`) the same
+-- way, from its fig-width in place of Quarto's inches (960 px of the 1600, where pptx shows it
+-- at its inches on the canvas: the whole width of ncar's 10 in).
 local function size_plots(doc, livery)
   local per_in = 1600 / (livery.type.canvas.w / 72)
   return doc:walk({
     Image = function(img)
       local path = PLOTS.figure_path(img, "revealjs")
       local w = path and PLOTS.natural_inches(path)
-      if not w then return nil end
+      if not w then
+        w = PLOTS.diagram_inches(img, "revealjs")
+        if not w then return nil end
+        img.attributes.width, img.attributes.height = nil, nil
+      end
       local style = img.attributes.style or ""
       if style ~= "" and not style:match(";%s*$") then style = style .. "; " end
       img.attributes.style = style .. string.format("width: calc(%.0fpx * var(--engine-fit, 1));", w * per_in)

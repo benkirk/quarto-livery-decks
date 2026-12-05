@@ -1,9 +1,10 @@
 -- On a dark livery (build/livery.json "mode": "dark"), swap each diagram Quarto baked to PNG
--- (mermaid and graphviz cells, for pptx and PDF) for a copy turned to the dark by
--- diagram_dark.py (beside this filter): lightness flipped, hues kept, white to the slide's background, black to
--- its foreground. Quarto renders diagram cells before any Lua filter runs, so the picture is
--- recolored, not the diagram source. HTML draws mermaid live in the livery's roles and inlines
--- graphviz as SVG (the engine's livery.css turns that one); a light livery is left alone.
+-- (mermaid and graphviz cells, for pptx and PDF, and in HTML a deck's `mermaid-format: png`) for
+-- a copy turned to the dark by diagram_dark.py (beside this filter): lightness flipped, hues kept,
+-- white to the slide's background, black to its foreground. Quarto renders diagram cells before
+-- any Lua filter runs, so the picture is recolored, not the diagram source. HTML otherwise draws
+-- mermaid live in the livery's roles and inlines graphviz as SVG (the engine's livery.css turns
+-- that one); a light livery is left alone.
 
 local C = dofile(pandoc.path.join({ pandoc.path.directory(PANDOC_SCRIPT_FILE), "engine-common.lua" }))   -- beside this filter
 local EXTDIR = pandoc.path.directory(PANDOC_SCRIPT_FILE)
@@ -42,8 +43,7 @@ end
 
 local function html() return FORMAT:match("html") or FORMAT:match("revealjs") end
 
-local function Image(el)
-  if html() then return nil end
+local function Image(el)   -- every format: only a baked diagram's file name turns
   local out = turn(el.src)
   if out then el.src = out; return el end
 end
