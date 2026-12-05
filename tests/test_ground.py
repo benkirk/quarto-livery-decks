@@ -307,7 +307,7 @@ def test_pptx(tmp_path, pandoc_deck):
     _, own, back = prs.slides
     assert own._element.get("showMasterSp") == "0" and back._element.get("showMasterSp") is None
     names = [s.name for s in own.shapes]
-    assert names[:6] == ["Ground", "Ground band footer", "Ground band header", "Ground rule", "Ground signoff", "Ground logo"], names
+    assert names[:6] == ["Ground", "Ground band header", "Ground band footer", "Ground rule", "Ground signoff", "Ground logo"], names
     assert not any(s.name.startswith("Ground") for s in back.shapes)
     pic = own.shapes[0]
     assert pic.left == 0 and pic.top == 0 and pic.width == prs.slide_width and pic.height == prs.slide_height

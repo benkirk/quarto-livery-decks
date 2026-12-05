@@ -703,7 +703,8 @@ def draw_ground(slide, width, height, words, deck_dir):
             made.append(fit_picture(slide, p, 0, 0, width, height, "cover", name="Ground"))
         else:
             print(f"slide_layout: WARNING: background-image {src} not found", file=sys.stderr)
-    for name, (x, y, w, h) in sorted(BANDS.items()):
+    for name in (n for n in livery_mod.CONTENT_BANDS if n in BANDS):
+        x, y, w, h = BANDS[name]
         pic = slide.shapes.add_picture(str(Path(LIVERY["dir"]) / CONTENT_ART), 0, int(y * height), width, int(h * height))
         pic.crop_top, pic.crop_bottom = y, 1 - y - h   # the art stretched to the slide, as the master's
         pic.name = f"Ground band {name}"

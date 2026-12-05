@@ -303,12 +303,16 @@ def test_twins_across_languages_agree():
     """Two values one side restates from the other, held equal: a rail's items step down in the pptx
     no further than the HTML autofit's floor (grid.py RAIL_MIN, engine-revealjs.js MIN), and make
     qa knows a deck built under `details: hide` by the line engine-revealjs.lua writes into its head
-    (deck_qa.py DETAILS_HIDE: were it another line, the report's hidden count would read 0)."""
+    (deck_qa.py DETAILS_HIDE: were it another line, the report's hidden count would read 0), and the
+    HTML walks the content bands in livery.py's CONTENT_BANDS order, as the pptx and the sty do."""
     floor = re.search(r"\bMIN = ([\d.]+)", (ENGINE / "engine-revealjs.js").read_text()).group(1)
     rail = re.search(r"^RAIL_MIN = ([\d.]+)", (ENGINE / "pptx_steps" / "grid.py").read_text(), re.M).group(1)
     assert float(rail) == float(floor), f"grid.py RAIL_MIN {rail} is not engine-revealjs.js MIN {floor}"
     hide = re.search(r'^DETAILS_HIDE = "([^"]*)"', (ROOT / "common" / "utils" / "deck_qa.py").read_text(), re.M).group(1)
     assert hide in (ENGINE / "engine-revealjs.lua").read_text(), f"engine-revealjs.lua does not write {hide!r}"
+    import livery as livery_mod
+    lua = re.search(r"^local CONTENT_BANDS = \{([^}]*)\}", (ENGINE / "engine-revealjs.lua").read_text(), re.M).group(1)
+    assert tuple(re.findall(r'"([^"]+)"', lua)) == livery_mod.CONTENT_BANDS, "the HTML's band order is not livery.py's"
 
 
 def test_no_private_imports():
