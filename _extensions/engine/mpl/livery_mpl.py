@@ -24,6 +24,9 @@ A bundle's zip given to use() is unpacked once into $XDG_CACHE_HOME (else ~/.cac
     livery_mpl.surface         the background the plots sit on (the dark one inside dark())
     livery_mpl.shade_family(c, n)  n tints of c toward the surface, as the families are built
     livery_mpl.mix(a, b, t)    a moved toward b by t (0..1), in OKLab
+    livery_mpl.fade(c, t)      c moved toward the surface by t (0.7 by default), but no further
+                               than FADE_MIN contrast with it: a pale line or label that still
+                               shows on a dark surface (mix() toward black sinks a color into it)
     with livery_mpl.dense():   every text size scaled together (0.65 by default, to the half
                                point), for small multiples: a 3 x 4 grid at the slide's sizes
                                leaves no room for the data
@@ -66,7 +69,7 @@ from matplotlib.colors import LinearSegmentedColormap
 HERE = Path(__file__).resolve().parent
 
 __all__ = ["__version__", "use", "colors", "cycle", "families", "status", "muted", "surface",
-           "figsize", "shade_family", "mix", "dark", "dense", "raster"]
+           "figsize", "shade_family", "mix", "fade", "dark", "dense", "raster"]
 
 
 def _engine_version() -> str:
@@ -151,6 +154,38 @@ def mix(a: str, b: str, t: float) -> str:
     """a moved toward b by t (0..1) in OKLab."""
     A, B = _oklab(a), _oklab(b)
     return _hex(*(x + (y - x) * t for x, y in zip(A, B)))
+
+
+def _contrast(a: str, b: str) -> float:
+    """WCAG's contrast ratio of two colors."""
+    la, lb = (0.2126 * _lin(int(h.lstrip("#")[0:2], 16) / 255) + 0.7152 * _lin(int(h.lstrip("#")[2:4], 16) / 255)
+              + 0.0722 * _lin(int(h.lstrip("#")[4:6], 16) / 255) for h in (a, b))
+    return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+
+
+FADE_MIN = {"light": 1.5, "dark": 2.0}   # fade()'s floor by the surface: on light about where a 0.7
+# fade lands for the light liveries' slots; on dark more, since WCAG's ratio overstates two dark colors'
+# contrast (2.0 on black looks as 1.5 on white)
+
+
+def fade(color: str, t: float = 0.7, surface: str | None = None, floor: float | None = None) -> str:
+    """color moved toward the surface (the module's, the dark one inside dark()) by t, as mix() does,
+    but stopped where its contrast with the surface would fall under floor (FADE_MIN for a light or
+    a dark surface by default): the same "pale" on a light surface, where a fade keeps its hue, and
+    one that still shows on a dark surface, where mix() toward black sinks it (a 0.7 fade of
+    nasa-dark's blue reads 1.1:1). A color already under floor is returned as it is."""
+    to = surface or globals()["surface"]
+    if floor is None:
+        floor = FADE_MIN["dark" if _contrast(to, "#000000") < _contrast(to, "#FFFFFF") else "light"]
+    if _contrast(color, to) <= floor:
+        return color
+    if _contrast(mix(color, to, t), to) >= floor:
+        return mix(color, to, t)
+    lo, hi = 0.0, t   # contrast falls as the mix goes on: the furthest share still at the floor
+    for _ in range(24):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if _contrast(mix(color, to, mid), to) >= floor else (lo, mid)
+    return mix(color, to, lo)
 
 
 def _cmap(name: str, steps: list[str], n: int = 256) -> LinearSegmentedColormap:

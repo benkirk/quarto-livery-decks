@@ -529,3 +529,100 @@ def test_card_beside_a_plain_column(tmp_path):
     assert red and card, (bool(red), bool(card))
     pad = min(red) - min(card)   # the plain column's top pad over its picture, which it has under it too
     assert abs(max(card) - (max(red) + pad)) <= 2, f"the card ends at {max(card)}px, the plain column at {max(red) + pad}px"
+
+
+FIT = r"""
+\documentclass[aspectratio=169]{beamer}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% pandoc's, as its template writes it
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}\else\usebox{\pandoc@box}\fi}
+\makeatother
+\usetheme[livery=liveries/nasa,fonts=bundled]{Engine}
+\begin{document}
+\begin{frame}{A title long enough to wrap onto a second line, so the body starts lower down}
+\pandocbounded{\includegraphics[width=0.53\paperwidth]{f.png}}
+\enginenote{NOTEWORD under the picture, which should end above the body's foot.}
+\enginefitend
+\end{frame}
+\begin{frame}{Two pictures}
+\pandocbounded{\includegraphics[width=0.3\paperwidth]{f.png}}\pandocbounded{\includegraphics[width=0.3\paperwidth]{f.png}}
+\enginefitend
+\end{frame}
+\begin{frame}{Fits already}
+Some text above it.
+
+{\centering\pandocbounded{\includegraphics[width=0.3\paperwidth]{f.png}}\par}
+\enginefitend
+\end{frame}
+\begin{frame}{A picture beside a longer column}
+\begin{columns}[t]
+\begin{column}{0.4\textwidth}
+\pandocbounded{\includegraphics[width=\linewidth]{f.png}}
+\end{column}
+\begin{column}{0.5\textwidth}
+\rule{2pt}{0.78\paperheight}
+\end{column}
+\end{columns}
+\enginefitend
+\end{frame}
+\end{document}
+"""
+
+
+def test_figure_fits_its_frame(tmp_path):
+    """A frame's one figure gives up the height its frame lacks (the theme's fit, two passes): the
+    note under a picture that ran past the body's foot (nasa's bottom wordmark is there) ends above
+    it once latexmk reruns on the theme's request; without \\enginefitend (the premise) it runs past;
+    the last run asks for no other; a frame of two pictures is left alone, and one that fits is set
+    exactly as without the wrapper (a centered figure in its paragraph). A picture beside a longer
+    column is not what runs long: its shrink is the first overflow and stays there (it grew by the
+    overflow every run, to the cap, and Quarto ran LaTeX ten times for it)."""
+    if not (shutil.which("xelatex") and shutil.which("latexmk") and shutil.which("pdftotext") and shutil.which("pdftoppm")):
+        pytest.skip("xelatex, latexmk, pdftotext and pdftoppm")
+    from PIL import Image
+    import json
+    Image.new("RGB", (400, 300), "#0B3D91").save(tmp_path / "f.png")
+    foot = json.loads((ROOT / "liveries" / "nasa" / "build" / "livery.json").read_text())["geometry"]["body-bottom"]
+
+    def note_bottom(name, text):
+        r, log = compile_tex(tmp_path, name, text)
+        assert r.returncode == 0, log[-2000:]
+        xml = subprocess.run(["pdftotext", "-f", "1", "-l", "1", "-bbox", str(tmp_path / f"{name}.pdf"), "-"],
+                             capture_output=True, text=True).stdout
+        h = float(re.search(r'<page width="[\d.]+" height="([\d.]+)"', xml).group(1))
+        y = float(re.search(r'yMax="([\d.]+)">NOTEWORD<', xml).group(1))
+        return y / h, log
+
+    bare, _ = note_bottom("bare", FIT.replace("\\enginefitend\n", ""))
+    assert bare > foot + 0.01, f"the premise: the note runs past the foot ({bare:.3f} against {foot})"
+    fitted, log = note_bottom("fit", FIT)
+    assert fitted <= foot + 0.005, f"the note still ends at {fitted:.3f}, past the foot {foot}"
+    assert "Rerun to get the figure" not in log, "the last run asked for another"
+    aux = (tmp_path / "fit.aux").read_text()
+    assert re.search(r"\\engine@fitpos\{1\}\{1\}\{\d+\}", aux), "the lone picture's record"
+    assert re.search(r"\\engine@fitpos\{2\}\{2\}", aux), "two pictures counted (and so left alone)"
+
+    # a frame that fits is set as pandoc's \pandocbounded alone sets it: in a paragraph, centered
+    plain = FIT.replace("\\begin{document}", "\\makeatletter\\def\\engine@fitfigure#1{#1}\\makeatother\n\\begin{document}")
+    r, log = compile_tex(tmp_path, "plain", plain)
+    assert r.returncode == 0, log[-2000:]
+    pages = []
+    for name in ("fit", "plain"):
+        subprocess.run(["pdftoppm", "-f", "3", "-l", "3", "-r", "40", "-png", "-singlefile",
+                        str(tmp_path / f"{name}.pdf"), str(tmp_path / f"{name}-p3")], check=True)
+        pages.append(Image.open(tmp_path / f"{name}-p3.png").convert("RGB"))
+    from PIL import ImageChops
+    assert ImageChops.difference(*pages).getbbox() is None, "the wrapper moved a figure the fit left alone"
+
+    # beside a longer column: the shrink is what the first run measured (the plain deck, whose figures
+    # are never shrunk, records it every run), under the cap, and the fitted deck's last run kept it
+    record = lambda name: re.search(r"\\engine@fitpos\{4\}\{\d\}\{(-?\d+)\}\{(\d+)\}", (tmp_path / f"{name}.aux").read_text())
+    first, (kept, height) = int(record("plain").group(1)), map(int, record("fit").groups())
+    assert 0 < first < 0.25 * height, f"the premise: the column runs {first} pt past the foot, under the cap of {height} pt"
+    assert kept == first, f"the shrink crept from {first} pt to {kept} pt"

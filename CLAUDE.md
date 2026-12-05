@@ -15,7 +15,9 @@ history (#57; `git log --follow` reaches back through it); it generalizes
 `benkirk/NCAR_beamer_template`, which is untouched and no longer cherry-picked from (port a fix
 by hand). Each brand is a **livery** directory under `liveries/` (`ncar`, `ucar`,
 `ucp`, `ncarucar`, `cu`, `nsi`, `nasa`, `nasa-dark`, `nasa-jsc-eg`, `nasa-ccp`), built by
-`livery build` into `build/livery.{json,sty,css,theme,mplstyle,gp}`. `livery.yml` starts with `schema: 1` and is
+`livery build` into `build/livery.{json,sty,css,theme,mplstyle,gp}` and `build/web/` (the HTML's copies: every bundled
+font as WOFF2, in the build of the livery that owns it, and the logos at twice their display width;
+stamped in `livery.json` `web`, which `--check` compares, not the copies' bytes, and under which a build keeps a copy it has: the bytes are the host's brotli's and Pillow's; `brotli` in the env). `livery.yml` starts with `schema: 1` and is
 validated against `_extensions/engine/livery.schema.json` (`livery_schema.py`; an unknown key or an
 out-of-range value fails the build with its path); `liveries/REFERENCE.md` is generated from the
 schema (`livery schema --doc`; `tests/test_schema.py` holds it current). A key is renamed only with Ben's
@@ -29,7 +31,7 @@ owners: `liveries/README.md`), launched as `bin/livery` (on PATH after `source e
 and in the image; it follows links to itself; the Makefiles call `python3 $(livery_py)` and need
 no PATH). `check` is quiet (warnings, failures, a summary line; `-v` for all); a palette name
 that is not one fails with its key (`roles.accent: ...`): `new` (`livery_new.py`: a scaffold that builds as it stands, Public
-Sans from `liveries/nasa` as its stand-in face, a placeholder mark; `--from <deck>`, `--extends`),
+Sans from the engine's `stand-in/` as its stand-in face, a placeholder mark; `--from <deck>`, `--extends`),
 `inspect` (`livery_inspect.py`), `build [--check]` (`livery_build.py`), `template`
 (`livery_template.py`), `check [--swatch] [--qa]` (`livery_check.py`; `--qa` runs the quickstart's
 `make qa` with `LIVERY=` for a bundled livery, else `LIVERY_DIR=`), `all` (build, template,
@@ -193,7 +195,10 @@ and the image's smoke test a bare directory with no Makefile at all (`make -f
   `--to engine-pptx`, the engine's format (`_extension.yml`: the template default, `slide-level`,
   `toc` and the nine pptx filters in order; a project's `reference-doc:` wins).
   `Make.common` names the output after the directory (`OUT`) and auto-symlinks
-  `_quarto.yml` and `_extensions`. The pptx recipe then runs the engine's `pptx_post.py`,
+  `_quarto.yml` and `_extensions`. Every `quarto render` has `--execute-daemon 0` (`no_daemon`): from a terminal Quarto keeps a deck's
+  kernel 300 s and reuses it across a livery or format switch, whose environment (`LIVERY_DIR`,
+  `MATPLOTLIBRC`, `ENGINE_FORMAT`) and imported `livery_mpl` are the first render's; never
+  `--no-execute-daemon`, which swallows the next argument. The pptx recipe then runs the engine's `pptx_post.py`,
   which opens the deck once, runs the steps of `pptx_steps/` in order and saves once:
   `svg_fallback` (a PNG for each SVG plot, the SVG on Office's `svgBlip` extension, by
   `rsvg-convert`: conda-forge librsvg), `notes_clrmap` (each notes slide's `p:clrMapOvr`,
@@ -204,7 +209,7 @@ and the image's smoke test a bare directory with no Makefile at all (`make -f
   leading spaces no-break spaces; `common.is_code_para()`, which `split_br()` leaves whole), `style_footnotes`, `link_captions`, `details` (a details slide's tab and hidden flag, before `slide_layout`: a split slide's halves are found by their titles, and a full slide loses its title there), `style_tables.prepare` (every table's columns as drawn, `settle()`: widths only, computed on a copy whose header is in its capitals, since `scale=` still sizes the runs; so a note under a table or a centered one is placed by the table's rows as drawn; `figures.draw_table()` settles its own), `slide_layout`, `columns` (a two-column slide at its
   widths and the livery's gap, from `grid-pptx.lua`'s notes line), `grid` (a grid slide from its
   marker paragraphs), `status_glyphs` (a ✓ ⚠ ✗ item's glyph as its bullet), `links` (a hyperlink on a field slide, `common.field_ink()`: a dark or composed slide, in the field's text color with Office's `hlinkClr val="tx"` extension, since PowerPoint draws a link in the theme's hlink, the livery's primary, whatever its run says), `movie` (each movie over its
-  poster, in the poster's final frame), `style_tables` (no column narrower than its widest word, `floors()`, a short cell kept on one line from a wrapping column, warned of when the words pass the width; tables drawn as in the
+  poster, in the poster's final frame), `style_tables` (an empty cell an end mark at its row's size, `_end_sizes()`: pandoc's empty run, which LibreOffice drops with its size, drew the row at 18 pt; no column narrower than its widest word, `floors()`, a short cell kept on one line from a wrapping column, warned of when the words pass the width; tables drawn as in the
   HTML theme), `marking` (the marking strips, before the size step so a deck's type step scales them
   as HTML and PDF do), `watermark` (the same, and after every step that adds a slide's shapes) and
   `type_step` (a deck's `type-body:`/`type-scale:`) and `code_blocks.fit` (a block wider than its
@@ -221,7 +226,7 @@ and the image's smoke test a bare directory with no Makefile at all (`make -f
   livery's highlight theme (`_livery/build/livery.theme`) like HTML and PDF.
 - **Publishing**: `make site` gathers the HTML decks into `_site/` (one shared
   `libs/`, `images/`, `SITE_EXTRA` directories, an index from `site_index.py` in
-  the livery's colors with its fonts copied to `fonts/`;
+  the livery's colors with its fonts' WOFF2 copies in `fonts/`;
   `SITE_NOINDEX=1` marks every page noindex) and `make publish` force-pushes it
   as the one commit on `PUBLISH_BRANCH` (gh-pages) under `PUBLISH_PREFIX`.
   docs/other-repos.md "Publishing the HTML decks". The root `make site` is this repository's own:
@@ -411,7 +416,10 @@ and the image's smoke test a bare directory with no Makefile at all (`make -f
   feature panel) covers it. PDF: `\enginewatermark{}` (the filter writes it), drawn by the
   background template after every style and before the marking strips (`EngineC<comp>Text` on a
   composed frame). pptx: slide-layout.lua's `engine-watermark`, `pptx_steps/watermark.py`: a
-  turned text box "Watermark" with an `a:alpha` run, inserted before the slide's first shape that
+  turned picture "Watermark" (#183: Google Slides' import drops a text fill's `a:alpha` and showed
+  the word solid; it keeps a PNG's), the word rendered by PIL in the livery's bold base face at the
+  livery's size times the deck's type step (`type_step` sizes text only), its ink at the opacity,
+  one PNG per color, inserted before the slide's first shape that
   holds text (behind the title; over a cover's field and marks, a feature's photo and bar; the
   composition by layout name, a feature by its "Photo" shape). `deck_qa` skips the element, and
   its PDF word checks drop the turned word's pieces (pdftotext `-bbox` gives letters in boxes as
@@ -495,7 +503,7 @@ and the image's smoke test a bare directory with no Makefile at all (`make -f
   loaded); `template.pptx` the mode's slots as a named `<a:custClrLst>` (PowerPoint's Custom
   Colors row, at most eight; `livery check` checks it). `Make.common` exports `MATPLOTLIBRC`
   (the style), prepends `_extensions/engine/mpl` to `PYTHONPATH` (`livery_mpl.py`: fonts by
-  `addfont()`, colormaps with `_dark` twins, `figsize()`, `shade_family()`, `mix()`, `dark()`, `dense()`, `raster()`), passes
+  `addfont()`, colormaps with `_dark` twins, `figsize()`, `shade_family()`, `mix()`, `fade()` (mix toward the surface no further than `FADE_MIN`: 1.5 on light, 2.0 on dark), `dark()`, `dense()`, `raster()`), passes
   `charts.figsize.full` as `-M fig-width/fig-height` to pptx and HTML (`livery.py figsize`; a
   cell's own wins; not to beamer, whose fig-width is paper inches and sizes its baked diagrams:
   4.25 in pushed the sample's Graphviz off the frame; `livery_mpl` sets PDF plots' size)
@@ -557,11 +565,24 @@ and the image's smoke test a bare directory with no Makefile at all (`make -f
   XeLaTeX (TinyTeX or TeX Live) and Quarto >= 1.6, the engine's floor (`quarto-required` in the
   shared `_quarto.yml`; `conda-env.yaml` pins 1.11, the image's: `>=1.11,<1.12`, since an open floor once let the image take a new minor unseen; a new minor is evaluated first, as 1.10 and 1.11 were). Beamer has no autofit: dense slides
   overflow silently, so render the PDF and look at it, then trim the content
-  or add `{.shrink}` to the heading. A full-width 16:9 screenshot is taller than
+  or add `{.shrink}` to the heading. One thing fits itself: a frame's lone figure (every picture
+  goes through pandoc's `\pandocbounded`, which the inner theme wraps, `\engine@fitfigure`) is set
+  shorter by what the frame lacks, at most `\engine@fitcap` (0.25) of its height, in two passes:
+  `engine-beamer.lua` ends every content frame with `\enginefitend` (after its footnotes, so the
+  springs put a fitting frame's end at the foot), which writes the page, its figure count, the
+  shrink wanted and the figure's height to the aux in whole points (latexmk reruns while the aux
+  changes) and "Rerun to get" to the log while it moves (Quarto and latexmk both rerun on it). A full-width 16:9 screenshot is taller than
   the frame's content area; cap it with `{height="72%" fig-align="center"}`
   (pptx ignores the attribute and fits the placeholder anyway).
 - **HTML** is `--to engine-revealjs`, from the same extension (see
-  "revealjs (HTML) theme" below).
+  "revealjs (HTML) theme" below). The recipe then runs the engine's `html_post.py` (stdlib only):
+  in a self-contained deck (`embed-resources`, docs/formats.md "A self-contained deck") it drops
+  every embedded `@font-face` of reveal's default face, Source Sans Pro (Quarto's `quarto.scss`
+  imports it into every reveal theme; the scss sets the slide menu, its one other user, in the
+  livery's face), and of any family nothing names, written back in pandoc's encoding (every byte
+  but a letter or digit percent-encoded); Quarto embeds after its postprocessors, so no filter
+  can. `common/utils/html_weight.py` reports a self-contained deck's bytes (`--strict`: a payload
+  inlined twice, a face `html_post.unused()` would drop, the one rule both read); CI holds `decks/fixtures/embed.html` to 3 MB.
 - **Theme options** (`themeoptions:` in a deck's front matter) are added to the
   shared list in `common/_quarto.yml` under Quarto 1.11, which combines an inherited list with a
   document's (the deck's come last, so its value for a key wins: `fonts=brand` over the shared
@@ -628,7 +649,7 @@ and the image's smoke test a bare directory with no Makefile at all (`make -f
 - **Several decks in one directory**: set `DECKS := a b c` before the include;
   each `<name>.qmd` builds `<name>.{pptx,html,pdf}`. They share one `.quarto/`
   cache, so `Make.common` is `.NOTPARALLEL`. `decks/fixtures/` is such a directory:
-  `photo` (a `titlegraphic:` title), `light` (`title=light`), `small` and `draft` (`watermark:`) on one `_body.qmd`, `details` (the details slides, a body of its own) and `shapes` (what pandoc's pptx writer and the checks got wrong, #178), in
+  `photo` (a `titlegraphic:` title), `light` (`title=light`), `small` and `draft` (`watermark:`) on one `_body.qmd`, `details` (the details slides, a body of its own), `shapes` (what pandoc's pptx writer and the checks got wrong, #178) and `embed` (a self-contained HTML deck with `mermaid-format: png`, weighed by CI), in
   CI and in `parity.sh` (which snapshots every deck of `DECKS`, PDF pages included, under
   ncar, cu and nsi).
 - **Installed brand fonts**: a livery may name a proprietary face (`installed-fonts`, cu:
@@ -831,7 +852,10 @@ the suite on another pandoc.
   "Lead fill", "Card n strip k", "Card n border"...), one group per card, lead or strip ("Card n", "Lead", "Strip": a
   click selects it whole; tests look inside groups), under text boxes whose `lstStyle` is the master's body style
   (bullets and sizes as the placeholder's), each head its own height, a row's cards one height;
-  `status_glyphs.py` makes a glyph the bullet (`a:buChar`). Every card but a picked or solid one
+  `status_glyphs.py` makes a glyph the bullet (`a:buChar`). A card head's text, a solid card's and a solid strip's is its role's
+  `livery.json` `on` (`livery_build.on_ink()`: primary-text at `ON_MIN` 3:1 or better on the fill, else the
+  better of background and foreground; `--engine-on-<name>` a var of its role, `\engine@on@<TeX color>`,
+  `grid._on()`; `livery check` warns of a role under it). Every card but a picked or solid one
   wears `boxes.card.border`, a hairline drawn as the pick's outline is in all three formats (HTML
   the card's overlay ring, the PDF the tcolorbox frame, a `pick=<n>` card's other steps a
   `borderline`). A picture in a card is
@@ -960,9 +984,11 @@ bit while building it:
   slide. The waves are inline SVG in slide pixels, drawn by the Lua filter.
 - **`url()`s go in the livery's generated `build/livery.css`, never the scss.** The
   scss compiles into `libs/revealjs/dist/theme/`, where relative URLs break; the
-  livery's css is an HTML dependency whose resources (its fonts and logos) are
-  copied beside it and inlined under `embed-resources`. Web logos are
-  separate RGB files: the PDF lockups are CMYK and convert off-color.
+  livery's css is an HTML dependency whose resources (its fonts and logos, their `build/web/`
+  copies where they have one) are copied beside it and inlined under `embed-resources`, once per
+  `url()`: so `css_files_once()` names each file once (`--engine-file-<slug>` on `html:root`,
+  every rule a `var()`; an `@font-face` src takes no `var()`), and `test_css_files_once` holds it.
+  Web logos are separate RGB files: the PDF lockups are CMYK and convert off-color.
 - **`hash-type: number` strips `#title-slide`**: target `.engine-title`.
 - **`?print-pdf` moves slides into `.pdf-page` and forces `padding: 0
   !important`**: use descendant selectors (`section.slide`, not
@@ -995,7 +1021,8 @@ bit while building it:
   pixel by pixel when it names one, else the background; `{.full}`, feature, closing skipped), and runs
   the pptx as LibreOffice draws it (`common/utils/pptx_pdf.py`, shared with `make measure`)
   through the PDF's edge, footer and overlap checks, failures like the PDF's since 26.11.1 (a lone
-  symbol's box is its fallback face's, skipped; an overlap must pass `SPILL` of the taller box, a
+  symbol's box is its fallback face's, skipped; on a page with a Type 3 font, a plot's under cu, nsi and
+  nasa-ccp, two words with blank leading between them in the page's pixels pass, `Type3Gap`; an overlap must pass `SPILL` of the taller box, a
   big line's leading; `QA_PPTX_FAIL=0`: hints). Load the `deck-polish` skill for a
   format pass, `pr-review` to review a PR by number (`/pr-review N`), and
   `unplanned-city-sweep` after a run of merges or for one area of the tree (its ledger is
@@ -1012,7 +1039,9 @@ bit while building it:
 ## Mermaid diagrams
 
 - ```{mermaid} blocks render to PNG at build time through a headless browser
-  (pptx and PDF; the HTML deck draws them live, in brand colors and Poppins);
+  (pptx and PDF; the HTML deck draws them live, in brand colors and Poppins, unless it sets
+  `mermaid-format: png`: then the same picture, sized by `engine-plots.lua`'s `diagram_inches()` at
+  the canvas scale and turned by `diagram-dark.lua` as in pptx);
   size with `%%| fig-width` (≈10 full-bleed, ≈5 in a column). Labels render in
   Trebuchet MS (mermaid's default theme font), not Poppins — diagrams are baked
   images, outside the template's font machinery.
@@ -1087,7 +1116,8 @@ bypassed, which is why the activation is `ENV`): `sample` (front matter on line 
 `livery build --check`, the sample deck in every format with its theme greps and its notes and
 captions check, the sample's `make qa`, quickstart and fixtures `all` with every notes slide's
 `clrMapOvr` checked, the plots deck's `qa` with its SVG, pptx-media and `pdffonts` greps, the movies
-deck's `qa` with its codec, `<video>`, `p14:media` and timing greps), `consumer` (the submodule layout, `docs/other-repos.md`, plus `make site`), `reusable`
+deck's `qa` with its codec, `<video>`, `p14:media` and timing greps, the `embed` fixture weighed by
+`html_weight.py --strict --budget 3`), `consumer` (the submodule layout, `docs/other-repos.md`, plus `make site`), `reusable`
 (`build-decks.yaml` on the quickstart), `site` and `pages` (the root `make site` to GitHub Pages: tags only, and only under `vars.PAGES == 'on'`), `latex` (the engine's `tests/`, then `latex`'s starter, examples,
 variants and the demo's HTML, with the Poppins and math-font `pdffonts` checks), and `livery`,
 one per directory under `liveries/` (a new

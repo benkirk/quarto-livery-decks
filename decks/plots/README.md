@@ -48,6 +48,7 @@ same as body text in every format.
 | `livery_mpl.figsize("half")` | one of two columns; `figsize("full", height=0.6)` a wide, short plot |
 | `livery_mpl.shade_family(c, n)` | `n` tints of `c` toward the surface, as the families are built |
 | `livery_mpl.surface`, `livery_mpl.mix(a, b, t)` | the background the plot sits on; `a` moved toward `b` by `t` in OKLab (a color between two, a tint toward the surface) |
+| `livery_mpl.fade(c, t=0.7)` | `c` moved toward the surface by `t`, but kept at 1.5:1 contrast with a light surface and 2:1 with a dark one: a pale line or label (a series in the background, a path still to come) that still shows on a dark livery, where `mix(c, surface, 0.7)` sinks into the black |
 | `with livery_mpl.dark():` | a `{.brand-dark}` slide: the dark chrome and colors, in every format (each draws that slide on the livery's dark role); `surface` is the dark one inside |
 | `with livery_mpl.raster():` | the figures shown inside as PNG (200 dpi unless given) where the deck draws vector: one heavy time series, the rest of the deck still SVG. `plt.show()` inside the block |
 | `with livery_mpl.dense():` | small multiples: every text size scaled together, by 0.65 unless given, to the half point (a 3 x 4 grid at the slide's sizes leaves no room for the data) |

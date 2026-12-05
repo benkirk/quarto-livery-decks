@@ -78,7 +78,12 @@ probes for a system copy
   default): on a content slide that color, on a cover, divider, closing or photo slide the
   slide's own text color, on a `{.brand-dark}` slide on-dark, so it reads on every field. A
   livery may set default text every deck under it shows; `watermark: none` drops it. A box
-  placed on its own (a `{.full}` figure, a photo slide's panel) covers it.
+  placed on its own (a `{.full}` figure, a photo slide's panel) covers it. In the pptx it is a
+  picture of the word (Google Slides would show a transparent text run solid), so it is not
+  editable there.
+- `embed-resources: true` and `chalkboard: false` under `format: engine-revealjs:` make the HTML
+  one self-contained file, and `mermaid-format: png` there draws its diagrams as pictures, without
+  mermaid.js: [formats.md "A self-contained deck"](formats.md#a-self-contained-deck).
 - `mathfont=stix` (or `lm`, `pagella`, `sans`, `fira`, `poppins`, any
   OpenType math font) changes the math font; the default is New Computer
   Modern Math, scaled to sit with the text font. Quarto's own `mathfont:` key
@@ -217,8 +222,10 @@ Each trades local capacity against a share of the consortium system.
 - **`.card`** on a column draws a head band in its `role=` (any livery role) over a body. A card
   without one takes the livery's `boxes.card.roles` in turn by its place in the row (by default
   primary, secondary, accent), so a row's cards differ. The `###` is the band's title, a `[...]{.sub}` paragraph right after it the band's
-  second line. `.pick` outlines the chosen card; `.solid` makes the whole card the role's color,
-  its text in the livery's primary text color. Every other card has a hairline round its edge
+  second line. The band's text is the livery's primary text color where that reads on the role
+  (3:1 or better), else whichever of the background and the foreground reads better, so a
+  `role="foreground"` card stays readable on a livery whose primary text is black. `.pick` outlines
+  the chosen card; `.solid` makes the whole card the role's color, its text in the band's. Every other card has a hairline round its edge
   (the livery's `boxes.card.border`, in the `rule` blend; `0` draws none). Its body sits on the
   livery's surface, off the page as a lead is, and code in it on the background; a livery's
   `boxes.card.tint` washes each body in its own role instead (`fill: background, tint: 0.09`).
@@ -756,9 +763,12 @@ shrinks its body text (down to 65%) until it fits, keeping the title size.
 
 PPTX silently ignores `{.smaller}`; revealjs honors it. Opt a slide out of
 the HTML autofit with `{.no-autofit}` (or `{.scrollable}`), or a whole deck
-with `themeoptions: [autofit=false]`. Beamer never shrinks overflowing text: add
-`{.shrink}` to a dense slide's heading to scale that one slide down (pptx ignores the
-class), or check it with `make qa`.
+with `themeoptions: [autofit=false]`. Beamer never shrinks overflowing text, but a slide's one
+picture or plot gives up the height its slide lacks, up to a quarter of its own, so a note or
+text under it ends above the body's foot (the PDF is set twice for it: the first run measures
+where the body ends). A slide with two pictures, or one that needs more, still overflows: add
+`{.shrink}` to a dense slide's heading to scale that one slide down (pptx ignores the class), or
+check it with `make qa`.
 
 ## Checking a deck
 
@@ -771,8 +781,11 @@ class), or check it with `make qa`.
     came from;
   - PDF text past the right margin, into the footer, overlapping other text, or running into
     the next table column (the table's own columns: bullets or a plot beside it are not read);
+    a plot's text in a Type 3 font (matplotlib's for cu's, nsi's and nasa-ccp's faces), whose
+    boxes are twice the glyphs, overlaps only where the page's pixels show no gap between the lines;
   - a PDF picture or drawing that runs under the body's foot (a figure too tall for the room
-    the text above it leaves: the PDF has no autofit), read from the page's pixels;
+    the text above it leaves, past the quarter a lone figure gives up; see
+    [About text autofit](#about-text-autofit)), read from the page's pixels;
   - HTML content past the right edge, a `{.full}` caption that wraps, and a `::: note`
     paragraph that wraps (each is one caption line);
   - a code block taller than its box in HTML: it scrolls inside the box, so the slide never

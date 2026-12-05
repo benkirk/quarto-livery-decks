@@ -65,6 +65,30 @@
 \expandafter\def\csname engine@role@dark-band\endcsname{BrandDarkBand}
 \expandafter\def\csname engine@role@dark-code\endcsname{BrandDarkCode}
 \expandafter\def\csname engine@role@dark-muted\endcsname{BrandDarkMuted}
+% text on a box of that fill (livery.json on): \engine@on@<its TeX color> is the text's color
+\expandafter\def\csname engine@on@BrandPrimary\endcsname{BrandPrimaryText}
+\expandafter\def\csname engine@on@BrandPrimaryText\endcsname{BrandBackground}
+\expandafter\def\csname engine@on@BrandPrimaryContrast\endcsname{BrandPrimaryText}
+\expandafter\def\csname engine@on@BrandSecondary\endcsname{BrandPrimaryText}
+\expandafter\def\csname engine@on@BrandAccent\endcsname{BrandPrimaryText}
+\expandafter\def\csname engine@on@BrandHighlight\endcsname{BrandPrimaryText}
+\expandafter\def\csname engine@on@BrandText\endcsname{BrandBackground}
+\expandafter\def\csname engine@on@BrandBackground\endcsname{BrandPrimaryText}
+\expandafter\def\csname engine@on@BrandMuted\endcsname{BrandPrimaryText}
+\expandafter\def\csname engine@on@BrandSurface\endcsname{BrandPrimaryText}
+\expandafter\def\csname engine@on@BrandWarning\endcsname{BrandPrimaryText}
+\expandafter\def\csname engine@on@BrandDark\endcsname{BrandBackground}
+\expandafter\def\csname engine@on@BrandCodeText\endcsname{BrandBackground}
+\expandafter\def\csname engine@on@BrandOnDark\endcsname{BrandPrimaryText}
+\expandafter\def\csname engine@on@BrandTableRule\endcsname{BrandPrimaryText}
+\expandafter\def\csname engine@on@BrandTableBand\endcsname{BrandPrimaryText}
+\expandafter\def\csname engine@on@BrandCautionFill\endcsname{BrandPrimaryText}
+\expandafter\def\csname engine@on@BrandAlertText\endcsname{BrandPrimaryText}
+\expandafter\def\csname engine@on@BrandRule\endcsname{BrandPrimaryText}
+\expandafter\def\csname engine@on@BrandDarkRule\endcsname{BrandBackground}
+\expandafter\def\csname engine@on@BrandDarkBand\endcsname{BrandBackground}
+\expandafter\def\csname engine@on@BrandDarkCode\endcsname{BrandBackground}
+\expandafter\def\csname engine@on@BrandDarkMuted\endcsname{BrandPrimaryText}
 % the dark frame ([enginedark]): \engine@darkswap its swapped colors, \engine@darkswapped their names
 % (the outer theme's EngineLight<name> snapshots, put back on reset and in a box with a fill of its own)
 \def\engine@darkswapped{BrandMuted,BrandPrimaryContrast,enginetablerule,enginetableband}

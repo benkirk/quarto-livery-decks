@@ -11,6 +11,7 @@ livery's default, `none` for none. Needs pandoc ($QUARTO_PANDOC) for the reader.
 
 import json
 import re
+import zipfile
 
 import pytest
 from pptx import Presentation
@@ -94,8 +95,11 @@ STEPS = ["slide_layout", "marking", "watermark", "type_step"]   # the driver's o
 
 
 def pptx_marks(pandoc_deck, tmp, front, body="## a\n\nOne.\n\n## b {.brand-dark}\n\nTwo.\n", name="ncar"):
-    """Each slide's Watermark shapes after the steps: (index in the tree, rot, size pt, color, alpha), and
-    each slide's first text shape's index; under the livery name."""
+    """Each slide's Watermark pictures after the steps: (index in the tree, rot, height pt, color, alpha
+    0-255, descr, shape type, image sha1), its ink color and alpha the PNG's most opaque pixel's,
+    and each slide's first text shape's index; under the livery name."""
+    import io
+    from PIL import Image
     d = ROOT / "liveries" / name
     md = f"---\nlivery: {d}\n{front}---\n\n{body}"
     pandoc_deck(tmp, md, "t.pptx", "--lua-filter", str(slide_layout_shim(tmp)))
@@ -107,24 +111,31 @@ def pptx_marks(pandoc_deck, tmp, front, body="## a\n\nOne.\n\n## b {.brand-dark}
         first = next((i for i, sh in enumerate(shapes) if sh.name != "Watermark" and sh.has_text_frame and sh.text_frame.text.strip()), None)
         rows = []
         for i, sh in wm:
-            run = sh.text_frame.paragraphs[0].runs[0]
-            clr = run._r.find(qn("a:rPr")).find(".//" + qn("a:srgbClr"))
-            rows.append((i, sh._element.find(".//" + qn("a:xfrm")).get("rot"), run.font.size.pt, clr.get("val"),
-                         clr.find(qn("a:alpha")).get("val"), sh.text_frame.text, run.font.bold))
+            raw = Image.open(io.BytesIO(sh.image.blob)).convert("RGBA").tobytes()
+            r, g, b, a = max((raw[k:k + 4] for k in range(0, len(raw), 4)), key=lambda px: px[3])
+            rows.append((i, sh._element.find(".//" + qn("a:xfrm")).get("rot"), sh.height / 12700, f"{r:02X}{g:02X}{b:02X}",
+                         a, sh._element.find(".//" + qn("p:cNvPr")).get("descr"), sh.shape_type, sh.image.sha1))
         out.append((rows, first))
     return out
 
 
 def test_pptx_every_slide(pandoc_deck, tmp_path):
+    """A picture on every slide (Google Slides drops a text fill's alpha, #183): turned, the word's ink at
+    the livery's opacity, in its color (on-dark on the dark slide), behind the slide's first text; its
+    height the word's at the livery's size, and one image the slides of a color share."""
     j = json.loads((ROOT / "liveries" / "ncar" / "build" / "livery.json").read_text())
     got = pptx_marks(pandoc_deck, tmp_path, "watermark: DRAFT\n")
     assert len(got) == 2 and all(len(rows) == 1 for rows, _ in got), got
     for (rows, first), ink in zip(got, (j["roles"]["foreground"], j["roles"]["on-dark"])):
-        i, rot, pt, color, alpha, text, bold = rows[0]
-        assert (rot, alpha, text, bold) == (str(330 * 60000), "8000", "DRAFT", True), rows
-        assert pt == j["watermark"]["size"], "the livery's size, in points"
+        i, rot, height, color, alpha, text, kind, _ = rows[0]
+        assert (rot, text, kind) == (str(330 * 60000), "DRAFT", 13), rows
+        assert alpha == round(255 * j["watermark"]["opacity"]), "the livery's opacity, the picture's alpha"
+        assert 0.6 * j["watermark"]["size"] < height < 1.0 * j["watermark"]["size"], "capitals' ink at the livery's size"
         assert color == ink.lstrip("#").upper(), "the livery's color; on-dark on the dark slide"
         assert first is not None and i < first, "behind the slide's first text (its title)"
+    assert len({rows[0][7] for rows, _ in got}) == 2, "one image a color"
+    with zipfile.ZipFile(tmp_path / "t.pptx") as z:
+        assert b"<a:alpha" not in b"".join(z.read(n) for n in z.namelist() if n.startswith("ppt/slides/slide")), "no text alpha"
 
 
 def test_pptx_none_and_default(pandoc_deck, tmp_path):
@@ -137,8 +148,11 @@ def test_pptx_scaled_by_the_type_step(pandoc_deck, tmp_path):
     import livery as livery_mod
     j = json.loads((ROOT / "liveries" / "ncar" / "build" / "livery.json").read_text())
     want = livery_mod.half_pt(j["watermark"]["size"] * 10 / j["type"]["roles"]["body"]["pt"])
-    got = pptx_marks(pandoc_deck, tmp_path, "watermark: DRAFT\ntype-body: 10\n")
-    assert all(rows[0][2] == want for rows, _ in got), (want, got)
+    plain = pptx_marks(pandoc_deck, tmp_path, "watermark: DRAFT\n")
+    (tmp_path / "s").mkdir()
+    got = pptx_marks(pandoc_deck, tmp_path / "s", "watermark: DRAFT\ntype-body: 10\n")
+    for (rows, _), (base, _) in zip(got, plain):   # the picture drawn at the stepped size (type_step sizes text only)
+        assert abs(rows[0][2] / base[0][2] - want / j["watermark"]["size"]) < 0.03, (want, rows, base)
 
 
 def test_pptx_field_color(pandoc_deck, tmp_path):

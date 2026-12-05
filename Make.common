@@ -89,6 +89,7 @@ else
 # ---- native: the activated conda env (or the image itself) ----
 
 pptx_post          := $(FRAMEWORK_ROOT)_extensions/engine/pptx_post.py
+html_post          := $(FRAMEWORK_ROOT)_extensions/engine/html_post.py
 livery_py          := $(FRAMEWORK_ROOT)_extensions/engine/livery.py
 deck_qa            := $(FRAMEWORK_ROOT)common/utils/deck_qa.py
 slide_shot         := $(FRAMEWORK_ROOT)common/utils/slide_shot.py
@@ -324,21 +325,31 @@ $(deps_site):
 	  echo "  Run \`make deps\` first (on a node with network; docs/container.md \"From your deck's Makefile\")." >&2; exit 1; }
 endif
 
+# A fresh Jupyter kernel for every render. From a terminal (stderr a tty) Quarto keeps a deck's
+# kernel alive for 300 s and reuses it unless the Python, the kernel or an imported .py changes: a
+# livery switch changes none, so the next render drew its plots in the kernel's first environment
+# (LIVERY_DIR, MATPLOTLIBRC, ENGINE_FORMAT: an interactive `make all` would size the PDF's plots as the
+# pptx's) and its imported livery_mpl. `--execute-daemon 0`, not --no-execute-daemon, which also
+# swallows the argument after it (Quarto 1.11's parser shifts one). A redirected build never kept one.
+no_daemon := --execute-daemon 0
+
 define render_pptx
-	ENGINE_FORMAT=pptx quarto render $< --to engine-pptx -o $@ $(fig_size) $(meta_file) $(details_meta) $(if $(livery_mono),-M "monofont=$(livery_mono)")
+	ENGINE_FORMAT=pptx quarto render $< --to engine-pptx $(no_daemon) -o $@ $(fig_size) $(meta_file) $(details_meta) $(if $(livery_mono),-M "monofont=$(livery_mono)")
 	python3 $(pptx_post) $@
 endef
 
 # The engine's HTML dependency (livery.css, its fonts and logos) is named for the engine's
 # version, not the livery, and quarto keeps a copied file that is newer than its source: after
-# a LIVERY switch the deck would wear the old livery's css and marks. So drop it first.
+# a LIVERY switch the deck would wear the old livery's css and marks. So drop it first. Then
+# html_post.py: a self-contained deck's unused faces out (Quarto embeds after its postprocessors).
 define render_html
 	rm -rf $(@:.html=_files)/libs/quarto-contrib/engine-revealjs-*
-	ENGINE_FORMAT=html quarto render $< --to engine-revealjs -o $@ $(fig_size) $(meta_file) $(details_meta)
+	ENGINE_FORMAT=html quarto render $< --to engine-revealjs $(no_daemon) -o $@ $(fig_size) $(meta_file) $(details_meta)
+	python3 $(html_post) $@
 endef
 
 define render_pdf
-	ENGINE_FORMAT=pdf quarto render $< --to engine-beamer -o $@ $(meta_file) $(details_meta)
+	ENGINE_FORMAT=pdf quarto render $< --to engine-beamer $(no_daemon) -o $@ $(meta_file) $(details_meta)
 endef
 
 %.pptx: %.qmd $(prereqs) | _livery

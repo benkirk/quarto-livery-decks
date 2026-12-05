@@ -111,14 +111,20 @@ local PLOTS = dofile(pandoc.path.join({ EXTDIR, "engine-plots.lua" }))
 -- Plots at the canvas scale (engine-plots.lua): a figure shown at its natural inches times the
 -- slide pixels per canvas inch (and the autofit's factor, as the text), kept out of reveal's
 -- stretch, which would size it to the slide's free height; the scss's max-width keeps an
--- oversized one inside its column.
+-- oversized one inside its column. A diagram baked to a picture (`mermaid-format: png`) the same
+-- way, from its fig-width in place of Quarto's inches (960 px of the 1600, where pptx shows it
+-- at its inches on the canvas: the whole width of ncar's 10 in).
 local function size_plots(doc, livery)
   local per_in = 1600 / (livery.type.canvas.w / 72)
   return doc:walk({
     Image = function(img)
       local path = PLOTS.figure_path(img, "revealjs")
       local w = path and PLOTS.natural_inches(path)
-      if not w then return nil end
+      if not w then
+        w = PLOTS.diagram_inches(img, "revealjs")
+        if not w then return nil end
+        img.attributes.width, img.attributes.height = nil, nil
+      end
       local style = img.attributes.style or ""
       if style ~= "" and not style:match(";%s*$") then style = style .. "; " end
       img.attributes.style = style .. string.format("width: calc(%.0fpx * var(--engine-fit, 1));", w * per_in)
@@ -238,8 +244,9 @@ end
 local function strips(blocks, livery)
   return blocks:walk({ Div = function(d)
     if not has_class(d, "strip") then return nil end
-    local out = pandoc.Blocks({ html(string.format('<div class="engine-strip" style="--engine-strip-role: var(--engine-%s)">',
-      C.box_role(livery, d.attributes["role"], "accent", "engine-revealjs"))) })
+    local role = C.box_role(livery, d.attributes["role"], "accent", "engine-revealjs")
+    local out = pandoc.Blocks({ html(string.format('<div class="engine-strip" style="--engine-strip-role: var(--engine-%s); --engine-strip-on: var(--engine-on-%s, var(--engine-primary-text))">',
+      role, role)) })
     out:extend(C.split_lines(d.content))
     out:insert(html("</div>"))
     return out
@@ -318,7 +325,7 @@ local function card_columns(blocks, livery)
     if not c then return nil end
     c.role = C.box_role(livery, c.role, default, "engine-revealjs")
     local cls = "engine-card" .. (c.pick and " engine-pick" or "") .. (c.solid and " engine-solid" or "")
-    local out = pandoc.Blocks({ html(string.format('<div class="%s" style="--engine-card-role: var(--engine-%s)">', cls, c.role)) })
+    local out = pandoc.Blocks({ html(string.format('<div class="%s" style="--engine-card-role: var(--engine-%s); --engine-card-on: var(--engine-on-%s, var(--engine-primary-text))">', cls, c.role, c.role)) })
     if c.title or c.sub then
       local head = '<div class="engine-card-head">'
       if c.title then head = head .. '<div class="engine-card-title">' .. inline_html(c.title) .. "</div>" end
@@ -696,21 +703,27 @@ end
 -- document setup
 ---------------------------------------------------------------------------
 -- livery.css with the font and logo files beside it (its url()s are bare names), and the
--- autofit script; paths relative to this filter's directory, as the dependency wants
+-- autofit script; paths relative to this filter's directory, as the dependency wants. A file with
+-- a web copy (livery.json `web`, livery_build.web_plan(): a font as WOFF2, a logo at twice its
+-- largest display width) goes as its copy, which livery.css names (#184)
 local function add_dependency(livery)
   local function rel(p)
     if not pandoc.path.is_absolute(p) then p = pandoc.path.join({ livery.dir, p }) end
     return pandoc.path.make_relative(p, EXTDIR)
   end
+  local web = livery.web or {}
   local res, seen = {}, {}
   local function add(p)
+    p = web[p] and web[p].file or p
     local name = pandoc.path.filename(p)
     if not seen[name] then seen[name] = true; table.insert(res, { name = name, path = rel(p) }) end
   end
   local mono = livery.typography.monospace   -- a family name, or {family = ...}
   if type(mono) == "table" then mono = mono.family end
-  for _, font in ipairs(livery.typography.fonts or {}) do   -- the base family, a headings family, the code face
-    if font.family == livery.typography.base or font.family == livery.typography.headings or font.family == mono then
+  local quote = livery.boxes and livery.boxes.quote and livery.boxes.quote.family   -- a bundled family or null
+  for _, font in ipairs(livery.typography.fonts or {}) do   -- the families livery.css declares: base, headings, code, quote
+    if font.family == livery.typography.base or font.family == livery.typography.headings or font.family == mono
+        or font.family == quote then
       for _, f in ipairs(font.files or {}) do add(f.path) end
     end
   end

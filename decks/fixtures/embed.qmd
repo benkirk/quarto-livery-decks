@@ -1,0 +1,43 @@
+---
+title: "Fixture: a self-contained deck"
+subtitle: "embed-resources: true, its diagrams as pictures"
+author: "Parity fixture"
+date: 2026-12-05
+format:
+  engine-revealjs:
+    embed-resources: true   # one .html, every file inside it
+    chalkboard: false       # the whiteboard cannot be embedded
+    mermaid-format: png     # diagrams as pictures, as in pptx and PDF: no mermaid.js
+---
+
+# A divider
+
+What a self-contained deck carries: each logo once, the faces as WOFF2, no unused face.
+
+## A diagram
+
+```{mermaid}
+%%| fig-width: 8
+flowchart LR
+  A[deck.qmd] --> B[quarto render] --> C[one .html]
+```
+
+## Code and a table
+
+```python
+def weight(path):
+    return path.stat().st_size
+```
+
+| What        | Inlined |
+|:------------|--------:|
+| each logo   |    once |
+| each face   |  WOFF2  |
+
+## A picture
+
+![A picture inlined in the page](images/example.jpg){width="50%"}
+
+## Thank you! {.closing}
+
+The closing slide.

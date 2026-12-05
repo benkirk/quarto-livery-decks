@@ -1371,6 +1371,31 @@
   },
   "mode": "light",
   "name": "ucar",
+  "on": {
+    "accent": "primary-text",
+    "alert-text": "primary-text",
+    "background": "primary-text",
+    "caution-fill": "primary-text",
+    "code-text": "background",
+    "dark": "background",
+    "dark-band": "background",
+    "dark-code": "background",
+    "dark-muted": "primary-text",
+    "dark-rule": "background",
+    "foreground": "background",
+    "highlight": "primary-text",
+    "muted": "primary-text",
+    "on-dark": "primary-text",
+    "primary": "primary-text",
+    "primary-contrast": "primary-text",
+    "primary-text": "background",
+    "rule": "primary-text",
+    "secondary": "primary-text",
+    "surface": "primary-text",
+    "table-band": "primary-text",
+    "table-rule": "primary-text",
+    "warning": "primary-text"
+  },
   "palette": {
     "dark-blue": "#00357A",
     "light-aqua": "#34E1F4",
@@ -1598,5 +1623,44 @@
     "opacity": 0.08,
     "size": 90,
     "text": null
+  },
+  "web": {
+    "../ncar/fonts/Poppins-Bold.ttf": {
+      "file": "../ncar/build/web/Poppins-Bold.woff2",
+      "recipe": 1,
+      "sha256": "7219547ee25334cb"
+    },
+    "../ncar/fonts/Poppins-BoldItalic.ttf": {
+      "file": "../ncar/build/web/Poppins-BoldItalic.woff2",
+      "recipe": 1,
+      "sha256": "9d4d9f3c2c289eae"
+    },
+    "../ncar/fonts/Poppins-Italic.ttf": {
+      "file": "../ncar/build/web/Poppins-Italic.woff2",
+      "recipe": 1,
+      "sha256": "3225cec6a0183104"
+    },
+    "../ncar/fonts/Poppins-Regular.ttf": {
+      "file": "../ncar/build/web/Poppins-Regular.woff2",
+      "recipe": 1,
+      "sha256": "707fdc5c8bab57a9"
+    },
+    "../ncar/fonts/Poppins-SemiBold.ttf": {
+      "file": "../ncar/build/web/Poppins-SemiBold.woff2",
+      "recipe": 1,
+      "sha256": "248c0244b350ec68"
+    },
+    "logos/UCAR-Logo_Color_RGB.png": {
+      "file": "build/web/UCAR-Logo_Color_RGB.png",
+      "recipe": 1,
+      "sha256": "19a2a07fd08f73e0",
+      "width": 712
+    },
+    "logos/UCAR-Logo_White_RGB.png": {
+      "file": "build/web/UCAR-Logo_White_RGB.png",
+      "recipe": 1,
+      "sha256": "94230d42d4d19c26",
+      "width": 712
+    }
   }
 }

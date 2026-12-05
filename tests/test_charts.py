@@ -328,3 +328,36 @@ def test_gp_bundled_face(tmp_path):
     assert r.returncode == 0, r.stderr
     fonts = subprocess.run(["pdffonts", str(tmp_path / "p.pdf")], capture_output=True, text=True).stdout
     assert family.replace(" ", "") in fonts, f"nasa: pdffonts {fonts}"
+
+
+FADE = r"""
+import livery_mpl as m
+from livery import contrast
+assert "fade" in m.__all__
+s = m.surface
+assert contrast(s, "#000000") < contrast(s, "#FFFFFF"), "the premise: nasa-dark's surface is dark"
+for c in m.colors:
+    f = m.fade(c)
+    assert contrast(f, s) >= m.FADE_MIN["dark"] - 0.01, (c, f, contrast(f, s))
+    assert contrast(f, s) < contrast(c, s) or contrast(c, s) <= m.FADE_MIN["dark"], (c, f)   # still a fade
+m.use(sys.argv[1])                                   # ncar: light
+s, c = m.surface, m.colors[0]
+assert m.fade(c, 0.7) == m.mix(c, s, 0.7), "a fade above the floor is mix()'s"
+pale = m.mix(c, s, 0.95)
+assert m.fade(pale) == pale, "a color already under the floor is kept"
+with m.dark():
+    assert all(contrast(m.fade(x), m.surface) >= m.FADE_MIN["dark"] - 0.01 for x in m.colors), "inside dark(): the dark surface's floor"
+"""
+
+
+def test_fade():
+    """livery_mpl.fade(): mix() toward the surface, stopped at FADE_MIN contrast (1.5 on a light
+    surface, 2.0 on a dark one): a pale stroke that still shows on nasa-dark (a 0.7 mix of its blue
+    reads 1.1:1 on black, the budget deck's grief curve), mix()'s own result where it stays above."""
+    import subprocess
+    import sys
+    from conftest import bare_env
+    env = {**bare_env(), "LIVERY_DIR": str(ROOT / "liveries" / "nasa-dark"), "PYTHONPATH": f"{ENGINE / 'mpl'}:{ENGINE}"}
+    r = subprocess.run([sys.executable, "-c", "import sys\n" + FADE, str(ROOT / "liveries" / "ncar")], env=env,
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-800:]

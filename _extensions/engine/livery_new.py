@@ -4,7 +4,7 @@
 
 A scaffold builds in every format as it stands, and is meant to be edited: a palette named after
 PowerPoint's twelve theme slots (dk1, lt1, dk2, ... accent6; with --from, the reference deck's,
-else a neutral blue one), the roles on those slots, Public Sans (OFL, from liveries/nasa) as the
+else a neutral blue one), the roles on those slots, Public Sans (OFL, the engine's stand-in/) as the
 stand-in face with its license, a placeholder mark drawn from the livery's name in a light and a
 dark version, the engine's default geometry, and reference/notes.md for the decisions. --from
 also writes reference/report.md (`livery inspect`) and takes the deck's fonts as the pptx
@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 ENGINE = Path(__file__).resolve().parent
-STAND_IN = ENGINE.parents[1] / "liveries" / "nasa" / "fonts"   # Public Sans, OFL
+STAND_IN = ENGINE / "stand-in"   # Public Sans, OFL: beside the engine, so a bare copy of it scaffolds (#87)
 STAND_IN_FILES = [("PublicSans-Regular.ttf", 400, None), ("PublicSans-Italic.ttf", 400, "italic"),
                   ("PublicSans-SemiBold.ttf", 600, None), ("PublicSans-Bold.ttf", 700, None),
                   ("PublicSans-BoldItalic.ttf", 700, "italic"), ("OFL-PublicSans.txt", None, None)]
@@ -120,8 +120,6 @@ def new(d: Path, deck: Path | None = None, extends: str | None = None):
             livery_inspect.inspect(deck, d / "reference" / "report.md")
         print(f"new flavor {d} of {parent}: edit livery.yml, then `livery all {d}`")
         return
-    if not STAND_IN.is_dir():
-        sys.exit(f"no stand-in fonts at {STAND_IN}: livery new needs the framework's liveries/nasa")
     for sub in ("fonts", "logos", "art", "reference"):
         (d / sub).mkdir(parents=True, exist_ok=True)
     slots, typeface, heading, size = dict(DEFAULT_SLOTS), "Public Sans", None, None

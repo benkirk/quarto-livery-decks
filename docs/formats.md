@@ -146,13 +146,18 @@ Per deck, `make pptx` runs:
    - `marking`: the marking strips on every slide (a deck's `marking:`, else each strip's
      default text; see [authoring.md "Front matter and slide kinds"](authoring.md#front-matter-and-slide-kinds)).
    - `watermark`: a deck's `watermark:` (or the livery's default text) on every slide, turned and
-     faint, behind the slide's first shape that holds text; after every step that adds a slide's
-     shapes.
+     faint, as a picture of the word (Google Slides drops a transparent text run's alpha), behind
+     the slide's first shape that holds text; after every step that adds a slide's shapes.
    - `type_step`: applies a deck's `type-body:` or `type-scale:` (see [authoring.md "Text sizes and the slide size"](authoring.md#text-sizes-and-the-slide-size)),
      last, to every size the steps before it set (the strip's too, as HTML and PDF scale it).
 
 `make html` (revealjs) and `make pdf` (beamer) run step 1 with the engine's own format and
 filters, which draw everything step 2 adds to the pptx.
+
+Every render starts a fresh Jupyter kernel (`--execute-daemon 0`). Run from a terminal, Quarto
+otherwise keeps a deck's kernel alive for five minutes and reuses it. A livery switch doesn't
+restart it, so the next build would draw its plots in the first build's livery and size them for
+its format. A bare `quarto render` from a terminal still keeps the kernel; build with `make`.
 
 Every output depends on the deck's fragments and the livery's files, and on the engine's own
 sources (its filters, themes, pptx steps and plot helper), so an edit to any of them rebuilds the
@@ -287,15 +292,10 @@ and keep `<deck>_files/` beside it.
 - **HTML-only extras:**
   - Overflowing content slides shrink to fit (see [authoring.md "About text autofit"](authoring.md#about-text-autofit)).
   - Mermaid and Graphviz draw live in the browser; mermaid uses the livery's
-    colors and font where pptx and PDF carry a picture of it.
-- **One file to share:** in a deck's front matter,
-  ```yaml
-  format:
-    engine-revealjs:
-      embed-resources: true
-      chalkboard: false     # the whiteboard can't be embedded
-  ```
-  gives a single self-contained `.html`.
+    colors and font where pptx and PDF carry a picture of it (unless the deck bakes it:
+    [A self-contained deck](#a-self-contained-deck)).
+- **One file to share:** `embed-resources: true` gives a single self-contained `.html`
+  ([A self-contained deck](#a-self-contained-deck)).
 - **PNG plots:** HTML draws plots as SVG. A plot with many marks (thousands of bars, a dense
   scatter) makes a heavy SVG that is slow to page through; in that deck's front matter,
   ```yaml
@@ -310,3 +310,38 @@ and keep `<deck>_files/` beside it.
   Jupyter engine; `decks/plots/README.md`).
 - **PDF from the browser:** open `<deck>.html?print-pdf` in Chrome and print
   with background graphics. `make pdf` is usually the better handout.
+
+### A self-contained deck
+
+One `.html` holding everything (to mail, to embed beside a docs page, to open with no folder next
+to it), from the deck's front matter:
+
+```yaml
+format:
+  engine-revealjs:
+    embed-resources: true
+    chalkboard: false       # the whiteboard can't be embedded
+    mermaid-format: png     # optional: diagrams as pictures, no mermaid.js (below)
+```
+
+The engine keeps the file small: the livery's stylesheet names each logo and photo once, so each is
+inlined once; the faces go as WOFF2 and the logos at twice the width they are shown at (the
+livery's `build/web/`); and `make html` runs `html_post.py` after Quarto, which drops the face
+Quarto's reveal theme always brings and the engine never draws (Source Sans Pro, 3 MB of TTF, EOT
+and WOFF). Build with `make`: a bare `quarto render` keeps that face.
+
+What is left is mostly the deck's own pictures, the livery's title photo, and mermaid.js when the
+deck has a diagram. Under ncar the quickstart weighs 5.3 MB, of which mermaid.js is 2.75. With
+`mermaid-format: png` it is 3.0 MB, and a deck with no diagram and no pictures of its own about
+1.9 MB, 0.7 of it the title photo. `mermaid-format: png` is a trade: the diagrams are the pictures pptx and PDF carry, in
+mermaid's default theme and labels in Trebuchet, not the livery's colors and face. They are sized
+as pptx sizes them and turned to the dark on a dark livery. Graphviz is drawn as SVG in the page
+either way.
+
+- `python3 <framework>/common/utils/html_weight.py <deck>.html` prints where the bytes go
+  (CI holds `decks/fixtures/embed.html` to it).
+- Equations still load MathJax from its CDN: pandoc cannot embed it, so a deck with math needs
+  the network to draw them.
+- A self-contained deck in a docs repository is base64 and minified JavaScript: tell the spell
+  checker and the link checker to skip it (codespell `--skip`, a lychee exclude), or they report
+  hundreds of false hits.

@@ -17,7 +17,7 @@ import sys
 import pytest
 from pptx import Presentation
 
-from conftest import ENGINE, ROOT, flavor, run, title_ph
+from conftest import ENGINE, ROOT, css_url, flavor, run, title_ph
 
 sys.path.insert(0, str(ENGINE))
 import livery_build as lb  # noqa: E402
@@ -83,7 +83,7 @@ def test_two_top_corners_drawn(two):
     assert j["marks"]["primary"]["emblem-print"].endswith(".pdf"), "a name's print twin for LaTeX"
     pics = [s.name for s in prs.slide_master.shapes if s.shape_type == 13]
     assert pics == ["Mark emblem (light)", "Logo (light)"], "one picture per corner, in corner order"
-    assert '--engine-mark-background-emblem: url("NSF-NCAR_Logo_Color-White_RGB.png");' in css
+    assert css_url(css, "engine-mark-background-emblem") == "NSF-NCAR_Logo_Color-White_RGB.png"
 
 
 def test_symmetric_takes_the_wider(tmp_path):

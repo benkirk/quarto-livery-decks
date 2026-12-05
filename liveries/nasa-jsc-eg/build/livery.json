@@ -1624,6 +1624,31 @@
   },
   "mode": "dark",
   "name": "nasa-jsc-eg",
+  "on": {
+    "accent": "primary-text",
+    "alert-text": "primary-text",
+    "background": "primary-text",
+    "caution-fill": "primary-text",
+    "code-text": "background",
+    "dark": "primary-text",
+    "dark-band": "primary-text",
+    "dark-code": "primary-text",
+    "dark-muted": "background",
+    "dark-rule": "primary-text",
+    "foreground": "background",
+    "highlight": "background",
+    "muted": "background",
+    "on-dark": "background",
+    "primary": "primary-text",
+    "primary-contrast": "primary-text",
+    "primary-text": "background",
+    "rule": "background",
+    "secondary": "background",
+    "surface": "primary-text",
+    "table-band": "primary-text",
+    "table-rule": "primary-text",
+    "warning": "background"
+  },
   "palette": {
     "black": "#000000",
     "blue-tint": "#288BFF",
@@ -1882,5 +1907,60 @@
     "opacity": 0.08,
     "size": 120,
     "text": null
+  },
+  "web": {
+    "../nasa/logos/meatball.png": {
+      "file": "build/web/meatball.png",
+      "recipe": 1,
+      "sha256": "7a7ea5927f402750",
+      "width": 283
+    },
+    "fonts/LiberationMono-Bold.ttf": {
+      "file": "build/web/LiberationMono-Bold.woff2",
+      "recipe": 1,
+      "sha256": "bd62a0672d0b9b67"
+    },
+    "fonts/LiberationMono-Italic.ttf": {
+      "file": "build/web/LiberationMono-Italic.woff2",
+      "recipe": 1,
+      "sha256": "605c01c711b44480"
+    },
+    "fonts/LiberationMono-Regular.ttf": {
+      "file": "build/web/LiberationMono-Regular.woff2",
+      "recipe": 1,
+      "sha256": "f2b83c763e8afd21"
+    },
+    "fonts/LiberationSans-Bold.ttf": {
+      "file": "build/web/LiberationSans-Bold.woff2",
+      "recipe": 1,
+      "sha256": "788abee4c806d660"
+    },
+    "fonts/LiberationSans-BoldItalic.ttf": {
+      "file": "build/web/LiberationSans-BoldItalic.woff2",
+      "recipe": 1,
+      "sha256": "698da70fc191cc5f"
+    },
+    "fonts/LiberationSans-Italic.ttf": {
+      "file": "build/web/LiberationSans-Italic.woff2",
+      "recipe": 1,
+      "sha256": "e5bae5c4cde31f22"
+    },
+    "fonts/LiberationSans-Regular.ttf": {
+      "file": "build/web/LiberationSans-Regular.woff2",
+      "recipe": 1,
+      "sha256": "76d04c18ea243f42"
+    },
+    "logos/group-patch.png": {
+      "file": "build/web/group-patch.png",
+      "recipe": 1,
+      "sha256": "5d2b351ae8461b04",
+      "width": 825
+    },
+    "logos/nasa-name-2line.png": {
+      "file": "build/web/nasa-name-2line.png",
+      "recipe": 1,
+      "sha256": "a8020963103250aa",
+      "width": 454
+    }
   }
 }

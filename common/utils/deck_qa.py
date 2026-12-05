@@ -32,6 +32,7 @@ import http.server
 import os
 import re
 import shutil
+import tempfile
 import subprocess
 import sys
 import threading
@@ -259,12 +260,94 @@ def watermark_piece(box, h):
     return bool(WATERMARK) and box[4] in WATERMARK and box[3] - box[1] > 0.4 * WM_HEIGHT * h
 
 
-def pdf_problems(w, h, words, lines, slide=None):
+STROKE_SHARE = 0.3    # of a row between two Type 3 words: inked at most this much, it is their leading
+INK_STEP = 48         # gray levels from the row's field: a stroke, not a photo's grain
+MIN_SPAN = 4          # pt shared: under it, a word of one or two characters is not judged
+
+
+class Type3Gap:
+    """Whether two words pdftotext boxes as overlapping are two lines, on a page whose fonts include a
+    Type 3 one (matplotlib's for a CFF .otf face: cu, nsi, nasa-ccp). pdftotext boxes a Type 3 word
+    by its font's bounding box, about twice the glyphs, so the lines of a chart's label collide on
+    paper only. Their glyphs do not: in what the two words share, a line of pixels left (nearly) blank
+    with the first word's ink before it and the second's after it is their leading; text drawn over
+    text has blank lines only at its edges. The lines are rows, or columns beside a label turned on
+    its side (its pdftotext line far taller than wide); a word of one or two characters sharing under
+    MIN_SPAN is not judged. The page is rendered at DPI once, when asked;
+    a page without a Type 3 font answers False always, as before."""
+    DPI = 200
+
+    def __init__(self, pdf, page):
+        self.pdf, self.page, self._img, self._type3 = pdf, page, None, None
+
+    def type3(self):
+        if self._type3 is None:
+            out = run(["pdffonts", "-f", str(self.page), "-l", str(self.page), self.pdf]) if shutil.which("pdffonts") else ""
+            self._type3 = "Type 3" in out
+        return self._type3
+
+    def image(self):
+        if self._img is None:
+            from PIL import Image
+            with tempfile.TemporaryDirectory() as t:
+                run(["pdftoppm", "-f", str(self.page), "-l", str(self.page), "-r", str(self.DPI), "-png", "-singlefile",
+                     self.pdf, os.path.join(t, "p")])
+                self._img = Image.open(os.path.join(t, "p.png")).convert("L")
+                self._img.load()
+        return self._img
+
+    def __call__(self, a, b, lines=()):
+        if not self.type3() or not shutil.which("pdftoppm"):
+            return False
+        k, img = self.DPI / 72, self.image()
+        px = img.load()
+
+        def inked(xs, ys):
+            # a line of pixels the ink crosses beyond here and there, against its own median (the field
+            # it crosses: a page, a photo, a chart's wedge, whatever the text's color): a descender
+            # reaching into the leading of two tight lines leaves it nearly blank; text drawn over
+            # text inks it through
+            line = [px[x, y] for x in xs for y in ys]
+            field = sorted(line)[len(line) // 2]
+            return sum(abs(v - field) >= INK_STEP for v in line) > STROKE_SHARE * len(line)
+
+        # which way the two words' lines lie: an axis label on its side has a line far taller than wide
+        def turned(w):
+            line = [ln for ln in lines if w[4] in ln[4].split() and ln[0] <= (w[0] + w[2]) / 2 <= ln[2] and ln[1] <= (w[1] + w[3]) / 2 <= ln[3]]
+            return bool(line) and line[0][3] - line[0][1] > 1.5 * (line[0][2] - line[0][0])
+        long_words = [w for w in (a, b) if len(w[4]) > 2]
+        across = (0, 2) if any(turned(w) for w in long_words) else (1, 3)   # the axis the lines stack on (beside a turned label: side by side)
+        along = (1, 3) if across == (0, 2) else (0, 2)
+        first, second = sorted((a, b), key=lambda w: w[across[0]] + w[across[1]])
+        c0, c1 = max(a[along[0]], b[along[0]]), min(a[along[1]], b[along[1]])
+        if c1 - c0 < MIN_SPAN and min(len(a[4]), len(b[4])) <= 2:
+            return True   # a dot, a dash or a ligature's piece sharing a few pixels: too few to tell a gap from a stroke
+        s0, s1 = int(c0 * k), int(c1 * k)
+        if s1 <= s0:
+            return False
+        span = range(s0, s1)
+        row = (lambda t: inked(span, [t])) if across == (1, 3) else (lambda t: inked([t], span))
+        t0, t1 = int(min(a[across[0]], b[across[0]]) * k), int(max(a[across[1]], b[across[1]]) * k)
+        ink = [row(t) for t in range(t0, t1)]
+        # a blank line of pixels with the first word's ink before it and the second's after it: their
+        # leading (two words over each other have blank lines only at their edges)
+        for i, t in enumerate(range(t0, t1)):
+            if ink[i]:
+                continue
+            before = any(ink[m] for m in range(i) if t0 + m >= int(first[across[0]] * k))
+            after = any(ink[m] for m in range(i + 1, len(ink)) if t0 + m <= int(second[across[1]] * k))
+            if before and after:
+                return True
+        return False
+
+
+def pdf_problems(w, h, words, lines, slide=None, two_lines=None):
     """Text past the right margin, into the footer, overlapping, or across a table column.
 
     `slide` is the HTML measurement of the same slide, when the slide counts agree: it says
     whether the page is {.wide} (a wider right edge) or is a table (column checks); without it the
-    wider edge, which any slide may have."""
+    wider edge, which any slide may have. `two_lines(a, b)`, when given, says whether two words
+    whose boxes overlap are two lines after all (Type3Gap: a chart's Type 3 text)."""
     out = []
     # a marking strip's words are the livery's furniture (a full-width banner, a legend at the foot)
     words = [wd for wd in words if not any(x <= (wd[0] + wd[2]) / 2 / w <= x + bw and y <= (wd[1] + wd[3]) / 2 / h <= y + bh
@@ -306,6 +389,8 @@ def pdf_problems(w, h, words, lines, slide=None):
             if min(ha, hb) < 0.75 * max(ha, hb) and ho < 0.5 * min(a[2] - a[0], b[2] - b[0]):
                 continue
             if ho > 1.0 and vo > 0.5 * min(ha, hb) and vo > SPILL * max(ha, hb):
+                if two_lines and two_lines(a, b, lines):
+                    continue
                 out.append(("overlapping text", "%r/%r" % (a[4], b[4])))
     if slide and slide.get("kind") == "table":
         out += table_overruns(lines, w, h, slide.get("tableBox"))
@@ -373,7 +458,7 @@ def check_pdf(deck, qa, slides):
         slide = slides[f] if len(slides) == nframes else None
         meta = slide if slide and slide.get("level2") else None
         found = {}
-        for kind, detail in pdf_problems(w, h, words, text_lines, meta):
+        for kind, detail in pdf_problems(w, h, words, text_lines, meta, Type3Gap(pdf, n)):
             found.setdefault(kind, []).append(detail)
         # a picture or drawing past the body's foot: no text check sees one (beamer's \pandocbounded caps a
         # figure at the text height, not at the room the text above it leaves, #178)

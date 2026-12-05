@@ -175,7 +175,7 @@ jobs:
           cd decks/sample
           grep -q 'livery.css' sample.html
           grep -q 'class="engine-waves"' sample.html
-          ls sample_files/libs/quarto-contrib/engine-revealjs-*/Poppins-Bold.ttf
+          ls sample_files/libs/quarto-contrib/engine-revealjs-*/Poppins-Bold.woff2
 
       - name: Build the sample PDF
         run: timeout 600 make -C decks/sample pdf
@@ -268,6 +268,16 @@ jobs:
           test "$hidden" -eq 0 && test "$tabs" -eq 7
           test "$(grep -c 'class="engine-details-tab"' decks/fixtures/details.html)" -eq 7
           pdftotext decks/fixtures/details.pdf - | grep -c DETAILS | grep -qx 7
+
+      # the self-contained fixture (#184): one file, nothing it reaches beside it, under its budget
+      # (mermaid.js, 2.75 MB, would pass it: its diagrams are baked, mermaid-format: png), no
+      # payload inlined twice (a logo named in two url()s), no face nothing draws (html_post.py),
+      # and its diagram sized at the canvas scale
+      - name: Weigh the self-contained deck
+        run: |
+          python3 common/utils/html_weight.py --strict --budget 3 decks/fixtures/embed.html
+          ! grep -q 'embed_files/' decks/fixtures/embed.html
+          grep -q 'class="engine-plot"' decks/fixtures/embed.html
 
       # the repository's own site (the root `make site`): the `site` job below runs only on a tag,
       # and only once Pages is on, so a release would be its first run. Here both decks' HTML is
@@ -613,7 +623,7 @@ jobs:
           cd latex/examples
           grep -q 'livery.css' quarto-demo.html
           grep -q 'class="engine-waves"' quarto-demo.html
-          ls quarto-demo_files/libs/quarto-contrib/engine-revealjs-*/Poppins-Bold.ttf
+          ls quarto-demo_files/libs/quarto-contrib/engine-revealjs-*/Poppins-Bold.woff2
 
       - name: Upload the examples
         if: always()

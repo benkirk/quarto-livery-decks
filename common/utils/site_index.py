@@ -94,7 +94,9 @@ def palette(livery):
 
 
 def fonts(livery, out):
-    """The base family as @font-face rules over files copied to <out>/fonts/, or a Google Fonts link."""
+    """The base family as @font-face rules over files copied to <out>/fonts/, or a Google Fonts link.
+    A file goes as its WOFF2 copy (livery.json `web`, livery_build.web_plan()), as the decks beside
+    the page wear it; as bundled where the livery's build has none."""
     family = livery["typography"].get("base", "sans-serif")
     for font in livery["typography"].get("fonts", []):
         if font.get("family") != family:
@@ -107,8 +109,14 @@ def fonts(livery, out):
         faces = []
         for f in font.get("files", []):
             src = pathlib.Path(livery["dir"]) / f["path"]
+            web = livery.get("web", {}).get(f["path"])
+            copy = pathlib.Path(livery["dir"]) / web["file"] if web else None
+            woff2 = copy is not None and copy.exists()
+            if woff2:
+                src = copy
             shutil.copy(src, out / "fonts" / src.name)
-            faces.append(f'@font-face {{ font-family: "{family}"; src: url(fonts/{src.name}); '
+            fmt = ' format("woff2")' if woff2 else ""
+            faces.append(f'@font-face {{ font-family: "{family}"; src: url(fonts/{src.name}){fmt}; '
                          f'font-weight: {f.get("weight", 400)}; font-style: {f.get("style", "normal")}; }}')
         return family, "<style>\n" + "\n".join(faces) + "\n</style>\n"
     return family, ""

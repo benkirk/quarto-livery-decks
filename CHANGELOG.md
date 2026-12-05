@@ -24,6 +24,79 @@ A release's entry is written here before its tag is pushed, and becomes its note
   over a table read as a cell running into the next column (a deck with `watermark: DRAFT` failed
   three table slides on an "A" and a "T"). The table check now drops the watermark's pieces, as
   the other text checks already did.
+- **`make qa` no longer fails a plot's labels under cu, nsi and nasa-ccp**: their faces reach a
+  plot's PDF as Type 3 fonts, which pdftotext boxes at about twice the glyphs' height, so the two
+  lines of a label "overlapped" on chart after chart (18 pages of a 150-slide deck). On a page
+  with a Type 3 font the check now looks at the page's pixels and passes two words with blank
+  leading between them; text drawn over text still fails.
+- **A note under a pptx table no longer sits on its last row when the table has an empty cell**:
+  pandoc writes an empty cell as an empty run, which LibreOffice drops with its size, so the row
+  was drawn at the template's 18 pt, a line taller than the rest and than the measure the note is
+  placed by (Public Sans liveries showed it; Poppins' taller rows hid it). An empty cell is now an
+  end mark at its row's size, as PowerPoint writes one, and its row is as tall as the others.
+- **A PDF slide's picture gives up the room its slide lacks**: the PDF cannot shrink a slide
+  that runs long, so a note under a plot or picture that filled the body ran past the foot, into
+  the footer (onto nasa's bottom wordmark, and silently under the liveries with nothing there). A
+  slide's one picture is now set shorter by what the slide lacks, at most a quarter of its height,
+  so what follows it ends above the foot, as the HTML's autofit does. It takes one more LaTeX run
+  where a slide needs it. A slide with two pictures is left as it is.
+- **A card's text is on top in PowerPoint**: a card's hairline border (a picked card's outline)
+  lay over the whole card inside its group, so a click on the text hit the border. It now sits
+  under the text, still drawn over the card's fill and head band; the card stays one group.
+- **A self-contained HTML deck is less than half the size** (#184): a deck built with
+  `embed-resources: true` was 99% framework (10.4 MB for 18 slides of text). Now the livery's
+  stylesheet names each logo and photo once (ncar's white logo was inlined eight times), the faces
+  go as WOFF2 and the logos at twice the width they are shown at, and `make html` drops the face
+  Quarto's reveal theme always brings and the engine never draws (Source Sans Pro, 3 MB). That deck
+  is about 4.9 MB, and a deck with no diagram and no pictures of its own about 1.9 MB under ncar.
+  The slide menu now wears the livery's face. Build it with `make`: a bare `quarto render` skips
+  the last step. docs/formats.md "A self-contained deck".
+- **`make site`'s index page wears the WOFF2 faces too**: it copied the livery's TTFs to `fonts/`
+  (ncar: 0.8 MB) beside decks that no longer load them.
+- **Diagrams as pictures in HTML, when a deck asks** (#184): `mermaid-format: png` under
+  `format: engine-revealjs:` draws the diagrams as the pictures pptx and PDF carry, without the
+  2.75 MB of mermaid.js. They are sized as pptx sizes them and turned to the dark on a dark livery,
+  and wear mermaid's default theme, not the livery's colors and face (the trade). Live mermaid
+  stays the default.
+- **`html_weight.py`** (`common/utils/`) prints where a self-contained deck's bytes go.
+- **A card head reads in every role** (all three formats). Its text was always the livery's
+  primary text color: on cu and nsi that is black, so a `role="foreground"` or `role="dark"` card
+  was black on black, and ucar's, ucp's, nasa-dark's and nasa-jsc-eg's had the same trap. The head,
+  a solid card's text and a strip in a solid card now keep the primary text color where it reads at
+  3:1, else take whichever of the background and the foreground reads better. ncar's and
+  ncarucar's light-blue and orange heads change from white to navy, and nasa-ccp's gold and
+  nasa-jsc-eg's yellow ones (each the second card of a row) from white to black.
+- **Plots follow a livery switch** made from a terminal. Quarto kept a deck's Jupyter kernel alive
+  for five minutes and reused it, so `make LIVERY=cu` right after an ncar build drew its plots in
+  ncar's colors until the kernel was killed, and an interactive `make all` could size the PDF's
+  plots as the pptx's. Every render now starts a fresh kernel (`--execute-daemon 0`).
+- **The pptx watermark is faint in Google Slides too** (#183): it was a text run with a
+  transparency, which Google Slides' import drops, so `watermark: DRAFT` showed solid across every
+  slide. It is now a picture of the word, in the same face, color, opacity, size and angle, which
+  PowerPoint, Keynote, LibreOffice and Google Slides all show faint; it is no longer text to edit
+  in PowerPoint.
+
+### Liveries
+
+- **`livery.json` gains `on`**: for each role and blend, the role whose color is text on a box of
+  that fill (a card's head). `livery build` derives it; `livery check` warns of a role that neither
+  the primary text, the background nor the foreground reads on at 3:1.
+- **`livery new` needs only the engine** (#87): its stand-in face, Public Sans, now sits beside
+  the engine (`_extensions/engine/stand-in/`), so a bare copy of the engine can scaffold a livery.
+- **`livery build` writes `build/web/`**, the HTML's own copies: every bundled font as WOFF2 (in
+  the build of the livery that owns the file, so a flavor names its parent's) and each logo the
+  HTML shows at twice its largest display width. Its stamps are in `livery.json` `web`, which
+  `livery build --check` compares, and a build rewrites a copy only when its source changed. A
+  livery of your own: run `livery build <dir>` and commit `build/web/` with the rest of `build/`.
+  The build needs `brotli` (in the conda env and the image).
+
+### Plots
+
+- **`livery_mpl.fade(color, t=0.7)`**: a pale color that still shows on a dark livery. It moves
+  `color` toward the plot's surface as `mix(color, surface, t)` does, but stops at 1.5:1 contrast
+  with a light surface and 2:1 with a dark one, where a mix toward black sank nasa-dark's blue to
+  1.1:1 (a de-emphasized path that vanished). On light liveries most fades are unchanged
+  (`decks/plots/README.md`).
 
 ## [26.11.2] - 2026-11-13
 

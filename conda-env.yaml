@@ -19,6 +19,8 @@ dependencies:
   # conda solver, and don't add to the solve graph.
   - pip:
       - bash_kernel
+      - brotli        # fonttools' WOFF2: livery build's web fonts (build/web/, livery_build.web_plan())
+      - fonttools     # (matplotlib's too) livery build's WOFF2 web fonts
       - ipykernel
       - jsonschema    # livery_build.py validates livery.yml (_extensions/engine/livery.schema.json)
       - jupyter_client
