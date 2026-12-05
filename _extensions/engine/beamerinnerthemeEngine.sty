@@ -382,6 +382,10 @@
 % ends at the foot and one that does not ends past it, whatever follows the figure (a ::: note, a
 % caption, text, footnotes). The log asks for a rerun while a page's fit moves ("Rerun to get",
 % which Quarto and latexmk both read); a page with two or more figures, or none, is not fitted.
+% The shrink is measured once, on the run that sets the figure at its full height: a run that
+% already shrank it keeps that shrink while the body still ends past the foot, and never adds to
+% it. Beside a longer column the figure is not what runs long, so a shrink moves nothing, and one
+% that grew by the overflow each run took Quarto's ten runs to reach the cap for no gain.
 % ---------------------------------------------------------------------------
 \def\engine@fitcap{0.25}
 \newcount\engine@fitn \newdimen\engine@fitapplied \newdimen\engine@fitheight \newbox\engine@fitb
@@ -408,9 +412,13 @@
   \let\engine@pandocbounded\pandocbounded
   \renewcommand\pandocbounded[1]{\engine@fitfigure{\engine@pandocbounded{#1}}}\fi}
 \AddToHook{shipout/after}{\global\engine@fitn\z@ \global\engine@fitapplied\z@ \global\engine@fitheight\z@}
-% at shipout: the shrink the page's lone figure wants, the last one corrected by how far the body
-% ended past the foot (whole points), its height, and the rerun message while that moves
-\def\engine@fitwant{\the\numexpr\dimexpr\engine@fitapplied+\engine@fitfoot-\pdflastypos sp\relax/65536\relax}
+% at shipout: the shrink the page's lone figure wants (whole points): how far the body ended past
+% the foot when the figure stood at its full height; a figure already shrunk keeps its shrink while
+% the body still ends past the foot, and gives back what it took too much (the head of this
+% section); then its height, and the rerun message while the shrink moves
+\def\engine@fitover{\dimexpr\engine@fitfoot-\pdflastypos sp\relax}   % how far past the foot the body ended
+\def\engine@fitwant{\the\numexpr\ifdim\engine@fitapplied>\z@\ifdim\engine@fitover>\z@
+  \engine@fitapplied\else\dimexpr\engine@fitapplied+\engine@fitover\relax\fi\else\engine@fitover\fi/65536\relax}
 \def\engine@fitpts{\the\numexpr\engine@fitheight/65536\relax}
 \def\engine@fitrerun{\ifnum\engine@fitn=\@ne
   \ifnum\numexpr\engine@fitclamp{\engine@fitwant}{\engine@fitpts}\relax=\numexpr\engine@fitapplied/65536\relax\else

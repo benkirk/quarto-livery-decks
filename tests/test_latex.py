@@ -560,6 +560,17 @@ Some text above it.
 {\centering\pandocbounded{\includegraphics[width=0.3\paperwidth]{f.png}}\par}
 \enginefitend
 \end{frame}
+\begin{frame}{A picture beside a longer column}
+\begin{columns}[t]
+\begin{column}{0.4\textwidth}
+\pandocbounded{\includegraphics[width=\linewidth]{f.png}}
+\end{column}
+\begin{column}{0.5\textwidth}
+\rule{2pt}{0.78\paperheight}
+\end{column}
+\end{columns}
+\enginefitend
+\end{frame}
 \end{document}
 """
 
@@ -569,7 +580,9 @@ def test_figure_fits_its_frame(tmp_path):
     note under a picture that ran past the body's foot (nasa's bottom wordmark is there) ends above
     it once latexmk reruns on the theme's request; without \\enginefitend (the premise) it runs past;
     the last run asks for no other; a frame of two pictures is left alone, and one that fits is set
-    exactly as without the wrapper (a centered figure in its paragraph)."""
+    exactly as without the wrapper (a centered figure in its paragraph). A picture beside a longer
+    column is not what runs long: its shrink is the first overflow and stays there (it grew by the
+    overflow every run, to the cap, and Quarto ran LaTeX ten times for it)."""
     if not (shutil.which("xelatex") and shutil.which("latexmk") and shutil.which("pdftotext") and shutil.which("pdftoppm")):
         pytest.skip("xelatex, latexmk, pdftotext and pdftoppm")
     from PIL import Image
@@ -606,3 +619,10 @@ def test_figure_fits_its_frame(tmp_path):
         pages.append(Image.open(tmp_path / f"{name}-p3.png").convert("RGB"))
     from PIL import ImageChops
     assert ImageChops.difference(*pages).getbbox() is None, "the wrapper moved a figure the fit left alone"
+
+    # beside a longer column: the shrink is what the first run measured (the plain deck, whose figures
+    # are never shrunk, records it every run), under the cap, and the fitted deck's last run kept it
+    record = lambda name: re.search(r"\\engine@fitpos\{4\}\{\d\}\{(-?\d+)\}\{(\d+)\}", (tmp_path / f"{name}.aux").read_text())
+    first, (kept, height) = int(record("plain").group(1)), map(int, record("fit").groups())
+    assert 0 < first < 0.25 * height, f"the premise: the column runs {first} pt past the foot, under the cap of {height} pt"
+    assert kept == first, f"the shrink crept from {first} pt to {kept} pt"
