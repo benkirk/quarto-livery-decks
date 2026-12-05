@@ -47,7 +47,8 @@ def test_sets_are_the_engines():
     assert set(P["blends"]["properties"]) == {k for k, *_ in lb.BLENDS}, "blends differ from BLENDS"
     assert set(P["roles"]["properties"]) >= set(lb.ROLE_TEX), "a ROLE_TEX role is missing from roles"
     assert set(P["art"]["properties"]) == set(lb.ART_KINDS) | {"waves", "content-bands"}, "art differs from ART_KINDS"
-    assert P["art"]["properties"]["content-bands"]["items"]["enum"] == list(lb.CONTENT_BANDS), "content-bands differ from CONTENT_BANDS"
+    name, cut = P["art"]["properties"]["content-bands"]["items"]["oneOf"]   # a band's name, or {name: its cut}
+    assert name["enum"] == list(cut["properties"]) == list(lb.CONTENT_BANDS), "content-bands differ from CONTENT_BANDS"
     assert set(P["feature"]["properties"]["style"]["enum"]) == set(lb.FEATURE_STYLES), "feature.style differs from FEATURE_STYLES"
     assert set(P["frametitle"]["properties"]) == set(lb.FRAMETITLE), "frametitle differs from FRAMETITLE"
     for k, v in lb.FRAMETITLE.items():

@@ -114,16 +114,19 @@ def test_empty_keys_are_warned_of(tmp_path):
 
 
 def test_bands_key_in_the_template_liveries():
-    """nasa-ccp keeps its title bar, nasa-jsc-eg its band and footer tick."""
+    """nasa-ccp keeps its title bar, cut at the bar's foot in its picture; nasa-jsc-eg its band and footer
+    tick, at the default cuts."""
     import yaml
-    for name, bands in (("nasa-ccp", ["header"]), ("nasa-jsc-eg", ["header", "footer"])):
+    for name, bands in (("nasa-ccp", [{"header": 0.1898}]), ("nasa-jsc-eg", ["header", "footer"])):
         y = yaml.safe_load((ROOT / "liveries" / name / "livery.yml").read_text())
         assert y["art"]["content-bands"] == bands
 
 
 def test_band_boxes():
-    """The build's boxes at the existing cuts (frametitle.body, geometry.body-bottom), in livery.json and
-    livery.sty; none in a livery that declares none."""
+    """The build's boxes at the existing cuts (frametitle.body, geometry.body-bottom), or at a band's own
+    (nasa-ccp's header ends at its bar's foot, above the body's top), in livery.json and livery.sty; none
+    in a livery that declares none."""
+    own = {"nasa-ccp": 0.1898}   # a header's own cut
     for name, bands in (("nasa-ccp", ["header"]), ("nasa-jsc-eg", ["header", "footer"]), ("cu", []), ("ncar", [])):
         j = json.loads((ROOT / "liveries" / name / "build" / "livery.json").read_text())
         sty = (ROOT / "liveries" / name / "build" / "livery.sty").read_text()
@@ -132,7 +135,8 @@ def test_band_boxes():
         if not bands:
             assert "bands" not in art and "\\engine@bands" not in sty
             continue
-        top, bottom = j["frametitle"]["body"], j["geometry"]["body-bottom"]
+        top, bottom = own.get(name, j["frametitle"]["body"]), j["geometry"]["body-bottom"]
+        assert top <= j["frametitle"]["body"], "a header band over the body"
         want = {"header": [0, 0, 1, top], "footer": [0, bottom, 1, round(1 - bottom, 4)]}
         assert art["bands"] == {b: want[b] for b in bands}, art["bands"]
         assert f"\\def\\engine@bands{{{','.join(sorted(bands, key=['header', 'footer'].index))}}}" in sty
@@ -148,6 +152,29 @@ def test_bands_need_the_picture(tmp_path):
     d = flavor(tmp_path, "banded", "art:\n  content-bands: [header]\n")
     r = run("build", d)
     assert r.returncode != 0 and "art.content-bands needs art.content" in r.stderr, r.stderr
+
+
+def test_a_bands_own_cut(tmp_path):
+    """An entry may be a one-key map giving its band's cut, a fraction of the height from the top: the
+    header ends there, the footer starts there, a plain name beside it keeps its default. A band named
+    twice, a cut off the slide and a band that is not one fail the build, naming the key."""
+    from conftest import flavor, run   # (cu: a content picture, and no parent of its own to link)
+    d = flavor(tmp_path, "cuts", "art:\n  content-bands: [{header: 0.15}, footer]\n", parent="cu")
+    r = run("build", d)
+    assert r.returncode == 0, r.stderr
+    j = json.loads((d / "build" / "livery.json").read_text())
+    bottom = j["geometry"]["body-bottom"]
+    assert j["art"]["bands"] == {"header": [0, 0, 1, 0.15], "footer": [0, bottom, 1, round(1 - bottom, 4)]}
+    sty, css = (d / "build" / "livery.sty").read_text(), (d / "build" / "livery.css").read_text()
+    assert "\\def\\engine@band@header{{0.85}{1}}" in sty and ".engine-ground-band-header { top: 0px; height: 135px;" in css
+    d = flavor(tmp_path, "foot", "art:\n  content-bands: [{footer: 0.95}]\n", parent="cu")
+    assert run("build", d).returncode == 0
+    assert json.loads((d / "build" / "livery.json").read_text())["art"]["bands"] == {"footer": [0, 0.95, 1, 0.05]}
+    bad = (("[header, {header: 0.15}]", "names header twice"), ("[{header: 1.5}]", "art.content-bands"),
+           ("[{side: 0.2}]", "art.content-bands"), ("[{header: 0.1, footer: 0.9}]", "art.content-bands"))
+    for k, (block, said) in enumerate(bad):
+        r = run("build", flavor(tmp_path, f"bad{k}", f"art:\n  content-bands: {block}\n", parent="cu"))
+        assert r.returncode != 0 and said in r.stderr, (block, r.stderr)
 
 
 def reveal(tmp_path, livery, front, body, header=None):

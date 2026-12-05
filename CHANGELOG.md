@@ -93,8 +93,9 @@ A release's entry is written here before its tag is pushed, and becomes its note
 - **`art.content-bands`** (`[header]`, `[header, footer]`): the parts of a livery's content picture
   that are brand furniture, kept over a deck's own ground. `livery build` derives their boxes into
   `livery.json` `art.bands` and `livery.sty`; nasa-ccp keeps its title bar, nasa-jsc-eg its band
-  and footer tick. A livery of your own whose content picture holds a title band: add the key and
-  run `livery build`.
+  and footer tick. An entry may give its band's own cut, a fraction of the height from the top,
+  where the furniture ends short of the body (`[{header: 0.1898}]`, nasa-ccp's bar). A livery of
+  your own whose content picture holds a title band: add the key and run `livery build`.
 - **`livery.json` gains `on`**: for each role and blend, the role whose color is text on a box of
   that fill (a card's head). `livery build` derives it; `livery check` warns of a role that neither
   the primary text, the background nor the foreground reads on at 3:1.

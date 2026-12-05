@@ -82,7 +82,8 @@ W, H = 1600, 900   # revealjs slide pixels (engine-revealjs.scss)
 ART_KINDS = ("title", "title-light", "section", "closing", "content", "titlegraphic")
 COMP_ART = ("title", "title-light", "section", "closing", "content")   # the kinds a composition's art names
 # the bands of art.content that are furniture (art.content-bands), kept under a deck's own ground: header, the
-# strip above the body (to frametitle.body); footer, the strip under it (from geometry.body-bottom)
+# strip above the body (to frametitle.body); footer, the strip under it (from geometry.body-bottom); an entry
+# {header: 0.19} or {footer: 0.95} its band's own cut, where the picture's furniture ends short of the body
 CONTENT_BANDS = ("header", "footer")
 # the title slide's composition (title: in livery.yml) when it is the band: fractions of the slide,
 # roles for the colors; its strip wears marks.<field>
@@ -396,16 +397,26 @@ def resolve(d: Path) -> tuple[dict, dict]:
 
 def content_bands(name: str, art: dict, top: float, bottom: float) -> dict:
     """art with art.content-bands (the yml's list) as art.bands, each declared band's box [x, y, w, h] in slide
-    fractions (y down) at the existing cuts: header from the paper's top to the body's (frametitle.body),
-    footer from geometry.body-bottom to the foot. Every drawer crops the content picture, stretched to the
-    paper, to these boxes over a deck's own ground. A list without art.content fails the build."""
+    fractions (y down): header from the paper's top to the body's (frametitle.body), footer from
+    geometry.body-bottom to the foot, the existing cuts; an entry that is a one-key map gives its band's own
+    cut, a fraction of the height from the top ({header: 0.1898}: nasa-ccp's bar ends there, and to the
+    body's top the band carried a strip of the picture's white over a deck's ground). Every drawer crops the
+    content picture, stretched to the paper, to these boxes over a deck's own ground. A list without
+    art.content, or a band named twice, fails the build."""
     art = dict(art)
-    names = art.pop("content-bands", None) or []
-    if names and not isinstance(art.get("content"), str):
+    cut = {}   # each declared band's own cut, None for the default
+    for entry in art.pop("content-bands", None) or []:
+        band, at = (entry, None) if isinstance(entry, str) else next(iter(entry.items()))
+        if band in cut:
+            sys.exit(f"{name}: art.content-bands names {band} twice")
+        cut[band] = at
+    if cut and not isinstance(art.get("content"), str):
         sys.exit(f"{name}: art.content-bands needs art.content (the picture whose bands they are)")
+    top = top if cut.get("header") is None else cut["header"]
+    bottom = bottom if cut.get("footer") is None else cut["footer"]
     boxes = {"header": [0, 0, 1, top], "footer": [0, bottom, 1, round(1 - bottom, 4)]}
-    if names:
-        art["bands"] = {n: boxes[n] for n in CONTENT_BANDS if n in names}
+    if cut:
+        art["bands"] = {n: boxes[n] for n in CONTENT_BANDS if n in cut}
     return art
 
 

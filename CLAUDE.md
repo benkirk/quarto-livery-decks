@@ -495,8 +495,10 @@ and the image's smoke test a bare directory with no Makefile at all (`make -f
   kept) cover-fit, a color under it;
   everything but the art and waves stays. The livery's `art.content-bands` (header, footer:
   `livery_build.content_bands()`, the boxes at `frametitle.body` and `geometry.body-bottom` as
-  `livery.json` `art.bands` and `\engine@band@<name>`) are the content art's furniture, cropped
-  over the ground (nasa-ccp header, nasa-jsc-eg both). HTML: `.engine-ground-none|-own` on the
+  `livery.json` `art.bands` and `\engine@band@<name>`; an entry `{header: 0.1898}` its band's own
+  cut, a fraction from the top, where the furniture ends short of the body) are the content art's
+  furniture, cropped over the ground (nasa-ccp its header to the bar's foot, measured on the
+  picture: to the body's top it carried a white strip over the ground; nasa-jsc-eg both). HTML: `.engine-ground-none|-own` on the
   section (livery.css's art selector skips them, no waves), the color the section's own
   `--engine-ground-color` (reveal's data-background-color flags a slide dark), the picture an element
   painting `--engine-ground-<n>`, each file named once in a `<style>` the filter puts in the page's
