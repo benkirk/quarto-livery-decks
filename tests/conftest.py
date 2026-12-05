@@ -72,6 +72,30 @@ def slide_layout_shim(tmp: Path) -> Path:
     return shim
 
 
+def reveal_shim(tmp: Path, include: bool = False) -> Path:
+    """engine-revealjs.lua under plain pandoc, as `--lua-filter <this>`: the `quarto` it calls (the
+    dependency and header text are Quarto's to place, so they go nowhere, or with include to stderr as
+    `INCLUDE <where> <text>` lines; its json gives nil for null, as Quarto's does), written into tmp."""
+    include_text = ('function(w, t) io.stderr:write("INCLUDE " .. w .. " " .. t .. "\\n") end' if include
+                    else "function() end")
+    shim = tmp / "reveal-shim.lua"
+    shim.write_text(f"""
+local function nonull(v)
+  if v == pandoc.json.null then return nil end
+  if type(v) == "table" then for k, x in pairs(v) do v[k] = nonull(x) end end
+  return v
+end
+quarto = {{ utils = {{ resolve_path = function(p) return "{ENGINE}/" .. p end }},
+           doc = {{ is_format = function(f) return f == "revealjs" or f == "html" end,
+                   add_html_dependency = function() end, include_text = {include_text} }},
+           log = {{ warning = function(s) io.stderr:write("WARNING: " .. s .. "\\n") end }},
+           json = {{ decode = function(s) return nonull(pandoc.json.decode(s, false)) end }} }}
+PANDOC_SCRIPT_FILE = "{ENGINE}/engine-revealjs.lua"
+dofile(PANDOC_SCRIPT_FILE)
+""")
+    return shim
+
+
 def lua_common(tmp_path, body, md, *args):
     """engine-common.lua's functions on md: body a Lua script run after LUA_SHIM under `pandoc lua`
     (C the module, args its arg[2] on), md on its stdin. (its stdout, the warnings it logged)."""

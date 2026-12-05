@@ -191,18 +191,13 @@ def test_a_bands_own_cut(tmp_path):
 
 
 def reveal(tmp_path, livery, front, body, header=None):
-    """The deck through engine-revealjs.lua under plain pandoc (test_marking's shim): its slides' HTML,
+    """The deck through engine-revealjs.lua under plain pandoc (conftest's reveal_shim()): its slides' HTML,
     one string per level-2 slide. header: a list that takes what the filter puts in the page's header
     (quarto.doc.include_text, which the shim here writes to stderr)."""
     import re
     import subprocess
-    from conftest import ENGINE, pandoc_exe
-    from test_marking import REVEAL_SHIM
-    shim = tmp_path / "reveal-shim.lua"
-    text = REVEAL_SHIM.format(engine=ENGINE)
-    silent = "include_text = function() end"
-    assert silent in text
-    shim.write_text(text.replace(silent, 'include_text = function(w, t) io.stderr:write("INCLUDE " .. w .. " " .. t .. "\\n") end'))
+    from conftest import pandoc_exe, reveal_shim
+    shim = reveal_shim(tmp_path, include=True)
     md = f"---\nlivery: {ROOT / 'liveries' / livery}\n{front}\n---\n\n# Part\n\n{body}"
     r = subprocess.run([pandoc_exe(), "-t", "revealjs", "--slide-level", "2", "--lua-filter", str(shim)],
                        input=md, text=True, capture_output=True, check=True, cwd=tmp_path)

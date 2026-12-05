@@ -19,7 +19,7 @@ import pytest
 import livery as livery_mod
 import livery_build as lb
 
-from conftest import ENGINE, ROOT, lua_common, pandoc_exe, run_steps, slide_layout_shim
+from conftest import ROOT, lua_common, pandoc_exe, reveal_shim, run_steps, slide_layout_shim
 
 DEMO = "This presentation contains no sensitive information"
 STEPS = ["marking", "type_step"]   # the driver's order: the strips before the size step, which scales them as HTML and PDF do
@@ -141,29 +141,12 @@ def test_deck_marking(tmp_path, front, want, warned):
     assert bool(warnings) == warned, warnings
 
 
-# engine-revealjs.lua under plain pandoc: the `quarto` it calls (the dependency and header text are
-# Quarto's to place, so they go nowhere here; its json gives nil for null, as Quarto's does)
-REVEAL_SHIM = """
-local function nonull(v)
-  if v == pandoc.json.null then return nil end
-  if type(v) == "table" then for k, x in pairs(v) do v[k] = nonull(x) end end
-  return v
-end
-quarto = {{ utils = {{ resolve_path = function(p) return "{engine}/" .. p end }},
-           doc = {{ is_format = function(f) return f == "revealjs" or f == "html" end,
-                   add_html_dependency = function() end, include_text = function() end }},
-           log = {{ warning = function(s) io.stderr:write("WARNING: " .. s .. "\\n") end }},
-           json = {{ decode = function(s) return nonull(pandoc.json.decode(s, false)) end }} }}
-PANDOC_SCRIPT_FILE = "{engine}/engine-revealjs.lua"
-dofile(PANDOC_SCRIPT_FILE)
-"""
 
 
 def test_html_every_slide(tmp_path):
     # HTML's strips and watermark on every slide, as PDF and pptx draw them: one opened by a rule and
     # the blocks before the first heading too (nasa-ccp: two strips by default), each slide's last
-    shim = tmp_path / "reveal-shim.lua"
-    shim.write_text(REVEAL_SHIM.format(engine=ENGINE))
+    shim = reveal_shim(tmp_path)
     md = (f"---\nlivery: {ROOT / 'liveries' / 'nasa-ccp'}\nwatermark: DRAFT\n---\n\nLead.\n\n## a\n\nOne.\n\n"
           "---\n\nUntitled.\n\n# Part\n\n## b\n\nTwo.\n")
     html = subprocess.run([pandoc_exe(), "-t", "revealjs", "--slide-level", "2", "--lua-filter", str(shim)],
