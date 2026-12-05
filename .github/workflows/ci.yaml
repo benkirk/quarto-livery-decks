@@ -175,7 +175,7 @@ jobs:
           cd decks/sample
           grep -q 'livery.css' sample.html
           grep -q 'class="engine-waves"' sample.html
-          ls sample_files/libs/quarto-contrib/engine-revealjs-*/Poppins-Bold.ttf
+          ls sample_files/libs/quarto-contrib/engine-revealjs-*/Poppins-Bold.woff2
 
       - name: Build the sample PDF
         run: timeout 600 make -C decks/sample pdf
@@ -623,7 +623,7 @@ jobs:
           cd latex/examples
           grep -q 'livery.css' quarto-demo.html
           grep -q 'class="engine-waves"' quarto-demo.html
-          ls quarto-demo_files/libs/quarto-contrib/engine-revealjs-*/Poppins-Bold.ttf
+          ls quarto-demo_files/libs/quarto-contrib/engine-revealjs-*/Poppins-Bold.woff2
 
       - name: Upload the examples
         if: always()
