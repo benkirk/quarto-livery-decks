@@ -24,6 +24,9 @@ A release's entry is written here before its tag is pushed, and becomes its note
   over a table read as a cell running into the next column (a deck with `watermark: DRAFT` failed
   three table slides on an "A" and a "T"). The table check now drops the watermark's pieces, as
   the other text checks already did.
+- **A card's text is on top in PowerPoint**: a card's hairline border (a picked card's outline)
+  lay over the whole card inside its group, so a click on the text hit the border. It now sits
+  under the text, still drawn over the card's fill and head band; the card stays one group.
 
 ## [26.11.2] - 2026-11-13
 

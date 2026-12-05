@@ -284,6 +284,32 @@ def test_cards(deck):
     assert "⟦" not in slide._element.xml, "a marker left"
 
 
+
+def test_text_on_top(deck):
+    """Inside every group the deck draws (a card, a lead, a strip, a quote, a rail, the agenda), no
+    shape without text sits above a text box it overlaps: a click on the text reaches it (a card's
+    border once lay over the whole card, and PowerPoint's click hit the border)."""
+    _, prs, _ = deck
+
+    def has_text(sh):
+        return sh.has_text_frame and sh.text_frame.text.strip() != ""
+
+    def overlap(a, b):
+        return a.left < b.left + b.width and b.left < a.left + a.width and a.top < b.top + b.height and b.top < a.top + a.height
+
+    def walk(shapes, where):
+        kids = list(shapes)
+        for i, sh in enumerate(kids):
+            if sh.shape_type == 6:
+                walk(sh.shapes, f"{where} > {sh.name}")
+            elif has_text(sh):
+                above = [o.name for o in kids[i + 1:] if o.shape_type != 6 and not has_text(o) and overlap(o, sh)]
+                assert not above, f"{where}: {above} above the text box {sh.name}"
+
+    for k, slide in enumerate(prs.slides, 1):
+        for g in (sh for sh in slide.shapes if sh.shape_type == 6):
+            walk(g.shapes, f"slide {k} {g.name}")
+
 def test_pictured_cards(deck):
     """A picture in a card (figures.py): inside the card's group, the card's width less its pads, its
     aspect kept, a body pad under the head; its caption box right under it, centered, the caption

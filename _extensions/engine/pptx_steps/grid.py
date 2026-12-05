@@ -559,10 +559,10 @@ def draw_cards(slide, columns, frames, y, room, n_col, slide_height, deck_dir):
         if hb is not None and not solid:   # rounded at the top only, square where the body starts
             mine.append(shape(slide, x, y, w, head_h, radius, role, f"Card {n} head", behind=c["first"], top_only=True))
         if attrs.get("pick"):
-            mine.append(shape(slide, x, y, w, total, radius, None, f"Card {n} outline",
+            mine.append(shape(slide, x, y, w, total, radius, None, f"Card {n} outline", behind=c["first"],
                                line=(_hex(card["outline-color"]), round(card["outline"] * slide_height))))
         elif not solid and card["border"] > 0:   # every card's hairline, drawn as the pick's outline
-            mine.append(shape(slide, x, y, w, total, radius, None, f"Card {n} border",
+            mine.append(shape(slide, x, y, w, total, radius, None, f"Card {n} border", behind=c["first"],
                                line=(_hex(card["border-color"]), max(round(card["border"] * slide_height), 1))))
         if hb is not None:
             hb.top, hb.height = y, head_h
