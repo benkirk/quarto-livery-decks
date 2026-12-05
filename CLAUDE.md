@@ -31,7 +31,7 @@ owners: `liveries/README.md`), launched as `bin/livery` (on PATH after `source e
 and in the image; it follows links to itself; the Makefiles call `python3 $(livery_py)` and need
 no PATH). `check` is quiet (warnings, failures, a summary line; `-v` for all); a palette name
 that is not one fails with its key (`roles.accent: ...`): `new` (`livery_new.py`: a scaffold that builds as it stands, Public
-Sans from `liveries/nasa` as its stand-in face, a placeholder mark; `--from <deck>`, `--extends`),
+Sans from the engine's `stand-in/` as its stand-in face, a placeholder mark; `--from <deck>`, `--extends`),
 `inspect` (`livery_inspect.py`), `build [--check]` (`livery_build.py`), `template`
 (`livery_template.py`), `check [--swatch] [--qa]` (`livery_check.py`; `--qa` runs the quickstart's
 `make qa` with `LIVERY=` for a bundled livery, else `LIVERY_DIR=`), `all` (build, template,

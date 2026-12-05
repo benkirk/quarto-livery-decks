@@ -46,6 +46,20 @@ def scaffolds(tmp_path_factory):
     return t, stderr
 
 
+
+def test_new_from_a_bare_engine(tmp_path):
+    """A copy of the engine alone scaffolds and builds a livery (#87): the stand-in face sits beside it,
+    not in the framework's liveries/nasa."""
+    import shutil
+    import subprocess
+    import sys
+    engine = tmp_path / "somewhere" / "engine"
+    shutil.copytree(ENGINE, engine, ignore=shutil.ignore_patterns("__pycache__"))
+    for cmd in (["new", tmp_path / "mine"], ["build", tmp_path / "mine"]):
+        r = subprocess.run([sys.executable, str(engine / "livery.py"), *map(str, cmd)], capture_output=True, text=True)
+        assert r.returncode == 0, f"{cmd[0]}: {r.stderr.strip()[-400:]}"
+    assert (tmp_path / "mine" / "fonts" / "PublicSans-Regular.ttf").exists() and (tmp_path / "mine" / "fonts" / "OFL-PublicSans.txt").exists()
+
 def test_from_deck_reaches_livery(scaffolds):
     t, _ = scaffolds
     lv = json.loads((t / "fromdeck" / "build" / "livery.json").read_text())

@@ -49,6 +49,8 @@ A release's entry is written here before its tag is pushed, and becomes its note
 
 ### Liveries
 
+- **`livery new` needs only the engine** (#87): its stand-in face, Public Sans, now sits beside
+  the engine (`_extensions/engine/stand-in/`), so a bare copy of the engine can scaffold a livery.
 - **`livery build` writes `build/web/`**, the HTML's own copies: every bundled font as WOFF2 (in
   the build of the livery that owns the file, so a flavor names its parent's) and each logo the
   HTML shows at twice its largest display width. Its stamps are in `livery.json` `web`, which
