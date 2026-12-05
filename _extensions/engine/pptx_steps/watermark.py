@@ -25,6 +25,7 @@ import livery as livery_mod
 
 from . import docprops, type_step
 from .common import LIVERY, field_ink
+from .measure import face_path
 
 WM = LIVERY["watermark"]   # color hex, opacity, angle (degrees counter-clockwise), size in points
 PX_PT = 6                  # the picture's pixels a point: a 90 pt word is about 540 px tall
@@ -35,14 +36,10 @@ def picture(text: str, pt: float, color: str, opacity: float) -> tuple[bytes, fl
     """The word as an RGBA PNG trimmed to its ink (a few pixels' margin), in the livery's bold base face
     (its regular when it has no bold, Pillow's own when it bundles none) at pt points, in color (six-digit
     hex) at opacity; and its width and height in points."""
-    base = LIVERY["typography"]["base"]
-    path = None
-    for weight in (700, 400):
-        try:
-            path = livery_mod.font_file(LIVERY, base, weight)
-            break
-        except FileNotFoundError:
-            continue
+    try:
+        path = face_path(LIVERY["typography"]["base"], 700)
+    except FileNotFoundError:
+        path = None
     px = round(pt * PX_PT)
     # BASIC: the same pixels whether or not Pillow can load Raqm here (measure.py's reason)
     font = (ImageFont.truetype(str(path), px, layout_engine=ImageFont.Layout.BASIC) if path
