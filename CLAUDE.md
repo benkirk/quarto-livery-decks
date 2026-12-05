@@ -17,7 +17,7 @@ by hand). Each brand is a **livery** directory under `liveries/` (`ncar`, `ucar`
 `ucp`, `ncarucar`, `cu`, `nsi`, `nasa`, `nasa-dark`, `nasa-jsc-eg`, `nasa-ccp`), built by
 `livery build` into `build/livery.{json,sty,css,theme,mplstyle,gp}` and `build/web/` (the HTML's copies: every bundled
 font as WOFF2, in the build of the livery that owns it, and the logos at twice their display width;
-stamped in `livery.json` `web`, which `--check` compares, not the copies' bytes; `brotli` in the env). `livery.yml` starts with `schema: 1` and is
+stamped in `livery.json` `web`, which `--check` compares, not the copies' bytes, and under which a build keeps a copy it has: the bytes are the host's brotli's and Pillow's; `brotli` in the env). `livery.yml` starts with `schema: 1` and is
 validated against `_extensions/engine/livery.schema.json` (`livery_schema.py`; an unknown key or an
 out-of-range value fails the build with its path); `liveries/REFERENCE.md` is generated from the
 schema (`livery schema --doc`; `tests/test_schema.py` holds it current). A key is renamed only with Ben's

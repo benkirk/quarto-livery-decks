@@ -83,8 +83,9 @@ A release's entry is written here before its tag is pushed, and becomes its note
 - **`livery build` writes `build/web/`**, the HTML's own copies: every bundled font as WOFF2 (in
   the build of the livery that owns the file, so a flavor names its parent's) and each logo the
   HTML shows at twice its largest display width. Its stamps are in `livery.json` `web`, which
-  `livery build --check` compares. A livery of your own: run `livery build <dir>` and commit
-  `build/web/` with the rest of `build/`. The build needs `brotli` (in the conda env and the image).
+  `livery build --check` compares, and a build rewrites a copy only when its source changed. A
+  livery of your own: run `livery build <dir>` and commit `build/web/` with the rest of `build/`.
+  The build needs `brotli` (in the conda env and the image).
 
 ### Plots
 

@@ -1930,7 +1930,8 @@ def web_plan(livery: dict, d: Path) -> dict:
     that owns the file (a flavor wears its parent's), and every logo the HTML shows (PNG) at twice
     its largest display width, when that is narrower than the file. `file` is the copy's path as the
     data names paths; `sha256` (of the source), `width` and `recipe` are the stamp `livery build
-    --check` compares: the copies' bytes are not (Pillow and brotli builds differ between hosts)."""
+    --check` compares, and under which a build keeps a copy it has (write_web()): the copies' bytes
+    are not compared (Pillow and brotli builds differ between hosts)."""
     plan = {}
     for font in livery["typography"].get("fonts", []):
         for f in font.get("files", []):
@@ -1949,15 +1950,21 @@ def web_plan(livery: dict, d: Path) -> dict:
     return dict(sorted(plan.items()))
 
 
-def write_web(livery: dict, d: Path) -> list[Path]:
+def write_web(livery: dict, d: Path, had: dict | None = None) -> list[Path]:
     """The copies web_plan() names that this livery owns (a parent's fonts are its own build's);
-    the paths written. A font keeps its timestamps (fontTools would stamp the build time)."""
+    the paths written. A copy that is there under the stamp the last build gave it (had, that
+    build's livery.json `web`) is kept: its bytes are the host's brotli's and Pillow's, so a
+    rebuild on another host, or after an env update, would rewrite every copy for no change of
+    its source (a release's version bump rebuilds every livery). A font keeps its timestamps
+    (fontTools would stamp the build time)."""
     from fontTools.ttLib import TTFont
     from PIL import Image
     written = []
     for src, w in livery["web"].items():
         out = (d / w["file"]).resolve()
         if out.parent != (d / "build" / "web").resolve():
+            continue
+        if out.exists() and (had or {}).get(src) == w:
             continue
         out.parent.mkdir(parents=True, exist_ok=True)
         if out.suffix == ".woff2":
@@ -1989,6 +1996,10 @@ def build(liveries: list[Path], check: bool = False, template_note: bool = True)
     stale = 0
     for d in liveries:
         out = outputs(d)
+        try:   # the last build's stamps, before livery.json is rewritten: write_web() keeps a copy under its stamp
+            had = json.loads((d / "build" / "livery.json").read_text()).get("web", {})
+        except (OSError, ValueError):
+            had = {}
         tmpl = d / (json.loads(out[d / "build" / "livery.json"])["pptx"].get("template") or "template.pptx")
         if template_note and not tmpl.exists():   # `livery template` builds it from build/livery.json
             print(f"{d.name}: no {tmpl} yet: run livery template {d}", file=sys.stderr)
@@ -2014,6 +2025,6 @@ def build(liveries: list[Path], check: bool = False, template_note: bool = True)
             for old in (web.iterdir() if web.is_dir() else []):   # a copy the plan no longer names
                 if old.resolve() not in mine:
                     old.unlink()
-            for path in write_web(livery, d):
+            for path in write_web(livery, d, had):
                 print(f"wrote {os.path.relpath(path)}")
     return stale

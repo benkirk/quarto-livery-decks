@@ -51,16 +51,27 @@ def test_css_names_the_copies(livery):
 
 def test_stamp(tmp_path):
     """--check sees a changed logo (the stamp is the source's hash), a missing copy, and a copy the
-    plan no longer names is removed by the next build."""
+    plan no longer names is removed by the next build. A build writes only the copies whose stamp
+    changed or that are missing: their bytes are the host's brotli's and Pillow's, so rewriting all
+    of them would change every file on another host for no change of a source."""
     d = tmp_path / "liveries" / "ncar"
     shutil.copytree(ROOT / "liveries" / "ncar", d, ignore=shutil.ignore_patterns("*.pptx", "reference"))
     assert run("build", "--check", d).returncode == 0
+    font = d / "build" / "web" / "Poppins-Regular.woff2"
+    font.write_bytes(font.read_bytes() + b"another host's bytes")   # same stamp, other bytes
+    kept = font.read_bytes()
+    r = run("build", d)
+    assert r.returncode == 0 and "build/web/" not in r.stdout, "a build with no source changed wrote a copy:\n" + r.stdout
     logo = d / "logos" / "NSF-NCAR_Logo_FullColor_RGB.png"
     with Image.open(logo) as im:
         im.rotate(180).save(logo)
     r = run("build", "--check", d)
     assert r.returncode == 1 and "stale: " + str(d / "build" / "livery.json") in r.stdout, r.stdout
-    assert run("build", d).returncode == 0
+    r = run("build", d)
+    assert r.returncode == 0
+    wrote = [ln for ln in r.stdout.splitlines() if "build/web/" in ln]
+    assert len(wrote) == 1 and wrote[0].endswith(logo.name), f"the changed logo's copy alone: {wrote}"
+    assert font.read_bytes() == kept, "a copy under its stamp was rewritten"
     (d / "build" / "web" / "Poppins-Bold.woff2").unlink()
     r = run("build", "--check", d)
     assert r.returncode == 1 and "Poppins-Bold.woff2 missing" in r.stdout, r.stdout
