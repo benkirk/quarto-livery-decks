@@ -1805,5 +1805,85 @@
     "opacity": 0.08,
     "size": 90,
     "text": null
+  },
+  "web": {
+    "../nasa/fonts/DMMono-Italic.ttf": {
+      "file": "../nasa/build/web/DMMono-Italic.woff2",
+      "recipe": 1,
+      "sha256": "32b5bad9cbce64ea"
+    },
+    "../nasa/fonts/DMMono-Medium.ttf": {
+      "file": "../nasa/build/web/DMMono-Medium.woff2",
+      "recipe": 1,
+      "sha256": "fd327daf461db87b"
+    },
+    "../nasa/fonts/DMMono-Regular.ttf": {
+      "file": "../nasa/build/web/DMMono-Regular.woff2",
+      "recipe": 1,
+      "sha256": "55b4c98f123daebb"
+    },
+    "../nasa/fonts/Inter-Bold.ttf": {
+      "file": "../nasa/build/web/Inter-Bold.woff2",
+      "recipe": 1,
+      "sha256": "288316099b1e0a47"
+    },
+    "../nasa/fonts/Inter-BoldItalic.ttf": {
+      "file": "../nasa/build/web/Inter-BoldItalic.woff2",
+      "recipe": 1,
+      "sha256": "948405a16cdc6270"
+    },
+    "../nasa/fonts/Inter-Italic.ttf": {
+      "file": "../nasa/build/web/Inter-Italic.woff2",
+      "recipe": 1,
+      "sha256": "bbc051dd204b5019"
+    },
+    "../nasa/fonts/Inter-Regular.ttf": {
+      "file": "../nasa/build/web/Inter-Regular.woff2",
+      "recipe": 1,
+      "sha256": "40d692fce188e447"
+    },
+    "../nasa/fonts/PublicSans-Bold.ttf": {
+      "file": "../nasa/build/web/PublicSans-Bold.woff2",
+      "recipe": 1,
+      "sha256": "bddd96a0bcd49b29"
+    },
+    "../nasa/fonts/PublicSans-BoldItalic.ttf": {
+      "file": "../nasa/build/web/PublicSans-BoldItalic.woff2",
+      "recipe": 1,
+      "sha256": "2cec96a74e537bb5"
+    },
+    "../nasa/fonts/PublicSans-Italic.ttf": {
+      "file": "../nasa/build/web/PublicSans-Italic.woff2",
+      "recipe": 1,
+      "sha256": "d77f79eca3f513e0"
+    },
+    "../nasa/fonts/PublicSans-Regular.ttf": {
+      "file": "../nasa/build/web/PublicSans-Regular.woff2",
+      "recipe": 1,
+      "sha256": "b577e9bc9887284e"
+    },
+    "../nasa/fonts/PublicSans-SemiBold.ttf": {
+      "file": "../nasa/build/web/PublicSans-SemiBold.woff2",
+      "recipe": 1,
+      "sha256": "9f537d607dc78450"
+    },
+    "../nasa/logos/meatball-rule.png": {
+      "file": "build/web/meatball-rule.png",
+      "recipe": 1,
+      "sha256": "8e7d9ad6d17a6c41",
+      "width": 350
+    },
+    "../nasa/logos/meatball.png": {
+      "file": "build/web/meatball.png",
+      "recipe": 1,
+      "sha256": "7a7ea5927f402750",
+      "width": 350
+    },
+    "../nasa/logos/nasa-name-white.png": {
+      "file": "build/web/nasa-name-white.png",
+      "recipe": 1,
+      "sha256": "ad068535b5937c29",
+      "width": 1120
+    }
   }
 }

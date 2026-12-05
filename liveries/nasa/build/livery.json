@@ -1798,5 +1798,91 @@
     "opacity": 0.08,
     "size": 90,
     "text": null
+  },
+  "web": {
+    "fonts/DMMono-Italic.ttf": {
+      "file": "build/web/DMMono-Italic.woff2",
+      "recipe": 1,
+      "sha256": "32b5bad9cbce64ea"
+    },
+    "fonts/DMMono-Medium.ttf": {
+      "file": "build/web/DMMono-Medium.woff2",
+      "recipe": 1,
+      "sha256": "fd327daf461db87b"
+    },
+    "fonts/DMMono-Regular.ttf": {
+      "file": "build/web/DMMono-Regular.woff2",
+      "recipe": 1,
+      "sha256": "55b4c98f123daebb"
+    },
+    "fonts/Inter-Bold.ttf": {
+      "file": "build/web/Inter-Bold.woff2",
+      "recipe": 1,
+      "sha256": "288316099b1e0a47"
+    },
+    "fonts/Inter-BoldItalic.ttf": {
+      "file": "build/web/Inter-BoldItalic.woff2",
+      "recipe": 1,
+      "sha256": "948405a16cdc6270"
+    },
+    "fonts/Inter-Italic.ttf": {
+      "file": "build/web/Inter-Italic.woff2",
+      "recipe": 1,
+      "sha256": "bbc051dd204b5019"
+    },
+    "fonts/Inter-Regular.ttf": {
+      "file": "build/web/Inter-Regular.woff2",
+      "recipe": 1,
+      "sha256": "40d692fce188e447"
+    },
+    "fonts/PublicSans-Bold.ttf": {
+      "file": "build/web/PublicSans-Bold.woff2",
+      "recipe": 1,
+      "sha256": "bddd96a0bcd49b29"
+    },
+    "fonts/PublicSans-BoldItalic.ttf": {
+      "file": "build/web/PublicSans-BoldItalic.woff2",
+      "recipe": 1,
+      "sha256": "2cec96a74e537bb5"
+    },
+    "fonts/PublicSans-Italic.ttf": {
+      "file": "build/web/PublicSans-Italic.woff2",
+      "recipe": 1,
+      "sha256": "d77f79eca3f513e0"
+    },
+    "fonts/PublicSans-Regular.ttf": {
+      "file": "build/web/PublicSans-Regular.woff2",
+      "recipe": 1,
+      "sha256": "b577e9bc9887284e"
+    },
+    "fonts/PublicSans-SemiBold.ttf": {
+      "file": "build/web/PublicSans-SemiBold.woff2",
+      "recipe": 1,
+      "sha256": "9f537d607dc78450"
+    },
+    "logos/meatball-rule.png": {
+      "file": "build/web/meatball-rule.png",
+      "recipe": 1,
+      "sha256": "8e7d9ad6d17a6c41",
+      "width": 350
+    },
+    "logos/meatball.png": {
+      "file": "build/web/meatball.png",
+      "recipe": 1,
+      "sha256": "7a7ea5927f402750",
+      "width": 350
+    },
+    "logos/nasa-name-white.png": {
+      "file": "build/web/nasa-name-white.png",
+      "recipe": 1,
+      "sha256": "ad068535b5937c29",
+      "width": 1120
+    },
+    "logos/nasa-name.png": {
+      "file": "build/web/nasa-name.png",
+      "recipe": 1,
+      "sha256": "1fa15dae3900a262",
+      "width": 1120
+    }
   }
 }

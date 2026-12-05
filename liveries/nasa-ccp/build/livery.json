@@ -1893,5 +1893,45 @@
     "opacity": 0.08,
     "size": 120,
     "text": null
+  },
+  "web": {
+    "../nasa/logos/meatball.png": {
+      "file": "build/web/meatball.png",
+      "recipe": 1,
+      "sha256": "7a7ea5927f402750",
+      "width": 245
+    },
+    "fonts/texgyreheros-bold.otf": {
+      "file": "build/web/texgyreheros-bold.woff2",
+      "recipe": 1,
+      "sha256": "b170162835f4efc2"
+    },
+    "fonts/texgyreheros-bolditalic.otf": {
+      "file": "build/web/texgyreheros-bolditalic.woff2",
+      "recipe": 1,
+      "sha256": "166fc6d068d9c997"
+    },
+    "fonts/texgyreheros-italic.otf": {
+      "file": "build/web/texgyreheros-italic.woff2",
+      "recipe": 1,
+      "sha256": "6473df7fa107b3fb"
+    },
+    "fonts/texgyreheros-regular.otf": {
+      "file": "build/web/texgyreheros-regular.woff2",
+      "recipe": 1,
+      "sha256": "6ae1a09d5a940367"
+    },
+    "logos/ccp-emblem.png": {
+      "file": "build/web/ccp-emblem.png",
+      "recipe": 1,
+      "sha256": "1ec1771c34464fb3",
+      "width": 280
+    },
+    "logos/ccp-lockup.png": {
+      "file": "build/web/ccp-lockup.png",
+      "recipe": 1,
+      "sha256": "63469c7304a8912b",
+      "width": 190
+    }
   }
 }

@@ -1663,5 +1663,77 @@
     "opacity": 0.08,
     "size": 120,
     "text": null
+  },
+  "web": {
+    "../cu/fonts/texgyreheros-bold.otf": {
+      "file": "../cu/build/web/texgyreheros-bold.woff2",
+      "recipe": 1,
+      "sha256": "b170162835f4efc2"
+    },
+    "../cu/fonts/texgyreheros-bolditalic.otf": {
+      "file": "../cu/build/web/texgyreheros-bolditalic.woff2",
+      "recipe": 1,
+      "sha256": "166fc6d068d9c997"
+    },
+    "../cu/fonts/texgyreheros-italic.otf": {
+      "file": "../cu/build/web/texgyreheros-italic.woff2",
+      "recipe": 1,
+      "sha256": "6473df7fa107b3fb"
+    },
+    "../cu/fonts/texgyreheros-regular.otf": {
+      "file": "../cu/build/web/texgyreheros-regular.woff2",
+      "recipe": 1,
+      "sha256": "6ae1a09d5a940367"
+    },
+    "../cu/fonts/texgyreheroscn-bold.otf": {
+      "file": "../cu/build/web/texgyreheroscn-bold.woff2",
+      "recipe": 1,
+      "sha256": "ba3b1a5915994b41"
+    },
+    "../cu/fonts/texgyreheroscn-bolditalic.otf": {
+      "file": "../cu/build/web/texgyreheroscn-bolditalic.woff2",
+      "recipe": 1,
+      "sha256": "af68d9d2e51c756a"
+    },
+    "../cu/fonts/texgyreheroscn-italic.otf": {
+      "file": "../cu/build/web/texgyreheroscn-italic.woff2",
+      "recipe": 1,
+      "sha256": "bbafd5028dd4631d"
+    },
+    "../cu/fonts/texgyreheroscn-regular.otf": {
+      "file": "../cu/build/web/texgyreheroscn-regular.woff2",
+      "recipe": 1,
+      "sha256": "1ecf653e4245d8e9"
+    },
+    "logos/nsi-lockup-black.png": {
+      "file": "build/web/nsi-lockup-black.png",
+      "recipe": 1,
+      "sha256": "d4509260dcce9e8e",
+      "width": 445
+    },
+    "logos/nsi-lockup-white.png": {
+      "file": "build/web/nsi-lockup-white.png",
+      "recipe": 1,
+      "sha256": "d24717584e699352",
+      "width": 626
+    },
+    "logos/nsi-lockup.png": {
+      "file": "build/web/nsi-lockup.png",
+      "recipe": 1,
+      "sha256": "875d8c4adddc6802",
+      "width": 445
+    },
+    "logos/rio-lockup-white.png": {
+      "file": "build/web/rio-lockup-white.png",
+      "recipe": 1,
+      "sha256": "94ef50760ba4fd5a",
+      "width": 1251
+    },
+    "logos/rio-lockup.png": {
+      "file": "build/web/rio-lockup.png",
+      "recipe": 1,
+      "sha256": "faea2b1438f60530",
+      "width": 569
+    }
   }
 }

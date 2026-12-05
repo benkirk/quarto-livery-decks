@@ -696,21 +696,27 @@ end
 -- document setup
 ---------------------------------------------------------------------------
 -- livery.css with the font and logo files beside it (its url()s are bare names), and the
--- autofit script; paths relative to this filter's directory, as the dependency wants
+-- autofit script; paths relative to this filter's directory, as the dependency wants. A file with
+-- a web copy (livery.json `web`, livery_build.web_plan(): a font as WOFF2, a logo at twice its
+-- largest display width) goes as its copy, which livery.css names (#184)
 local function add_dependency(livery)
   local function rel(p)
     if not pandoc.path.is_absolute(p) then p = pandoc.path.join({ livery.dir, p }) end
     return pandoc.path.make_relative(p, EXTDIR)
   end
+  local web = livery.web or {}
   local res, seen = {}, {}
   local function add(p)
+    p = web[p] and web[p].file or p
     local name = pandoc.path.filename(p)
     if not seen[name] then seen[name] = true; table.insert(res, { name = name, path = rel(p) }) end
   end
   local mono = livery.typography.monospace   -- a family name, or {family = ...}
   if type(mono) == "table" then mono = mono.family end
-  for _, font in ipairs(livery.typography.fonts or {}) do   -- the base family, a headings family, the code face
-    if font.family == livery.typography.base or font.family == livery.typography.headings or font.family == mono then
+  local quote = livery.boxes and livery.boxes.quote and livery.boxes.quote.family   -- a bundled family or null
+  for _, font in ipairs(livery.typography.fonts or {}) do   -- the families livery.css declares: base, headings, code, quote
+    if font.family == livery.typography.base or font.family == livery.typography.headings or font.family == mono
+        or font.family == quote then
       for _, f in ipairs(font.files or {}) do add(f.path) end
     end
   end

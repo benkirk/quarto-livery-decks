@@ -1550,5 +1550,53 @@
     "opacity": 0.08,
     "size": 120,
     "text": null
+  },
+  "web": {
+    "fonts/texgyreheros-bold.otf": {
+      "file": "build/web/texgyreheros-bold.woff2",
+      "recipe": 1,
+      "sha256": "b170162835f4efc2"
+    },
+    "fonts/texgyreheros-bolditalic.otf": {
+      "file": "build/web/texgyreheros-bolditalic.woff2",
+      "recipe": 1,
+      "sha256": "166fc6d068d9c997"
+    },
+    "fonts/texgyreheros-italic.otf": {
+      "file": "build/web/texgyreheros-italic.woff2",
+      "recipe": 1,
+      "sha256": "6473df7fa107b3fb"
+    },
+    "fonts/texgyreheros-regular.otf": {
+      "file": "build/web/texgyreheros-regular.woff2",
+      "recipe": 1,
+      "sha256": "6ae1a09d5a940367"
+    },
+    "fonts/texgyreheroscn-bold.otf": {
+      "file": "build/web/texgyreheroscn-bold.woff2",
+      "recipe": 1,
+      "sha256": "ba3b1a5915994b41"
+    },
+    "fonts/texgyreheroscn-bolditalic.otf": {
+      "file": "build/web/texgyreheroscn-bolditalic.woff2",
+      "recipe": 1,
+      "sha256": "af68d9d2e51c756a"
+    },
+    "fonts/texgyreheroscn-italic.otf": {
+      "file": "build/web/texgyreheroscn-italic.woff2",
+      "recipe": 1,
+      "sha256": "bbafd5028dd4631d"
+    },
+    "fonts/texgyreheroscn-regular.otf": {
+      "file": "build/web/texgyreheroscn-regular.woff2",
+      "recipe": 1,
+      "sha256": "1ecf653e4245d8e9"
+    },
+    "logos/cu-boulder-lockup.png": {
+      "file": "build/web/cu-boulder-lockup.png",
+      "recipe": 1,
+      "sha256": "42af6091e5e60dc9",
+      "width": 786
+    }
   }
 }
