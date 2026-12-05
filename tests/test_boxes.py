@@ -19,7 +19,7 @@ import yaml
 
 import livery_build as lb
 
-from conftest import ROOT, run, run_steps
+from conftest import ROOT, css_url, run, run_steps
 
 HEX = re.compile(r"^#[0-9A-F]{6}$")
 FRACTIONS = ("gap", "rule", "head-rule", "bar", "outline", "border", "radius", "tint", "line", "badge", "dot", "ring", "rule-length", "width", "opacity")
@@ -157,7 +157,7 @@ def test_dark_blends_and_marks(livery):
     if "dark" not in (yaml.safe_load((livery / "livery.yml").read_text()).get("marks") or {}):
         assert j["marks"]["dark"]["logo"] == j["marks"]["primary"]["logo"], "the dark role wears primary's mark"
     for role, m in j["marks"].items():
-        assert f'--engine-mark-{role}-logo: url("{Path(m["logo"]).name}");' in css, role
+        assert css_url(css, f"engine-mark-{role}-logo") == Path(m["logo"]).name, role
         assert f"\\csname engine@mark@{role}@logo\\endcsname" in sty, role
     for c, e in j["geometry"]["marks"].items():   # each corner's mark on the dark slide: the dark role's image of its name
         if e:
@@ -165,12 +165,22 @@ def test_dark_blends_and_marks(livery):
     assert "engine@logo@" not in sty and "engine@signoff@" not in sty, "the old names"
 
 
+def test_css_files_once(livery):
+    """Each file livery.css names is in one url() (livery_build.css_files_once()): pandoc's
+    embed-resources inlines every url() it meets, so a logo worn by eight rules was inlined eight
+    times in a self-contained deck (#184)."""
+    css = (livery / "build" / "livery.css").read_text()
+    names = re.findall(r'url\("([^"]+)"\)', css)
+    assert names, "no file in the css"
+    assert len(names) == len(set(names)), sorted({n for n in names if names.count(n) > 1})
+
+
 def test_nsi_dark_mark():
     """nsi's dark slide wears its white lockup (marks.dark), not primary's black one: the HTML dark
     slide drew the black lockup on black while it borrowed the field's class."""
     css = (ROOT / "liveries" / "nsi" / "build" / "livery.css").read_text()
-    assert '--engine-mark-dark-logo: url("nsi-lockup-white.png");' in css
-    assert '--engine-mark-primary-logo: url("nsi-lockup-black.png");' in css
+    assert css_url(css, "engine-mark-dark-logo") == "nsi-lockup-white.png"
+    assert css_url(css, "engine-mark-primary-logo") == "nsi-lockup-black.png"
 
 
 @pytest.mark.parametrize("boxes, expect", [

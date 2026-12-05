@@ -6,6 +6,11 @@
 @font-face { font-family: "Poppins"; font-style: normal; font-weight: 600; font-display: block; src: url("Poppins-SemiBold.ttf") format("truetype"); }
 @font-face { font-family: "Poppins"; font-style: normal; font-weight: 700; font-display: block; src: url("Poppins-Bold.ttf") format("truetype"); }
 @font-face { font-family: "Poppins"; font-style: italic; font-weight: 700; font-display: block; src: url("Poppins-BoldItalic.ttf") format("truetype"); }
+html:root {
+  --engine-file-ucp-logo-color-rgb-png: url("UCP-Logo_Color_RGB.png");
+  --engine-file-ucp-logo-white-rgb-png: url("UCP-Logo_White_RGB.png");
+  --engine-file-mesa-lab-jpg: url("mesa-lab.jpg");
+}
 :root {
   --engine-primary: #00A2B4;
   --engine-secondary: #34E1F4;
@@ -221,14 +226,14 @@ html:root {
   --mermaid-font-family: var(--engine-font-family), Helvetica, Arial, sans-serif;
 }
 html:root {
-  --engine-mark-background-logo: url("UCP-Logo_Color_RGB.png");
-  --engine-mark-primary-logo: url("UCP-Logo_White_RGB.png");
-  --engine-mark-dark-logo: url("UCP-Logo_White_RGB.png");
+  --engine-mark-background-logo: var(--engine-file-ucp-logo-color-rgb-png);
+  --engine-mark-primary-logo: var(--engine-file-ucp-logo-white-rgb-png);
+  --engine-mark-dark-logo: var(--engine-file-ucp-logo-white-rgb-png);
 }
 .reveal .slides section.slide .engine-mark-top-right { top: 48px; right: var(--engine-margin); width: 160.0px; height: 58px; background-position: right top; background-image: var(--engine-mark-background-logo); }
 .reveal .slides section.engine-field .engine-mark-top-right { background-image: var(--engine-mark-primary-logo); }
 .reveal .slides section.engine-dark .engine-mark-top-right { background-image: var(--engine-mark-dark-logo); }
-.reveal .slides section.engine-title .engine-title-photo-default { background: url("mesa-lab.jpg") center / cover no-repeat; }
+.reveal .slides section.engine-title .engine-title-photo-default { background: var(--engine-file-mesa-lab-jpg) center / cover no-repeat; }
 .reveal .slides section table { --engine-boxes-table-head-rule-color: var(--engine-primary-contrast); }
 .reveal .slides section .engine-details-tab { --engine-details-fill: var(--engine-primary-contrast); }
 /* compositions (livery_build.py compositions()): boxes in slide px, roles as vars */
@@ -338,7 +343,7 @@ div.reveal div.slides section.engine-title.quarto-title-block {
   --engine-cmp-eyebrow-display: none;
   background: none;
 }
-div.reveal div.slides section.engine-title.quarto-title-block::after { background-image: url("UCP-Logo_White_RGB.png"); }
+div.reveal div.slides section.engine-title.quarto-title-block::after { background-image: var(--engine-file-ucp-logo-white-rgb-png); }
 div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo {
   --engine-cmp-field-display: block;
   --engine-cmp-field-x: 0px;
@@ -445,7 +450,7 @@ div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo
   --engine-cmp-eyebrow-display: none;
   background: none;
 }
-div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo::after { background-image: url("UCP-Logo_White_RGB.png"); }
+div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo::after { background-image: var(--engine-file-ucp-logo-white-rgb-png); }
 html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block {
   --engine-cmp-field-display: block;
   --engine-cmp-field-x: 0px;
@@ -552,7 +557,7 @@ html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-
   --engine-cmp-eyebrow-display: none;
   background: none;
 }
-html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block::after { background-image: url("UCP-Logo_Color_RGB.png"); }
+html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block::after { background-image: var(--engine-file-ucp-logo-color-rgb-png); }
 html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo {
   --engine-cmp-field-display: block;
   --engine-cmp-field-x: 0px;
@@ -659,7 +664,7 @@ html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-
   --engine-cmp-eyebrow-display: none;
   background: none;
 }
-html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo::after { background-image: url("UCP-Logo_Color_RGB.png"); }
+html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo::after { background-image: var(--engine-file-ucp-logo-color-rgb-png); }
 html div.reveal div.slides section.engine-title.quarto-title-block.engine-band {
   --engine-cmp-field-display: block;
   --engine-cmp-field-x: 0px;
@@ -767,7 +772,7 @@ html div.reveal div.slides section.engine-title.quarto-title-block.engine-band {
   --engine-cmp-eyebrow-display: none;
   background: none;
 }
-html div.reveal div.slides section.engine-title.quarto-title-block.engine-band::after { background-image: url("UCP-Logo_White_RGB.png"); }
+html div.reveal div.slides section.engine-title.quarto-title-block.engine-band::after { background-image: var(--engine-file-ucp-logo-white-rgb-png); }
 .reveal .slides section.slide.level2.closing {
   --engine-cmp-field-display: block;
   --engine-cmp-field-x: 0px;
@@ -851,7 +856,7 @@ html div.reveal div.slides section.engine-title.quarto-title-block.engine-band::
   --engine-cmp-eyebrow-display: none;
   background: none;
 }
-.reveal .slides section.slide.level2.closing::after { background-image: url("UCP-Logo_White_RGB.png"); }
+.reveal .slides section.slide.level2.closing::after { background-image: var(--engine-file-ucp-logo-white-rgb-png); }
 html.engine-title-light .reveal .slides section.slide.level2.closing {
   --engine-cmp-field-display: block;
   --engine-cmp-field-x: 0px;
@@ -935,7 +940,7 @@ html.engine-title-light .reveal .slides section.slide.level2.closing {
   --engine-cmp-eyebrow-display: none;
   background: none;
 }
-html.engine-title-light .reveal .slides section.slide.level2.closing::after { background-image: url("UCP-Logo_Color_RGB.png"); }
+html.engine-title-light .reveal .slides section.slide.level2.closing::after { background-image: var(--engine-file-ucp-logo-color-rgb-png); }
 html .reveal .slides section.slide.level2.closing.engine-band {
   --engine-cmp-field-display: block;
   --engine-cmp-field-x: 0px;
@@ -1019,7 +1024,7 @@ html .reveal .slides section.slide.level2.closing.engine-band {
   --engine-cmp-eyebrow-display: none;
   background: none;
 }
-html .reveal .slides section.slide.level2.closing.engine-band::after { background-image: url("UCP-Logo_White_RGB.png"); }
+html .reveal .slides section.slide.level2.closing.engine-band::after { background-image: var(--engine-file-ucp-logo-white-rgb-png); }
 .reveal .slides section.slide.engine-section {
   --engine-cmp-field-display: block;
   --engine-cmp-field-x: 0px;
@@ -1105,7 +1110,7 @@ html .reveal .slides section.slide.level2.closing.engine-band::after { backgroun
   --engine-cmp-eyebrow-display: block;
   background: none;
 }
-.reveal .slides section.slide.engine-section::after { background-image: url("UCP-Logo_White_RGB.png"); }
+.reveal .slides section.slide.engine-section::after { background-image: var(--engine-file-ucp-logo-white-rgb-png); }
 .reveal .slides section.slide.level2.feature {
   --engine-cmp-field-display: none;
   --engine-cmp-field-x: 0px;

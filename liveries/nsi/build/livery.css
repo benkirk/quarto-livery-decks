@@ -9,6 +9,16 @@
 @font-face { font-family: "TeX Gyre Heros Cn"; font-style: italic; font-weight: 400; font-display: block; src: url("texgyreheroscn-italic.otf") format("opentype"); }
 @font-face { font-family: "TeX Gyre Heros Cn"; font-style: normal; font-weight: 700; font-display: block; src: local("Helvetica Neue Condensed Bold"), local("HelveticaNeue-CondensedBold"), url("texgyreheroscn-bold.otf") format("opentype"); }
 @font-face { font-family: "TeX Gyre Heros Cn"; font-style: italic; font-weight: 700; font-display: block; src: url("texgyreheroscn-bolditalic.otf") format("opentype"); }
+html:root {
+  --engine-file-content-satellite-jpg: url("content-satellite.jpg");
+  --engine-file-nsi-lockup-png: url("nsi-lockup.png");
+  --engine-file-rio-lockup-png: url("rio-lockup.png");
+  --engine-file-nsi-lockup-black-png: url("nsi-lockup-black.png");
+  --engine-file-nsi-lockup-white-png: url("nsi-lockup-white.png");
+  --engine-file-rio-lockup-white-png: url("rio-lockup-white.png");
+  --engine-file-campus-jpg: url("campus.jpg");
+  --engine-file-constellation-jpg: url("constellation.jpg");
+}
 :root {
   --engine-primary: #CFB87C;
   --engine-secondary: #565A5C;
@@ -232,14 +242,14 @@ html:root {
   --mermaid-label-fg-color: var(--engine-primary-contrast);
   --mermaid-font-family: var(--engine-font-family), Helvetica, Arial, sans-serif;
 }
-.reveal .slides section.slide.level2:not(.engine-section):not(.closing):not(.feature):not(.full):not(.engine-dark) { background: url("content-satellite.jpg") center / cover no-repeat; }
+.reveal .slides section.slide.level2:not(.engine-section):not(.closing):not(.feature):not(.full):not(.engine-dark) { background: var(--engine-file-content-satellite-jpg) center / cover no-repeat; }
 html:root {
-  --engine-mark-background-logo: url("nsi-lockup.png");
-  --engine-mark-background-signoff: url("rio-lockup.png");
-  --engine-mark-primary-logo: url("nsi-lockup-black.png");
-  --engine-mark-primary-signoff: url("rio-lockup.png");
-  --engine-mark-dark-logo: url("nsi-lockup-white.png");
-  --engine-mark-dark-signoff: url("rio-lockup-white.png");
+  --engine-mark-background-logo: var(--engine-file-nsi-lockup-png);
+  --engine-mark-background-signoff: var(--engine-file-rio-lockup-png);
+  --engine-mark-primary-logo: var(--engine-file-nsi-lockup-black-png);
+  --engine-mark-primary-signoff: var(--engine-file-rio-lockup-png);
+  --engine-mark-dark-logo: var(--engine-file-nsi-lockup-white-png);
+  --engine-mark-dark-signoff: var(--engine-file-rio-lockup-white-png);
 }
 .reveal .slides section.slide .engine-mark-top-left { top: 36px; left: 24px; width: 222.3px; height: 121.5px; background-position: left top; background-image: var(--engine-mark-background-logo); }
 .reveal .slides section.engine-field .engine-mark-top-left { background-image: var(--engine-mark-primary-logo); }
@@ -247,7 +257,7 @@ html:root {
 .reveal .slides section.slide .engine-mark-bottom-left { bottom: 27px; left: var(--engine-margin); width: 284.3px; height: 45px; background-position: left bottom; background-image: var(--engine-mark-background-signoff); }
 .reveal .slides section.engine-field .engine-mark-bottom-left { background-image: var(--engine-mark-primary-signoff); }
 .reveal .slides section.engine-dark .engine-mark-bottom-left { background-image: var(--engine-mark-dark-signoff); }
-.reveal .slides section.engine-title .engine-title-photo-default { background: url("campus.jpg") center / cover no-repeat; }
+.reveal .slides section.engine-title .engine-title-photo-default { background: var(--engine-file-campus-jpg) center / cover no-repeat; }
 .reveal .slides section table { --engine-boxes-table-head-rule-color: var(--engine-primary-contrast); }
 .reveal .slides section .engine-details-tab { --engine-details-fill: var(--engine-primary-contrast); }
 /* compositions (livery_build.py compositions()): boxes in slide px, roles as vars */
@@ -355,10 +365,10 @@ div.reveal div.slides section.engine-title.quarto-title-block {
   --engine-cmp-fineprint-color: var(--engine-primary-text);
   --engine-cmp-fineprint-justify: flex-end;
   --engine-cmp-eyebrow-display: none;
-  background: url("constellation.jpg") center / cover no-repeat;
+  background: var(--engine-file-constellation-jpg) center / cover no-repeat;
 }
-div.reveal div.slides section.engine-title.quarto-title-block::after { background-image: url("nsi-lockup-black.png"); }
-div.reveal div.slides section.engine-title.quarto-title-block .engine-signoff { background-image: url("rio-lockup.png"); }
+div.reveal div.slides section.engine-title.quarto-title-block::after { background-image: var(--engine-file-nsi-lockup-black-png); }
+div.reveal div.slides section.engine-title.quarto-title-block .engine-signoff { background-image: var(--engine-file-rio-lockup-png); }
 div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo {
   --engine-cmp-field-display: block;
   --engine-cmp-field-x: 0px;
@@ -465,8 +475,8 @@ div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo
   --engine-cmp-eyebrow-display: none;
   background: none;
 }
-div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo::after { background-image: url("nsi-lockup-black.png"); }
-div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo .engine-signoff { background-image: url("rio-lockup.png"); }
+div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo::after { background-image: var(--engine-file-nsi-lockup-black-png); }
+div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo .engine-signoff { background-image: var(--engine-file-rio-lockup-png); }
 html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block {
   --engine-cmp-field-display: block;
   --engine-cmp-field-x: 0px;
@@ -573,8 +583,8 @@ html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-
   --engine-cmp-eyebrow-display: none;
   background: none;
 }
-html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block::after { background-image: url("nsi-lockup.png"); }
-html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block .engine-signoff { background-image: url("rio-lockup.png"); }
+html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block::after { background-image: var(--engine-file-nsi-lockup-png); }
+html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block .engine-signoff { background-image: var(--engine-file-rio-lockup-png); }
 html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo {
   --engine-cmp-field-display: block;
   --engine-cmp-field-x: 0px;
@@ -681,8 +691,8 @@ html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-
   --engine-cmp-eyebrow-display: none;
   background: none;
 }
-html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo::after { background-image: url("nsi-lockup.png"); }
-html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo .engine-signoff { background-image: url("rio-lockup.png"); }
+html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo::after { background-image: var(--engine-file-nsi-lockup-png); }
+html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo .engine-signoff { background-image: var(--engine-file-rio-lockup-png); }
 html div.reveal div.slides section.engine-title.quarto-title-block.engine-band {
   --engine-cmp-field-display: block;
   --engine-cmp-field-x: 0px;
@@ -788,10 +798,10 @@ html div.reveal div.slides section.engine-title.quarto-title-block.engine-band {
   --engine-cmp-fineprint-justify: flex-start;
   --engine-cmp-band-fill: var(--engine-primary);
   --engine-cmp-eyebrow-display: none;
-  background: url("constellation.jpg") center / cover no-repeat;
+  background: var(--engine-file-constellation-jpg) center / cover no-repeat;
 }
-html div.reveal div.slides section.engine-title.quarto-title-block.engine-band::after { background-image: url("nsi-lockup-white.png"); }
-html div.reveal div.slides section.engine-title.quarto-title-block.engine-band .engine-signoff { background-image: url("rio-lockup-white.png"); }
+html div.reveal div.slides section.engine-title.quarto-title-block.engine-band::after { background-image: var(--engine-file-nsi-lockup-white-png); }
+html div.reveal div.slides section.engine-title.quarto-title-block.engine-band .engine-signoff { background-image: var(--engine-file-rio-lockup-white-png); }
 .reveal .slides section.slide.level2.closing {
   --engine-cmp-field-display: block;
   --engine-cmp-field-x: 0px;
@@ -875,8 +885,8 @@ html div.reveal div.slides section.engine-title.quarto-title-block.engine-band .
   --engine-cmp-eyebrow-display: none;
   background: none;
 }
-.reveal .slides section.slide.level2.closing::after { background-image: url("nsi-lockup-black.png"); }
-.reveal .slides section.slide.level2.closing .engine-signoff { background-image: url("rio-lockup.png"); }
+.reveal .slides section.slide.level2.closing::after { background-image: var(--engine-file-nsi-lockup-black-png); }
+.reveal .slides section.slide.level2.closing .engine-signoff { background-image: var(--engine-file-rio-lockup-png); }
 html.engine-title-light .reveal .slides section.slide.level2.closing {
   --engine-cmp-field-display: block;
   --engine-cmp-field-x: 0px;
@@ -960,8 +970,8 @@ html.engine-title-light .reveal .slides section.slide.level2.closing {
   --engine-cmp-eyebrow-display: none;
   background: none;
 }
-html.engine-title-light .reveal .slides section.slide.level2.closing::after { background-image: url("nsi-lockup.png"); }
-html.engine-title-light .reveal .slides section.slide.level2.closing .engine-signoff { background-image: url("rio-lockup.png"); }
+html.engine-title-light .reveal .slides section.slide.level2.closing::after { background-image: var(--engine-file-nsi-lockup-png); }
+html.engine-title-light .reveal .slides section.slide.level2.closing .engine-signoff { background-image: var(--engine-file-rio-lockup-png); }
 html .reveal .slides section.slide.level2.closing.engine-band {
   --engine-cmp-field-display: block;
   --engine-cmp-field-x: 0px;
@@ -1043,10 +1053,10 @@ html .reveal .slides section.slide.level2.closing.engine-band {
   --engine-cmp-rule-w: 0px;
   --engine-cmp-rule-h: 0px;
   --engine-cmp-eyebrow-display: none;
-  background: url("constellation.jpg") center / cover no-repeat;
+  background: var(--engine-file-constellation-jpg) center / cover no-repeat;
 }
-html .reveal .slides section.slide.level2.closing.engine-band::after { background-image: url("nsi-lockup-white.png"); }
-html .reveal .slides section.slide.level2.closing.engine-band .engine-signoff { background-image: url("rio-lockup-white.png"); }
+html .reveal .slides section.slide.level2.closing.engine-band::after { background-image: var(--engine-file-nsi-lockup-white-png); }
+html .reveal .slides section.slide.level2.closing.engine-band .engine-signoff { background-image: var(--engine-file-rio-lockup-white-png); }
 .reveal .slides section.slide.engine-section {
   --engine-cmp-field-display: block;
   --engine-cmp-field-x: 0px;
@@ -1132,8 +1142,8 @@ html .reveal .slides section.slide.level2.closing.engine-band .engine-signoff { 
   --engine-cmp-eyebrow-display: block;
   background: none;
 }
-.reveal .slides section.slide.engine-section::after { background-image: url("nsi-lockup-black.png"); }
-.reveal .slides section.slide.engine-section .engine-signoff { background-image: url("rio-lockup.png"); }
+.reveal .slides section.slide.engine-section::after { background-image: var(--engine-file-nsi-lockup-black-png); }
+.reveal .slides section.slide.engine-section .engine-signoff { background-image: var(--engine-file-rio-lockup-png); }
 .reveal .slides section.slide.level2.feature {
   --engine-cmp-field-display: none;
   --engine-cmp-field-x: 0px;

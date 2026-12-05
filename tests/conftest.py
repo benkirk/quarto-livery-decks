@@ -128,6 +128,19 @@ def flat(shapes):
             yield from flat(sh.shapes)
 
 
+
+def css_url(css: str, prop: str) -> str:
+    """The file a livery.css custom property names, through the var()s it passes (a mark's property
+    names its file's --engine-file-<slug>, declared once: livery_build.css_files_once())."""
+    m = re.search(rf"--{re.escape(prop)}: ([^;]+);", css)
+    assert m, f"--{prop} not in the css"
+    v = m.group(1).strip()
+    if (u := re.fullmatch(r'url\("([^"]+)"\)', v)):
+        return u.group(1)
+    if (r := re.fullmatch(r"var\(--([\w-]+)\)", v)):
+        return css_url(css, r.group(1))
+    raise AssertionError(f"--{prop}: {v} names no file")
+
 @pytest.fixture(scope="session")
 def pandoc_deck():
     """render(tmp, md, name, *args): the pptx pandoc writes from md (its images relative to tmp; args

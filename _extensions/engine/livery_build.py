@@ -1427,8 +1427,32 @@ def emit_css(livery: dict, extra: str = "") -> str:
         L += emit_css_dark()
     else:
         L += emit_css_dark_slide(livery)
+    L = css_files_once(L)
     L.append(extra.rstrip("\n"))
     return "\n".join(L).rstrip("\n") + "\n"
+
+
+def css_files_once(L: list[str]) -> list[str]:
+    """Each file the css names, named once: every url("<name>") outside an @font-face (whose src takes
+    no var()) becomes var(--engine-file-<slug>), declared once on html:root after the faces. pandoc's
+    embed-resources inlines every url() it meets, so a logo worn by eight rules was inlined eight
+    times (#184)."""
+    slugs: dict[str, str] = {}
+
+    def ref(m):
+        name = m.group(1)
+        if name not in slugs:
+            slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+            while slug in slugs.values():
+                slug += "-"
+            slugs[name] = slug
+        return f"var(--engine-file-{slugs[name]})"
+
+    out = [line if line.startswith("@font-face") else re.sub(r'url\("([^"]+)"\)', ref, line) for line in L]
+    if slugs:
+        at = max((i for i, line in enumerate(out) if line.startswith("@font-face")), default=0) + 1
+        out.insert(at, "html:root {\n" + "".join(f'  --engine-file-{slug}: url("{name}");\n' for name, slug in slugs.items()) + "}")
+    return out
 
 
 def emit_css_boxes(livery: dict, px) -> list[str]:

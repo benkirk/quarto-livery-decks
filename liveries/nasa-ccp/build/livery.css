@@ -5,6 +5,14 @@
 @font-face { font-family: "TeX Gyre Heros"; font-style: italic; font-weight: 400; font-display: block; src: local("Helvetica Oblique"), local("Helvetica-Oblique"), url("texgyreheros-italic.otf") format("opentype"); }
 @font-face { font-family: "TeX Gyre Heros"; font-style: normal; font-weight: 700; font-display: block; src: local("Helvetica Bold"), local("Helvetica-Bold"), url("texgyreheros-bold.otf") format("opentype"); }
 @font-face { font-family: "TeX Gyre Heros"; font-style: italic; font-weight: 700; font-display: block; src: local("Helvetica Bold Oblique"), local("Helvetica-BoldOblique"), url("texgyreheros-bolditalic.otf") format("opentype"); }
+html:root {
+  --engine-file-content-jpg: url("content.jpg");
+  --engine-file-ccp-emblem-png: url("ccp-emblem.png");
+  --engine-file-meatball-png: url("meatball.png");
+  --engine-file-title-jpg: url("title.jpg");
+  --engine-file-ccp-lockup-png: url("ccp-lockup.png");
+  --engine-file-section-jpg: url("section.jpg");
+}
 :root {
   --engine-primary: #41556B;
   --engine-secondary: #F3AB10;
@@ -247,14 +255,14 @@ html:root {
   --mermaid-label-fg-color: var(--engine-primary-contrast);
   --mermaid-font-family: var(--engine-font-family), Helvetica, Arial, sans-serif;
 }
-.reveal .slides section.slide.level2:not(.engine-section):not(.closing):not(.feature):not(.full):not(.engine-dark) { background: url("content.jpg") center / cover no-repeat; }
+.reveal .slides section.slide.level2:not(.engine-section):not(.closing):not(.feature):not(.full):not(.engine-dark) { background: var(--engine-file-content-jpg) center / cover no-repeat; }
 html:root {
-  --engine-mark-background-logo: url("ccp-emblem.png");
-  --engine-mark-background-insignia: url("meatball.png");
-  --engine-mark-primary-logo: url("ccp-emblem.png");
-  --engine-mark-primary-insignia: url("meatball.png");
-  --engine-mark-dark-logo: url("ccp-emblem.png");
-  --engine-mark-dark-insignia: url("meatball.png");
+  --engine-mark-background-logo: var(--engine-file-ccp-emblem-png);
+  --engine-mark-background-insignia: var(--engine-file-meatball-png);
+  --engine-mark-primary-logo: var(--engine-file-ccp-emblem-png);
+  --engine-mark-primary-insignia: var(--engine-file-meatball-png);
+  --engine-mark-dark-logo: var(--engine-file-ccp-emblem-png);
+  --engine-mark-dark-insignia: var(--engine-file-meatball-png);
 }
 .reveal .slides section.slide .engine-mark-top-left { top: 65.5px; left: 12.8px; width: 93.6px; height: 96.3px; background-position: left top; background-image: var(--engine-mark-background-logo); }
 .reveal .slides section.engine-field .engine-mark-top-left { background-image: var(--engine-mark-primary-logo); }
@@ -374,10 +382,10 @@ div.reveal div.slides section.engine-title.quarto-title-block {
   --engine-cmp-fineprint-color: var(--engine-foreground);
   --engine-cmp-fineprint-justify: flex-end;
   --engine-cmp-eyebrow-display: none;
-  background: url("title.jpg") center / cover no-repeat;
+  background: var(--engine-file-title-jpg) center / cover no-repeat;
 }
-div.reveal div.slides section.engine-title.quarto-title-block::after { background-image: url("meatball.png"); }
-div.reveal div.slides section.engine-title.quarto-title-block .engine-signoff { background-image: url("ccp-lockup.png"); }
+div.reveal div.slides section.engine-title.quarto-title-block::after { background-image: var(--engine-file-meatball-png); }
+div.reveal div.slides section.engine-title.quarto-title-block .engine-signoff { background-image: var(--engine-file-ccp-lockup-png); }
 div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo {
   --engine-cmp-field-display: block;
   --engine-cmp-field-x: 0px;
@@ -486,8 +494,8 @@ div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo
   --engine-cmp-eyebrow-display: none;
   background: none;
 }
-div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo::after { background-image: url("meatball.png"); }
-div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo .engine-signoff { background-image: url("ccp-lockup.png"); }
+div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo::after { background-image: var(--engine-file-meatball-png); }
+div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo .engine-signoff { background-image: var(--engine-file-ccp-lockup-png); }
 html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block {
   --engine-cmp-field-display: block;
   --engine-cmp-field-x: 0px;
@@ -596,8 +604,8 @@ html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-
   --engine-cmp-eyebrow-display: none;
   background: none;
 }
-html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block::after { background-image: url("meatball.png"); }
-html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block .engine-signoff { background-image: url("ccp-lockup.png"); }
+html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block::after { background-image: var(--engine-file-meatball-png); }
+html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block .engine-signoff { background-image: var(--engine-file-ccp-lockup-png); }
 html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo {
   --engine-cmp-field-display: block;
   --engine-cmp-field-x: 0px;
@@ -706,8 +714,8 @@ html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-
   --engine-cmp-eyebrow-display: none;
   background: none;
 }
-html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo::after { background-image: url("meatball.png"); }
-html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo .engine-signoff { background-image: url("ccp-lockup.png"); }
+html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo::after { background-image: var(--engine-file-meatball-png); }
+html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo .engine-signoff { background-image: var(--engine-file-ccp-lockup-png); }
 html div.reveal div.slides section.engine-title.quarto-title-block.engine-band {
   --engine-cmp-field-display: block;
   --engine-cmp-field-x: 0px;
@@ -813,9 +821,9 @@ html div.reveal div.slides section.engine-title.quarto-title-block.engine-band {
   --engine-cmp-fineprint-justify: flex-start;
   --engine-cmp-band-fill: var(--engine-primary);
   --engine-cmp-eyebrow-display: none;
-  background: url("title.jpg") center / cover no-repeat;
+  background: var(--engine-file-title-jpg) center / cover no-repeat;
 }
-html div.reveal div.slides section.engine-title.quarto-title-block.engine-band::after { background-image: url("ccp-emblem.png"); }
+html div.reveal div.slides section.engine-title.quarto-title-block.engine-band::after { background-image: var(--engine-file-ccp-emblem-png); }
 .reveal .slides section.slide.level2.closing {
   --engine-cmp-field-display: block;
   --engine-cmp-field-x: 0px;
@@ -897,10 +905,10 @@ html div.reveal div.slides section.engine-title.quarto-title-block.engine-band::
   --engine-cmp-rule-w: 0px;
   --engine-cmp-rule-h: 0px;
   --engine-cmp-eyebrow-display: none;
-  background: url("title.jpg") center / cover no-repeat;
+  background: var(--engine-file-title-jpg) center / cover no-repeat;
 }
-.reveal .slides section.slide.level2.closing::after { background-image: url("meatball.png"); }
-.reveal .slides section.slide.level2.closing .engine-signoff { background-image: url("ccp-lockup.png"); }
+.reveal .slides section.slide.level2.closing::after { background-image: var(--engine-file-meatball-png); }
+.reveal .slides section.slide.level2.closing .engine-signoff { background-image: var(--engine-file-ccp-lockup-png); }
 html.engine-title-light .reveal .slides section.slide.level2.closing {
   --engine-cmp-field-display: block;
   --engine-cmp-field-x: 0px;
@@ -984,8 +992,8 @@ html.engine-title-light .reveal .slides section.slide.level2.closing {
   --engine-cmp-eyebrow-display: none;
   background: none;
 }
-html.engine-title-light .reveal .slides section.slide.level2.closing::after { background-image: url("meatball.png"); }
-html.engine-title-light .reveal .slides section.slide.level2.closing .engine-signoff { background-image: url("ccp-lockup.png"); }
+html.engine-title-light .reveal .slides section.slide.level2.closing::after { background-image: var(--engine-file-meatball-png); }
+html.engine-title-light .reveal .slides section.slide.level2.closing .engine-signoff { background-image: var(--engine-file-ccp-lockup-png); }
 html .reveal .slides section.slide.level2.closing.engine-band {
   --engine-cmp-field-display: block;
   --engine-cmp-field-x: 0px;
@@ -1067,9 +1075,9 @@ html .reveal .slides section.slide.level2.closing.engine-band {
   --engine-cmp-rule-w: 0px;
   --engine-cmp-rule-h: 0px;
   --engine-cmp-eyebrow-display: none;
-  background: url("title.jpg") center / cover no-repeat;
+  background: var(--engine-file-title-jpg) center / cover no-repeat;
 }
-html .reveal .slides section.slide.level2.closing.engine-band::after { background-image: url("ccp-emblem.png"); }
+html .reveal .slides section.slide.level2.closing.engine-band::after { background-image: var(--engine-file-ccp-emblem-png); }
 .reveal .slides section.slide.engine-section {
   --engine-cmp-field-display: block;
   --engine-cmp-field-x: 0px;
@@ -1151,10 +1159,10 @@ html .reveal .slides section.slide.level2.closing.engine-band::after { backgroun
   --engine-cmp-rule-w: 0px;
   --engine-cmp-rule-h: 0px;
   --engine-cmp-eyebrow-display: none;
-  background: url("section.jpg") center / cover no-repeat;
+  background: var(--engine-file-section-jpg) center / cover no-repeat;
 }
-.reveal .slides section.slide.engine-section::after { background-image: url("ccp-emblem.png"); }
-.reveal .slides section.slide.engine-section .engine-signoff { background-image: url("meatball.png"); }
+.reveal .slides section.slide.engine-section::after { background-image: var(--engine-file-ccp-emblem-png); }
+.reveal .slides section.slide.engine-section .engine-signoff { background-image: var(--engine-file-meatball-png); }
 .reveal .slides section.slide.level2.feature {
   --engine-cmp-field-display: none;
   --engine-cmp-field-x: 0px;

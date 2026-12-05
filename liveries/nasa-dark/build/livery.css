@@ -13,6 +13,13 @@
 @font-face { font-family: "DM Mono"; font-style: normal; font-weight: 400; font-display: block; src: url("DMMono-Regular.ttf") format("truetype"); }
 @font-face { font-family: "DM Mono"; font-style: italic; font-weight: 400; font-display: block; src: url("DMMono-Italic.ttf") format("truetype"); }
 @font-face { font-family: "DM Mono"; font-style: normal; font-weight: 500; font-display: block; src: url("DMMono-Medium.ttf") format("truetype"); }
+html:root {
+  --engine-file-starfield-jpg: url("starfield.jpg");
+  --engine-file-meatball-png: url("meatball.png");
+  --engine-file-nasa-name-white-png: url("nasa-name-white.png");
+  --engine-file-meatball-rule-png: url("meatball-rule.png");
+  --engine-file-earth-limb-jpg: url("earth-limb.jpg");
+}
 :root {
   --engine-primary: #0032A0;
   --engine-secondary: #8A8D8F;
@@ -222,14 +229,14 @@ html:root {
   --mermaid-label-fg-color: var(--engine-primary-contrast);
   --mermaid-font-family: var(--engine-font-family), Helvetica, Arial, sans-serif;
 }
-.reveal .slides section.slide.level2:not(.engine-section):not(.closing):not(.feature):not(.full):not(.engine-dark) { background: url("starfield.jpg") center / cover no-repeat; }
+.reveal .slides section.slide.level2:not(.engine-section):not(.closing):not(.feature):not(.full):not(.engine-dark) { background: var(--engine-file-starfield-jpg) center / cover no-repeat; }
 html:root {
-  --engine-mark-background-logo: url("meatball.png");
-  --engine-mark-background-signoff: url("nasa-name-white.png");
-  --engine-mark-primary-logo: url("meatball-rule.png");
-  --engine-mark-primary-signoff: url("nasa-name-white.png");
-  --engine-mark-dark-logo: url("meatball.png");
-  --engine-mark-dark-signoff: url("nasa-name-white.png");
+  --engine-mark-background-logo: var(--engine-file-meatball-png);
+  --engine-mark-background-signoff: var(--engine-file-nasa-name-white-png);
+  --engine-mark-primary-logo: var(--engine-file-meatball-rule-png);
+  --engine-mark-primary-signoff: var(--engine-file-nasa-name-white-png);
+  --engine-mark-dark-logo: var(--engine-file-meatball-png);
+  --engine-mark-dark-signoff: var(--engine-file-nasa-name-white-png);
 }
 .reveal .slides section.slide .engine-mark-top-right { top: 40.5px; right: var(--engine-margin); width: 82.0px; height: 67.5px; background-position: right top; background-image: var(--engine-mark-background-logo); }
 .reveal .slides section.engine-field .engine-mark-top-right { background-image: var(--engine-mark-primary-logo); }
@@ -237,7 +244,7 @@ html:root {
 .reveal .slides section.slide .engine-mark-bottom-left { bottom: 31.5px; left: var(--engine-margin); width: 559.6px; height: 25.2px; background-position: left bottom; background-image: var(--engine-mark-background-signoff); }
 .reveal .slides section.engine-field .engine-mark-bottom-left { background-image: var(--engine-mark-primary-signoff); }
 .reveal .slides section.engine-dark .engine-mark-bottom-left { background-image: var(--engine-mark-dark-signoff); }
-.reveal .slides section.engine-title .engine-title-photo-default { background: url("earth-limb.jpg") center / cover no-repeat; }
+.reveal .slides section.engine-title .engine-title-photo-default { background: var(--engine-file-earth-limb-jpg) center / cover no-repeat; }
 .reveal .slides section table { --engine-boxes-table-head-rule-color: var(--engine-primary-contrast); }
 .reveal .slides section .engine-details-tab { --engine-details-fill: var(--engine-primary-contrast); }
 /* compositions (livery_build.py compositions()): boxes in slide px, roles as vars */
@@ -347,8 +354,8 @@ div.reveal div.slides section.engine-title.quarto-title-block {
   --engine-cmp-eyebrow-display: none;
   background: none;
 }
-div.reveal div.slides section.engine-title.quarto-title-block::after { background-image: url("meatball.png"); }
-div.reveal div.slides section.engine-title.quarto-title-block .engine-signoff { background-image: url("nasa-name-white.png"); }
+div.reveal div.slides section.engine-title.quarto-title-block::after { background-image: var(--engine-file-meatball-png); }
+div.reveal div.slides section.engine-title.quarto-title-block .engine-signoff { background-image: var(--engine-file-nasa-name-white-png); }
 div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo {
   --engine-cmp-field-display: block;
   --engine-cmp-field-x: 0px;
@@ -455,8 +462,8 @@ div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo
   --engine-cmp-eyebrow-display: none;
   background: none;
 }
-div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo::after { background-image: url("meatball.png"); }
-div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo .engine-signoff { background-image: url("nasa-name-white.png"); }
+div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo::after { background-image: var(--engine-file-meatball-png); }
+div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo .engine-signoff { background-image: var(--engine-file-nasa-name-white-png); }
 html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block {
   --engine-cmp-field-display: block;
   --engine-cmp-field-x: 0px;
@@ -563,8 +570,8 @@ html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-
   --engine-cmp-eyebrow-display: none;
   background: none;
 }
-html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block::after { background-image: url("meatball.png"); }
-html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block .engine-signoff { background-image: url("nasa-name-white.png"); }
+html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block::after { background-image: var(--engine-file-meatball-png); }
+html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block .engine-signoff { background-image: var(--engine-file-nasa-name-white-png); }
 html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo {
   --engine-cmp-field-display: block;
   --engine-cmp-field-x: 0px;
@@ -671,8 +678,8 @@ html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-
   --engine-cmp-eyebrow-display: none;
   background: none;
 }
-html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo::after { background-image: url("meatball.png"); }
-html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo .engine-signoff { background-image: url("nasa-name-white.png"); }
+html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo::after { background-image: var(--engine-file-meatball-png); }
+html.engine-title-light div.reveal div.slides section.engine-title.quarto-title-block.engine-title-photo .engine-signoff { background-image: var(--engine-file-nasa-name-white-png); }
 html div.reveal div.slides section.engine-title.quarto-title-block.engine-band {
   --engine-cmp-field-display: block;
   --engine-cmp-field-x: 0px;
@@ -780,8 +787,8 @@ html div.reveal div.slides section.engine-title.quarto-title-block.engine-band {
   --engine-cmp-eyebrow-display: none;
   background: none;
 }
-html div.reveal div.slides section.engine-title.quarto-title-block.engine-band::after { background-image: url("meatball.png"); }
-html div.reveal div.slides section.engine-title.quarto-title-block.engine-band .engine-signoff { background-image: url("nasa-name-white.png"); }
+html div.reveal div.slides section.engine-title.quarto-title-block.engine-band::after { background-image: var(--engine-file-meatball-png); }
+html div.reveal div.slides section.engine-title.quarto-title-block.engine-band .engine-signoff { background-image: var(--engine-file-nasa-name-white-png); }
 .reveal .slides section.slide.level2.closing {
   --engine-cmp-field-display: block;
   --engine-cmp-field-x: 0px;
@@ -865,8 +872,8 @@ html div.reveal div.slides section.engine-title.quarto-title-block.engine-band .
   --engine-cmp-eyebrow-display: none;
   background: none;
 }
-.reveal .slides section.slide.level2.closing::after { background-image: url("meatball.png"); }
-.reveal .slides section.slide.level2.closing .engine-signoff { background-image: url("nasa-name-white.png"); }
+.reveal .slides section.slide.level2.closing::after { background-image: var(--engine-file-meatball-png); }
+.reveal .slides section.slide.level2.closing .engine-signoff { background-image: var(--engine-file-nasa-name-white-png); }
 html.engine-title-light .reveal .slides section.slide.level2.closing {
   --engine-cmp-field-display: block;
   --engine-cmp-field-x: 0px;
@@ -950,8 +957,8 @@ html.engine-title-light .reveal .slides section.slide.level2.closing {
   --engine-cmp-eyebrow-display: none;
   background: none;
 }
-html.engine-title-light .reveal .slides section.slide.level2.closing::after { background-image: url("meatball.png"); }
-html.engine-title-light .reveal .slides section.slide.level2.closing .engine-signoff { background-image: url("nasa-name-white.png"); }
+html.engine-title-light .reveal .slides section.slide.level2.closing::after { background-image: var(--engine-file-meatball-png); }
+html.engine-title-light .reveal .slides section.slide.level2.closing .engine-signoff { background-image: var(--engine-file-nasa-name-white-png); }
 html .reveal .slides section.slide.level2.closing.engine-band {
   --engine-cmp-field-display: block;
   --engine-cmp-field-x: 0px;
@@ -1035,8 +1042,8 @@ html .reveal .slides section.slide.level2.closing.engine-band {
   --engine-cmp-eyebrow-display: none;
   background: none;
 }
-html .reveal .slides section.slide.level2.closing.engine-band::after { background-image: url("meatball.png"); }
-html .reveal .slides section.slide.level2.closing.engine-band .engine-signoff { background-image: url("nasa-name-white.png"); }
+html .reveal .slides section.slide.level2.closing.engine-band::after { background-image: var(--engine-file-meatball-png); }
+html .reveal .slides section.slide.level2.closing.engine-band .engine-signoff { background-image: var(--engine-file-nasa-name-white-png); }
 .reveal .slides section.slide.engine-section {
   --engine-cmp-field-display: block;
   --engine-cmp-field-x: 0px;
@@ -1122,8 +1129,8 @@ html .reveal .slides section.slide.level2.closing.engine-band .engine-signoff { 
   --engine-cmp-eyebrow-display: block;
   background: none;
 }
-.reveal .slides section.slide.engine-section::after { background-image: url("meatball-rule.png"); }
-.reveal .slides section.slide.engine-section .engine-signoff { background-image: url("nasa-name-white.png"); }
+.reveal .slides section.slide.engine-section::after { background-image: var(--engine-file-meatball-rule-png); }
+.reveal .slides section.slide.engine-section .engine-signoff { background-image: var(--engine-file-nasa-name-white-png); }
 .reveal .slides section.slide.level2.feature {
   --engine-cmp-field-display: none;
   --engine-cmp-field-x: 0px;
