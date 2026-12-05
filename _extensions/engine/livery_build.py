@@ -577,8 +577,9 @@ def boxes(b: dict, hexof, roles=()) -> dict:
 
 
 def half(v: float) -> float:
-    """v to the nearest half point (an int when it is a whole one, so the json reads 12, not 12.0)."""
-    v = math.floor(v * 2 + 0.5) / 2   # halves up, not to even (16.25 is 16.5)
+    """v to the nearest half point (livery.half_pt(): halves up, 16.25 is 16.5), an int when it is a whole
+    one, so the json reads 12, not 12.0."""
+    v = livery_mod.half_pt(v)
     return int(v) if v == int(v) else v
 
 
