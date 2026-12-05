@@ -34,6 +34,12 @@ A release's entry is written here before its tag is pushed, and becomes its note
   was drawn at the template's 18 pt, a line taller than the rest and than the measure the note is
   placed by (Public Sans liveries showed it; Poppins' taller rows hid it). An empty cell is now an
   end mark at its row's size, as PowerPoint writes one, and its row is as tall as the others.
+- **A PDF slide's picture gives up the room its slide lacks**: the PDF cannot shrink a slide
+  that runs long, so a note under a plot or picture that filled the body ran past the foot, into
+  the footer (onto nasa's bottom wordmark, and silently under the liveries with nothing there). A
+  slide's one picture is now set shorter by what the slide lacks, at most a quarter of its height,
+  so what follows it ends above the foot, as the HTML's autofit does. It takes one more LaTeX run
+  where a slide needs it. A slide with two pictures is left as it is.
 - **A card's text is on top in PowerPoint**: a card's hairline border (a picked card's outline)
   lay over the whole card inside its group, so a click on the text hit the border. It now sits
   under the text, still drawn over the card's fill and head band; the card stays one group.

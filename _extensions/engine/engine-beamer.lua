@@ -156,6 +156,7 @@ local function hoist_footnotes(blocks)
       else
         out:extend(body)
       end
+      out:insert(latex("\\enginefitend"))   -- the theme's fit: where the body ends (after its footnotes)
       out:extend(tail)
     end
   end

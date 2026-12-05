@@ -565,7 +565,13 @@ and the image's smoke test a bare directory with no Makefile at all (`make -f
   XeLaTeX (TinyTeX or TeX Live) and Quarto >= 1.6, the engine's floor (`quarto-required` in the
   shared `_quarto.yml`; `conda-env.yaml` pins 1.11, the image's: `>=1.11,<1.12`, since an open floor once let the image take a new minor unseen; a new minor is evaluated first, as 1.10 and 1.11 were). Beamer has no autofit: dense slides
   overflow silently, so render the PDF and look at it, then trim the content
-  or add `{.shrink}` to the heading. A full-width 16:9 screenshot is taller than
+  or add `{.shrink}` to the heading. One thing fits itself: a frame's lone figure (every picture
+  goes through pandoc's `\pandocbounded`, which the inner theme wraps, `\engine@fitfigure`) is set
+  shorter by what the frame lacks, at most `\engine@fitcap` (0.25) of its height, in two passes:
+  `engine-beamer.lua` ends every content frame with `\enginefitend` (after its footnotes, so the
+  springs put a fitting frame's end at the foot), which writes the page, its figure count, the
+  shrink wanted and the figure's height to the aux in whole points (latexmk reruns while the aux
+  changes) and "Rerun to get" to the log while it moves (Quarto and latexmk both rerun on it). A full-width 16:9 screenshot is taller than
   the frame's content area; cap it with `{height="72%" fig-align="center"}`
   (pptx ignores the attribute and fits the placeholder anyway).
 - **HTML** is `--to engine-revealjs`, from the same extension (see

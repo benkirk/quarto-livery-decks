@@ -372,6 +372,59 @@
   \par{\usebeamerfont{caption}\vskip\engine@boxes@note@gap em\centering\color{BrandMuted}#1\par}}
 
 % ---------------------------------------------------------------------------
+% fit: a frame's one figure gives up the height its frame lacks, as HTML's autofit fits a slide.
+% beamer has no autofit and TeX cannot measure what stands above a figure in its frame, so it takes
+% two passes: the Quarto filter ends every content frame with \enginefitend, which records where
+% the body ends on the page (the aux file, at shipout) with the figures it held (each picture goes
+% through pandoc's \pandocbounded); on the next run a page's lone figure is set that much shorter
+% (its width with it), at most \engine@fitcap of its height, so the body ends above
+% geometry.body-bottom. The footnote springs stand the footnotes on the floor, so a frame that fits
+% ends at the foot and one that does not ends past it, whatever follows the figure (a ::: note, a
+% caption, text, footnotes). The log asks for a rerun while a page's fit moves ("Rerun to get",
+% which Quarto and latexmk both read); a page with two or more figures, or none, is not fitted.
+% ---------------------------------------------------------------------------
+\def\engine@fitcap{0.25}
+\newcount\engine@fitn \newdimen\engine@fitapplied \newdimen\engine@fitheight \newbox\engine@fitb
+\def\engine@fitfoot{\dimexpr\paperheight-\engine@geom@bodybottom\paperheight\relax}   % from the paper's bottom
+% \engine@fitpos{page}{figures}{shrink wanted}{height}, in whole points (latexmk reruns while the aux
+% file changes, and \resizebox moves the body's end by a few sp a run): the next run's shrink
+\def\engine@fitpos#1#2#3#4{\ifnum#2=\@ne
+  \expandafter\xdef\csname engine@fit@#1\endcsname{\the\numexpr\engine@fitclamp{#3}{#4}\relax pt}\fi}
+% a shrink in points, at least 1 (else none) and at most \engine@fitcap of the height
+\def\engine@fitclamp#1#2{\ifnum#1<\@ne 0\else\ifnum#1>\numexpr\dimexpr\engine@fitcap\dimexpr#2pt\relax\relax/65536\relax
+  \numexpr\dimexpr\engine@fitcap\dimexpr#2pt\relax\relax/65536\relax\else#1\fi\fi}
+\newcommand\engine@fitfigure[1]{%
+  \leavevmode   % a paragraph, as pandoc's \usebox starts one: its skip, and a \centering round it
+  \global\advance\engine@fitn\@ne
+  \setbox\engine@fitb\hbox{#1}%
+  \global\engine@fitheight=\dimexpr\ht\engine@fitb+\dp\engine@fitb\relax
+  \ifcsname engine@fit@\the\c@page\endcsname
+    \global\engine@fitapplied=\csname engine@fit@\the\c@page\endcsname\relax
+  \fi
+  \ifdim\engine@fitapplied>\z@
+    \resizebox*{!}{\dimexpr\engine@fitheight-\engine@fitapplied\relax}{\box\engine@fitb}%
+  \else\box\engine@fitb\fi}
+\AtBeginDocument{\ifdefined\pandocbounded
+  \let\engine@pandocbounded\pandocbounded
+  \renewcommand\pandocbounded[1]{\engine@fitfigure{\engine@pandocbounded{#1}}}\fi}
+\AddToHook{shipout/after}{\global\engine@fitn\z@ \global\engine@fitapplied\z@ \global\engine@fitheight\z@}
+% at shipout: the shrink the page's lone figure wants, the last one corrected by how far the body
+% ended past the foot (whole points), its height, and the rerun message while that moves
+\def\engine@fitwant{\the\numexpr\dimexpr\engine@fitapplied+\engine@fitfoot-\pdflastypos sp\relax/65536\relax}
+\def\engine@fitpts{\the\numexpr\engine@fitheight/65536\relax}
+\def\engine@fitrerun{\ifnum\engine@fitn=\@ne
+  \ifnum\numexpr\engine@fitclamp{\engine@fitwant}{\engine@fitpts}\relax=\numexpr\engine@fitapplied/65536\relax\else
+    \engine@fitmsg\fi\fi}
+\def\engine@fitmsg{Package Engine Warning: Rerun to get the figure on page \the\c@page\space to fit its frame.}
+\ifdefined\pdfsavepos
+  \newcommand\enginefitend{\par\pdfsavepos
+    \write\@auxout{\string\engine@fitpos{\the\c@page}{\the\engine@fitn}{\engine@fitwant}{\engine@fitpts}}%
+    \write-1{\engine@fitrerun}}
+\else
+  \newcommand\enginefitend{}   % no \pdfsavepos (LuaTeX names it \savepos): no fit
+\fi
+
+% ---------------------------------------------------------------------------
 % movie: the PDF plays no movie (docs/authoring.md "Movies": a deliberate departure, no viewer plays
 % one everywhere), so it shows the movie's poster with a play badge over its center, the whole a link
 % to the movie. The Quarto filter writes it for an image whose source is a movie; by hand:

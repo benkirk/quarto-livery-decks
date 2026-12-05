@@ -763,9 +763,12 @@ shrinks its body text (down to 65%) until it fits, keeping the title size.
 
 PPTX silently ignores `{.smaller}`; revealjs honors it. Opt a slide out of
 the HTML autofit with `{.no-autofit}` (or `{.scrollable}`), or a whole deck
-with `themeoptions: [autofit=false]`. Beamer never shrinks overflowing text: add
-`{.shrink}` to a dense slide's heading to scale that one slide down (pptx ignores the
-class), or check it with `make qa`.
+with `themeoptions: [autofit=false]`. Beamer never shrinks overflowing text, but a slide's one
+picture or plot gives up the height its slide lacks, up to a quarter of its own, so a note or
+text under it ends above the body's foot (the PDF is set twice for it: the first run measures
+where the body ends). A slide with two pictures, or one that needs more, still overflows: add
+`{.shrink}` to a dense slide's heading to scale that one slide down (pptx ignores the class), or
+check it with `make qa`.
 
 ## Checking a deck
 
@@ -781,7 +784,8 @@ class), or check it with `make qa`.
     a plot's text in a Type 3 font (matplotlib's for cu's, nsi's and nasa-ccp's faces), whose
     boxes are twice the glyphs, overlaps only where the page's pixels show no gap between the lines;
   - a PDF picture or drawing that runs under the body's foot (a figure too tall for the room
-    the text above it leaves: the PDF has no autofit), read from the page's pixels;
+    the text above it leaves, past the quarter a lone figure gives up; see
+    [About text autofit](#about-text-autofit)), read from the page's pixels;
   - HTML content past the right edge, a `{.full}` caption that wraps, and a `::: note`
     paragraph that wraps (each is one caption line);
   - a code block taller than its box in HTML: it scrolls inside the box, so the slide never
