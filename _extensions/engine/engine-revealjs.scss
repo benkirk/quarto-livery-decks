@@ -1223,6 +1223,9 @@ html.reveal-print .reveal .slides section.slide.level2.feature.engine-feature-co
   a { color: inherit; }
 }
 .reveal.has-dark-background .slide-number { color: var(--engine-on-dark); }   // roles.on-dark
+// the slide menu in the livery's face: reveal-menu's menu.css names reveal's default, Source Sans Pro,
+// which html_post.py drops from a self-contained deck (html: it outranks the plugin's rule in any order)
+html .slide-menu-wrapper { font-family: var(--engine-font-family, $font-family-sans-serif), Helvetica, Arial, sans-serif; }
 .reveal .footer {
   color: var(--engine-muted);
   font-size: var(--engine-type-footer, 14px);

@@ -89,6 +89,7 @@ else
 # ---- native: the activated conda env (or the image itself) ----
 
 pptx_post          := $(FRAMEWORK_ROOT)_extensions/engine/pptx_post.py
+html_post          := $(FRAMEWORK_ROOT)_extensions/engine/html_post.py
 livery_py          := $(FRAMEWORK_ROOT)_extensions/engine/livery.py
 deck_qa            := $(FRAMEWORK_ROOT)common/utils/deck_qa.py
 slide_shot         := $(FRAMEWORK_ROOT)common/utils/slide_shot.py
@@ -331,10 +332,12 @@ endef
 
 # The engine's HTML dependency (livery.css, its fonts and logos) is named for the engine's
 # version, not the livery, and quarto keeps a copied file that is newer than its source: after
-# a LIVERY switch the deck would wear the old livery's css and marks. So drop it first.
+# a LIVERY switch the deck would wear the old livery's css and marks. So drop it first. Then
+# html_post.py: a self-contained deck's unused faces out (Quarto embeds after its postprocessors).
 define render_html
 	rm -rf $(@:.html=_files)/libs/quarto-contrib/engine-revealjs-*
 	ENGINE_FORMAT=html quarto render $< --to engine-revealjs -o $@ $(fig_size) $(meta_file) $(details_meta)
+	python3 $(html_post) $@
 endef
 
 define render_pdf
