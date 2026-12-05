@@ -167,7 +167,9 @@ background-image: none          # every content slide: no livery picture, no wav
   your ground, so the title still sits on its band.
 - Content slides only. A `.feature` slide's `background-image` is its photo, as always; a `.full`
   or `.brand-dark` slide has a ground of its own and ignores the attributes (with a warning) and
-  the deck's setting; covers, dividers and the closing slide keep the livery's.
+  the deck's setting; covers, dividers and the closing slide keep the livery's. So does a slide
+  opened by `---` with no heading, in every format: the setting rides on a slide's heading, so
+  give such a slide one.
 - A picture is a `.jpg` or a `.png`, the types every format draws. One that is missing, or of
   another type (an `.svg`), is warned of, and the livery's ground stays.
 
