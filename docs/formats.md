@@ -146,13 +146,18 @@ Per deck, `make pptx` runs:
    - `marking`: the marking strips on every slide (a deck's `marking:`, else each strip's
      default text; see [authoring.md "Front matter and slide kinds"](authoring.md#front-matter-and-slide-kinds)).
    - `watermark`: a deck's `watermark:` (or the livery's default text) on every slide, turned and
-     faint, behind the slide's first shape that holds text; after every step that adds a slide's
-     shapes.
+     faint, as a picture of the word (Google Slides drops a transparent text run's alpha), behind
+     the slide's first shape that holds text; after every step that adds a slide's shapes.
    - `type_step`: applies a deck's `type-body:` or `type-scale:` (see [authoring.md "Text sizes and the slide size"](authoring.md#text-sizes-and-the-slide-size)),
      last, to every size the steps before it set (the strip's too, as HTML and PDF scale it).
 
 `make html` (revealjs) and `make pdf` (beamer) run step 1 with the engine's own format and
 filters, which draw everything step 2 adds to the pptx.
+
+Every render starts a fresh Jupyter kernel (`--execute-daemon 0`). Run from a terminal, Quarto
+otherwise keeps a deck's kernel alive for five minutes and reuses it. A livery switch doesn't
+restart it, so the next build would draw its plots in the first build's livery and size them for
+its format. A bare `quarto render` from a terminal still keeps the kernel; build with `make`.
 
 Every output depends on the deck's fragments and the livery's files, and on the engine's own
 sources (its filters, themes, pptx steps and plot helper), so an edit to any of them rebuilds the

@@ -195,7 +195,10 @@ and the image's smoke test a bare directory with no Makefile at all (`make -f
   `--to engine-pptx`, the engine's format (`_extension.yml`: the template default, `slide-level`,
   `toc` and the nine pptx filters in order; a project's `reference-doc:` wins).
   `Make.common` names the output after the directory (`OUT`) and auto-symlinks
-  `_quarto.yml` and `_extensions`. The pptx recipe then runs the engine's `pptx_post.py`,
+  `_quarto.yml` and `_extensions`. Every `quarto render` has `--execute-daemon 0` (`no_daemon`): from a terminal Quarto keeps a deck's
+  kernel 300 s and reuses it across a livery or format switch, whose environment (`LIVERY_DIR`,
+  `MATPLOTLIBRC`, `ENGINE_FORMAT`) and imported `livery_mpl` are the first render's; never
+  `--no-execute-daemon`, which swallows the next argument. The pptx recipe then runs the engine's `pptx_post.py`,
   which opens the deck once, runs the steps of `pptx_steps/` in order and saves once:
   `svg_fallback` (a PNG for each SVG plot, the SVG on Office's `svgBlip` extension, by
   `rsvg-convert`: conda-forge librsvg), `notes_clrmap` (each notes slide's `p:clrMapOvr`,

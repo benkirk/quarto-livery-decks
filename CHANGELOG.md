@@ -41,6 +41,10 @@ A release's entry is written here before its tag is pushed, and becomes its note
   and wear mermaid's default theme, not the livery's colors and face (the trade). Live mermaid
   stays the default.
 - **`html_weight.py`** (`common/utils/`) prints where a self-contained deck's bytes go.
+- **Plots follow a livery switch** made from a terminal. Quarto kept a deck's Jupyter kernel alive
+  for five minutes and reused it, so `make LIVERY=cu` right after an ncar build drew its plots in
+  ncar's colors until the kernel was killed, and an interactive `make all` could size the PDF's
+  plots as the pptx's. Every render now starts a fresh kernel (`--execute-daemon 0`).
 - **The pptx watermark is faint in Google Slides too** (#183): it was a text run with a
   transparency, which Google Slides' import drops, so `watermark: DRAFT` showed solid across every
   slide. It is now a picture of the word, in the same face, color, opacity, size and angle, which

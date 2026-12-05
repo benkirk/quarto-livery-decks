@@ -77,3 +77,14 @@ def test_system_make_parses_the_dispatch(deck):
         r = subprocess.run(["/usr/bin/make", "-n", "-C", str(deck), "pptx", f"DECKS_RUNTIME={runtime}"],
                            capture_output=True, text=True, env={"PATH": "/usr/bin:/bin"})
         assert r.returncode == 0 and mark in r.stdout, f"{runtime}: {r.stderr[-400:]}"
+
+
+def test_every_render_a_fresh_kernel(deck):
+    """Each format's `quarto render` asks for a fresh Jupyter kernel (`--execute-daemon 0`): from a
+    terminal Quarto otherwise reuses a kept kernel, whose environment and imported livery_mpl are the
+    first render's, so a livery switch or the next format drew its plots as the first. Never
+    `--no-execute-daemon`, which swallows the argument after it (Quarto 1.11)."""
+    r = make_deck(deck, "pptx", "html", "pdf", "DECKS_RUNTIME=native", dry=True)
+    renders = [ln for ln in r.stdout.splitlines() if "quarto render" in ln]
+    assert len(renders) == 3, r.stdout[-800:]
+    assert all("--execute-daemon 0" in ln and "--no-execute-daemon" not in ln for ln in renders), renders
