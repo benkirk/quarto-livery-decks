@@ -888,12 +888,18 @@ local function card_attrs(col, default)
   return c
 end
 
+-- A role's or blend's "#RRGGBB" in livery.json, nil for a name that is neither (livery.py's hex(), less
+-- its palette names: a deck names roles).
+local function role_hex(livery, name)
+  return (livery.roles or {})[name] or (livery.blends or {})[name]
+end
+
 -- A card's or strip's role= as every format draws it: a role or a blend of livery.json, else default
 -- (the card's place in its row, a strip's accent); a name that is neither warns and takes the
 -- default, as pptx_steps/grid.py does for the pptx.
 local function box_role(livery, role, default, who)
   if role == nil or role == default then return default end
-  if livery.roles[role] or (livery.blends and livery.blends[role]) then return role end
+  if role_hex(livery, role) then return role end
   warn(who .. ": role=\"" .. role .. "\" is not a role or a blend of the livery; " .. default)
   return default
 end
@@ -913,7 +919,7 @@ local GLYPHS = { done = "✓", warn = "⚠", fail = "✗" }
 local DASHES = { "—", "–", "--" }   -- pandoc's smart quotes make `--` an en dash before a filter sees it
 local function quote_parts(b, livery, who)
   local role = b.t == "Div" and b.attributes["role"] or nil
-  if role and livery and not (livery.roles[role] or (livery.blends and livery.blends[role])) then
+  if role and livery and not role_hex(livery, role) then
     warn(who .. ": role=\"" .. role .. "\" is not a role or a blend of the livery; the quote bar's color")
     role = nil
   end
@@ -1359,6 +1365,19 @@ local function top_galleries(blocks, who, draw)
                    function(b) return gallery_items(b, who) end, draw, who, "pictures")
 end
 
+-- The slide a heading opens, when it is not a content slide: "feature" or "closing" (the composed
+-- slides, whose bodies are the composition's), "divider" (a heading above the slide level),
+-- "untitled" (no heading: the blocks before the first, or after a rule); nil for a content slide
+-- (a .full one included: its figure is the format's .full branch's).
+local function composed_kind(blk, level)
+  if blk.t ~= "Header" then return "untitled" end
+  if blk.level < level then return "divider" end
+  for _, c in ipairs(blk.classes) do
+    if c == "feature" or c == "closing" then return c end
+  end
+  return nil
+end
+
 -- The content slides' ground (#background-image): what lies behind a content slide's furniture, the
 -- livery's art.content picture and its waves by default. The deck's `background-image: none | <file>`
 -- and `background-color: <role | blend | hex>` set every content slide's; a content slide's heading
@@ -1385,7 +1404,7 @@ local GROUND_TYPES = { jpg = true, jpeg = true, png = true }
 -- A ground color as "#RRGGBB": a livery role, a blend, or a hex (#rrggbb, rrggbb); nil and warned
 -- for anything else (where: the key, for the warning).
 local function ground_color(v, livery, who, where)
-  local hex = (livery.roles or {})[v] or (livery.blends or {})[v]
+  local hex = role_hex(livery, v)
   if not hex and v:match("^#?%x%x%x%x%x%x$") then hex = (v:sub(1, 1) == "#" and v or ("#" .. v)) end
   if not hex then
     warn(who .. ": " .. where .. " \"" .. v .. "\" is not a role, a blend or a hex color; ignored")
@@ -1464,7 +1483,7 @@ end
 local function grounds(blocks, meta, livery, level, who, mark)
   local deck = deck_ground(meta, livery, who)
   for _, b in ipairs(blocks) do
-    if b.t == "Header" and b.level == level and not has_class(b, "feature") and not has_class(b, "closing") then
+    if b.t == "Header" and b.level == level and not composed_kind(b, level) then
       local own = false
       for _, k in ipairs(GROUND_ATTRS) do own = own or b.attributes[k] ~= nil end
       local name = pandoc.utils.stringify(b.content)
@@ -1506,19 +1525,6 @@ local function grounds(blocks, meta, livery, level, who, mark)
     end
   end
   return blocks
-end
-
--- The slide a heading opens, when it is not a content slide: "feature" or "closing" (the composed
--- slides, whose bodies are the composition's), "divider" (a heading above the slide level),
--- "untitled" (no heading: the blocks before the first, or after a rule); nil for a content slide
--- (a .full one included: its figure is the format's .full branch's).
-local function composed_kind(blk, level)
-  if blk.t ~= "Header" then return "untitled" end
-  if blk.level < level then return "divider" end
-  for _, c in ipairs(blk.classes) do
-    if c == "feature" or c == "closing" then return c end
-  end
-  return nil
 end
 
 -- A gallery outside a content slide (composed_kind(): where) is not drawn in any format: each
@@ -1599,7 +1605,7 @@ return {
   is_gallery = is_gallery, gallery_items = gallery_items, para_images = para_images, top_galleries = top_galleries,
   cell_figure = cell_figure, latex_figure = latex_figure, text_after_shape = text_after_shape, grid_draws = grid_draws, base64 = base64, simple_table = simple_table, tabled_row = tabled_row,
   composed_kind = composed_kind, unwrap_galleries = unwrap_galleries,
-  grounds = grounds, deck_ground = deck_ground, ground_color = ground_color,
+  grounds = grounds,
   latex_file = latex_file, is_rendered = is_rendered, decode_src = decode_src, encode_src = encode_src,
   is_movie = is_movie, movie = movie, strip_movie_attrs = strip_movie_attrs, ensure_poster = ensure_poster,
   movie_stand_in = movie_stand_in, file_exists = file_exists,
