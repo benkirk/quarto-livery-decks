@@ -41,6 +41,11 @@ A release's entry is written here before its tag is pushed, and becomes its note
   and wear mermaid's default theme, not the livery's colors and face (the trade). Live mermaid
   stays the default.
 - **`html_weight.py`** (`common/utils/`) prints where a self-contained deck's bytes go.
+- **The pptx watermark is faint in Google Slides too** (#183): it was a text run with a
+  transparency, which Google Slides' import drops, so `watermark: DRAFT` showed solid across every
+  slide. It is now a picture of the word, in the same face, color, opacity, size and angle, which
+  PowerPoint, Keynote, LibreOffice and Google Slides all show faint; it is no longer text to edit
+  in PowerPoint.
 
 ### Liveries
 

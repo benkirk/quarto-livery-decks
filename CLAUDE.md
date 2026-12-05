@@ -413,7 +413,10 @@ and the image's smoke test a bare directory with no Makefile at all (`make -f
   feature panel) covers it. PDF: `\enginewatermark{}` (the filter writes it), drawn by the
   background template after every style and before the marking strips (`EngineC<comp>Text` on a
   composed frame). pptx: slide-layout.lua's `engine-watermark`, `pptx_steps/watermark.py`: a
-  turned text box "Watermark" with an `a:alpha` run, inserted before the slide's first shape that
+  turned picture "Watermark" (#183: Google Slides' import drops a text fill's `a:alpha` and showed
+  the word solid; it keeps a PNG's), the word rendered by PIL in the livery's bold base face at the
+  livery's size times the deck's type step (`type_step` sizes text only), its ink at the opacity,
+  one PNG per color, inserted before the slide's first shape that
   holds text (behind the title; over a cover's field and marks, a feature's photo and bar; the
   composition by layout name, a feature by its "Photo" shape). `deck_qa` skips the element, and
   its PDF word checks drop the turned word's pieces (pdftotext `-bbox` gives letters in boxes as

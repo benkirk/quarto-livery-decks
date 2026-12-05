@@ -78,7 +78,9 @@ probes for a system copy
   default): on a content slide that color, on a cover, divider, closing or photo slide the
   slide's own text color, on a `{.brand-dark}` slide on-dark, so it reads on every field. A
   livery may set default text every deck under it shows; `watermark: none` drops it. A box
-  placed on its own (a `{.full}` figure, a photo slide's panel) covers it.
+  placed on its own (a `{.full}` figure, a photo slide's panel) covers it. In the pptx it is a
+  picture of the word (Google Slides would show a transparent text run solid), so it is not
+  editable there.
 - `embed-resources: true` and `chalkboard: false` under `format: engine-revealjs:` make the HTML
   one self-contained file, and `mermaid-format: png` there draws its diagrams as pictures, without
   mermaid.js: [formats.md "A self-contained deck"](formats.md#a-self-contained-deck).
