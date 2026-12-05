@@ -490,7 +490,9 @@ and the image's smoke test a bare directory with no Makefile at all (`make -f
   back; content slides only (a `.feature`'s background-image is its photo, `.full` and a light
   livery's `.brand-dark` warn and ignore). `engine-common.lua`'s `grounds()` the one walk (the
   attributes and the deck's keys taken off: pandoc's beamer template made a document's
-  background-image every frame's `\usebackgroundtemplate`), a picture cover-fit, a color under it;
+  background-image every frame's `\usebackgroundtemplate`), a picture (a `.jpg` or `.png`,
+  `GROUND_TYPES`: what every format draws; another type or a missing file warned, the livery's ground
+  kept) cover-fit, a color under it;
   everything but the art and waves stays. The livery's `art.content-bands` (header, footer:
   `livery_build.content_bands()`, the boxes at `frametitle.body` and `geometry.body-bottom` as
   `livery.json` `art.bands` and `\engine@band@<name>`) are the content art's furniture, cropped

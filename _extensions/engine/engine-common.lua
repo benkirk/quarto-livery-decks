@@ -1363,6 +1363,9 @@ end
 -- feature's drawers), covers, dividers and the closing slide are untouched, and a .full slide or a light
 -- livery's .brand-dark slide (their own grounds) ignores the slide's attributes, warned, and the deck's.
 local GROUND_ATTRS = { "background-image", "background-color" }
+-- a ground picture's types: what every format draws (HTML draws more; python-pptx reads no .svg, XeLaTeX
+-- no .svg or .gif, and either stopped the build)
+local GROUND_TYPES = { jpg = true, jpeg = true, png = true }
 
 -- A ground color as "#RRGGBB": a livery role, a blend, or a hex (#rrggbb, rrggbb); nil and warned
 -- for anything else (where: the key, for the warning).
@@ -1391,13 +1394,19 @@ local function contrast(a, b)
 end
 
 -- One side's values (the deck's metadata, or a heading's attributes) read: { image = "none" | "livery" |
--- <path> | nil, color = "#RRGGBB" | nil }. A missing picture is warned of and dropped (the livery's
--- ground, or the color, stands); a color the text reads poorly on (under 3:1 against the foreground)
--- is warned of: the body keeps the livery's text colors ({.brand-dark} is the dark slide).
+-- <path> | nil, color = "#RRGGBB" | nil }. A picture that is missing, or not one of GROUND_TYPES, is
+-- warned of and dropped (the livery's ground, or the color, stands); a color the text reads poorly on
+-- (under 3:1 against the foreground) is warned of: the body keeps the livery's text colors
+-- ({.brand-dark} is the dark slide).
 local function ground_values(image, color, livery, who, where)
   local g = {}
   if image and image ~= "" then
-    if image == "none" or image == "livery" or file_exists(image) then
+    if image == "none" or image == "livery" then
+      g.image = image
+    elseif not GROUND_TYPES[(image:match("%.([^./]+)$") or ""):lower()] then
+      warn(who .. ": " .. where .. "background-image " .. image
+        .. " is not a .jpg or .png picture (the types every format draws); the livery's ground stands")
+    elseif file_exists(image) then
       g.image = image
     else
       warn(who .. ": " .. where .. "background-image " .. image .. " not found; the livery's ground stands")

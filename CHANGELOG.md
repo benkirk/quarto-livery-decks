@@ -22,7 +22,7 @@ A release's entry is written here before its tag is pushed, and becomes its note
 
 - **A deck's own content background** (docs/authoring.md "Backgrounds"): `background-image:
   none` in the front matter takes the livery's content picture and waves off every content slide,
-  `background-image: <file>` puts your picture there (cover-fit and centered), and
+  `background-image: <file>` puts your picture there (a `.jpg` or `.png`, cover-fit and centered), and
   `background-color: <role | hex>` a color, alone or under a picture. A slide's own
   `{background-image=...}` or `{background-color=...}` overrides the deck's, and
   `{background-image=livery}` gives one slide the livery's back. The title, its tab and rule, the

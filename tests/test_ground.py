@@ -84,14 +84,20 @@ def test_feature_full_dark(tmp_path, photo):
 
 
 def test_warnings(tmp_path):
-    """A missing picture leaves the livery's ground; a word that is not a color is dropped; a color the
-    text reads poorly on, and a color beside background-image=livery, are warned of."""
+    """A missing picture leaves the livery's ground, and so does one that is not a .jpg or .png (an .svg
+    stopped the pptx and the PDF builds; .JPG is a .jpg); a word that is not a color is dropped; a color
+    the text reads poorly on, and a color beside background-image=livery, are warned of."""
+    svg, upper = tmp_path / "g.svg", tmp_path / "G.JPG"
+    svg.write_text("<svg xmlns='http://www.w3.org/2000/svg'/>")
+    upper.write_bytes(b"")
     body = ("## Missing {background-image=\"nope/x.jpg\"}\n\nx\n\n## Word {background-color=mauve}\n\nx\n\n"
-            "## Low {background-color=dark}\n\nx\n\n## Both {background-image=livery background-color=dark}\n\nx\n")
+            "## Low {background-color=dark}\n\nx\n\n## Both {background-image=livery background-color=dark}\n\nx\n\n"
+            f"## Vector {{background-image=\"{svg}\"}}\n\nx\n\n## Upper {{background-image=\"{upper}\"}}\n\nx\n")
     out, warns = lua_common(tmp_path, READER, deck("title: t", body))
-    assert out.splitlines() == ["Low|none|#002855"], out
+    assert out.splitlines() == ["Low|none|#002855", f"Upper|{upper}|"], out
     text = "\n".join(warns)
     assert "nope/x.jpg not found" in text and '"mauve" is not a role, a blend or a hex color' in text
+    assert "g.svg is not a .jpg or .png picture" in text and "G.JPG" not in text
     assert "background-color dark is under 3:1" in text and "ignored under background-image=livery" in text
 
 

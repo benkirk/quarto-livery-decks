@@ -167,7 +167,8 @@ background-image: none          # every content slide: no livery picture, no wav
 - Content slides only. A `.feature` slide's `background-image` is its photo, as always; a `.full`
   or `.brand-dark` slide has a ground of its own and ignores the attributes (with a warning) and
   the deck's setting; covers, dividers and the closing slide keep the livery's.
-- A picture that is missing is warned of, and the livery's ground stays.
+- A picture is a `.jpg` or a `.png`, the types every format draws. One that is missing, or of
+  another type (an `.svg`), is warned of, and the livery's ground stays.
 
 The cookbook `decks/backgrounds/` shows each form under any livery, with the good practice: a
 table on nothing at all, a role's color, and a photo washed toward the slide's background by its
