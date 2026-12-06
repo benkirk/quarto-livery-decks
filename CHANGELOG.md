@@ -18,6 +18,14 @@ A release's entry is written here before its tag is pushed, and becomes its note
 
 ## [Unreleased]
 
+## [26.12.0] - 2026-12-05
+
+A deck's own content background (`background-image:`, `background-color:`, per slide or for the
+whole deck, with the livery's header and footer bands kept over it) and a backgrounds cookbook; a
+self-contained HTML deck at less than half the size; a watermark Google Slides shows faint; card
+text on top in PowerPoint and readable in every role; a PDF slide's picture that gives up the room
+its slide lacks; nasa-ccp's PDF bullets; and `livery new` from the engine alone.
+
 ### Decks
 
 - **reveal's own background attributes on a content slide are warned of and dropped**
@@ -1175,7 +1183,8 @@ sprint, v1.0.0 and v1.1.0, were withdrawn when the versions became calendar ones
   `footer=`, `typescale=` and the rest (latex/README.md "Theme options"); each release attaches an
   Overleaf project per livery.
 
-[Unreleased]: https://github.com/benkirk/quarto-livery-decks/compare/v26.11.2...HEAD
+[Unreleased]: https://github.com/benkirk/quarto-livery-decks/compare/v26.12.0...HEAD
+[26.12.0]: https://github.com/benkirk/quarto-livery-decks/releases/tag/v26.12.0
 [26.11.2]: https://github.com/benkirk/quarto-livery-decks/releases/tag/v26.11.2
 [26.11.1]: https://github.com/benkirk/quarto-livery-decks/releases/tag/v26.11.1
 [26.11.0]: https://github.com/benkirk/quarto-livery-decks/releases/tag/v26.11.0
