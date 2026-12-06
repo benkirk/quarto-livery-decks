@@ -206,7 +206,10 @@ def test_latex(tmp_path):
     pdf = (tmp_path / "movie.pdf").read_bytes()
     import re
     import zlib
-    blob = pdf + b"".join(zlib.decompress(m.group(1)) for m in re.finditer(rb"stream\r?\n(.*?)\r?\nendstream", pdf, re.S)
+    # decompressobj(), not decompress(): a stream whose last byte is \r loses it to the regex's
+    # \r?\n, and decompress() raised on the short stream (the v26.12.0 tag's CI)
+    blob = pdf + b"".join(zlib.decompressobj().decompress(m.group(1))
+                          for m in re.finditer(rb"stream\r?\n(.*?)\r?\nendstream", pdf, re.S)
                           if m.group(1)[:1] == b"x")
     for url in (b"https://example.org/wave.mp4", b"https://example.org/full.mp4"):
         assert url in blob, f"the poster links to {url}"
