@@ -506,3 +506,11 @@ branched from, not a window read).
   `_badge()`, the inner theme's `enginesteps`), where #186's `on` gives each role its text color:
   `on[role]` would read on a light role's badge too. Moves pixels where the two differ (window
   #182–#188, finding 17).
+- Noted by #189's review (the window #182–#188 sweep):
+  - the PDF's borrowed ● (DejaVu Sans, `\engine@bulletglyph`) is heavier than the HTML's bullet and
+    than the face's own would be (nasa-ccp); a scale on the fallback would move it. Moves pixels.
+  - reveal's own background attributes on a divider or the closing slide still reach the HTML alone
+    (`# Part {background-opacity=0.5}` keeps `data-background-opacity`): `grounds()` takes them off
+    content headings only, as the docs say; gate the other kinds alike if a deck ever writes one.
+  - `livery.rgb()` gives 0..255 integers and `livery_charts.rgb()` 0..1 floats, one name in sibling
+    modules; nothing imports the wrong one.
