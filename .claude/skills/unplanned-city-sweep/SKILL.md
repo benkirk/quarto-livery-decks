@@ -134,6 +134,12 @@ Run each pass and collect findings. The examples are real.
   (#179's window). The same probe checks a fix's mechanism on its neighbors: the color-stack pop on
   every frame kind, and the table line height on the other measured boxes. Both came out flat
   there, so the answer was no.
+- **Proof on the page.** A fix for something a reader sees is proved on the page (`make shot`, the
+  log a compile writes), never by a test that reads back the list or table the fix edited: that
+  test passes whether or not the change reaches the output. nasa-ccp's missing ● went into
+  `engine_livery.sty`'s borrow list and a test confirmed it was there, while the slide still showed
+  no bullets: `livery.sty`, which holds the glyph, is read before the list (#182–#188's window). The
+  ratchet that stuck compiles the input and greps the log.
 - **Ratchet.** Where a fix is cheap to pin, add an equality ratchet so the city does not
   regrow. Models: `tests/test_docs.py` (every link and section pointer resolves),
   `tests/test_compositions.py`'s `EXPECTED_DELTAS` (every decided move of a box is a row),

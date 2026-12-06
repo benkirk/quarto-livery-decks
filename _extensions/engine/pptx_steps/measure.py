@@ -68,13 +68,18 @@ class _Tracked:
         return self.f.getlength(text) + self.px * len(text)
 
 
+def face_path(family, weight):
+    """The file of the family's face at weight, else its 400 (FileNotFoundError when it has neither)."""
+    try:
+        return livery_mod.font_file(LIVERY, family, weight)
+    except FileNotFoundError:
+        return livery_mod.font_file(LIVERY, family, 400)
+
+
 @functools.lru_cache
 def font(family, weight, pt):
     """The family's face at weight (400 when it has no such file) and pt points."""
-    try:
-        path = livery_mod.font_file(LIVERY, family, weight)
-    except FileNotFoundError:
-        path = livery_mod.font_file(LIVERY, family, 400)
+    path = face_path(family, weight)
     # BASIC, always: Pillow shapes with Raqm (HarfBuzz) whenever it can load a FriBiDi library at
     # run time, so the same text measured differently on a machine that had one (conda-forge
     # librsvg brings it) and moved a wrap

@@ -330,7 +330,8 @@ The engine keeps the file small: the livery's stylesheet names each logo and pho
 inlined once; the faces go as WOFF2 and the logos at twice the width they are shown at (the
 livery's `build/web/`); and `make html` runs `html_post.py` after Quarto, which drops the face
 Quarto's reveal theme always brings and the engine never draws (Source Sans Pro, 3 MB of TTF, EOT
-and WOFF). Build with `make`: a bare `quarto render` keeps that face.
+and WOFF), and any other embedded face whose family nothing names. Build with `make`: a bare
+`quarto render` keeps them.
 
 What is left is mostly the deck's own pictures, the livery's title photo, and mermaid.js when the
 deck has a diagram. Under ncar the quickstart weighs 5.3 MB, of which mermaid.js is 2.75. With

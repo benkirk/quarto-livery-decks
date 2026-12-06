@@ -491,7 +491,8 @@ and the image's smoke test a bare directory with no Makefile at all (`make -f
   livery's `.brand-dark` warn and ignore; a slide opened by `---` has no heading for the walk to
   mark and keeps the livery's, in every format alike). `engine-common.lua`'s `grounds()` the one walk (the
   attributes and the deck's keys taken off: pandoc's beamer template made a document's
-  background-image every frame's `\usebackgroundtemplate`), a picture (a `.jpg` or `.png`,
+  background-image every frame's `\usebackgroundtemplate`; reveal's own `background=`,
+  `background-*` and `data-background*` warned and taken off, `reveal_background()`), a picture (a `.jpg` or `.png`,
   `GROUND_TYPES`: what every format draws; another type or a missing file warned, the livery's ground
   kept) cover-fit, a color under it;
   everything but the art and waves stays. The livery's `art.content-bands` (header, footer:
@@ -628,8 +629,13 @@ and the image's smoke test a bare directory with no Makefile at all (`make -f
 - **Poppins has no arrows or ⚠**: the theme borrows ⚠ → ← ↔ ⇒ from DejaVu
   Sans in the PDF, so `## ⚠︎ Title` and `A → B` work in every format, and the box drawing
   (`├── └── │`, a text tree in a code block) from DejaVu Sans Mono, whose 0.6 em advance is LM
-  Mono's at its scale (`\engine@boxchar`; the theme's own `\engine@box` is another macro). Any
-  other missing symbol still drops out of the PDF, with a warning in the log.
+  Mono's at its scale (`\engine@boxchar`; the theme's own `\engine@box` is another macro). A
+  livery's bullet glyph its face lacks (`bullets:`; nasa-ccp's ● and ▪ in TeX Gyre Heros) is set
+  in DejaVu Sans by the inner theme's `\engine@bulletglyph`, a font test (`\iffontchar`), not by
+  the borrow list: `livery.sty`, which holds the glyphs, is read before the `\newunicodechar`
+  lines, which never reach them (`test_bullet_glyphs_print` compiles every such livery and fails
+  on "Missing character"). Any other missing symbol still drops out of the PDF, with a warning
+  in the log.
 - **Divider subtitles**: a paragraph right after a `#` divider becomes that
   divider's subtitle in every format: `section_subtitle.py` for pptx, the
   theme's `\sectionsubtitle` (via its Lua filter) for beamer, and
@@ -775,8 +781,9 @@ it does, by area, beyond the format notes above:
   `tmp_path`, never the tree, and never changes directory or the environment in-process
   (`tests/conftest.py` has the harness: `ROOT`, `ENGINE`, the per-livery `livery` argument, `run`
   for the livery command, `pandoc_exe`, `lua_common` for engine-common.lua under `pandoc lua`
-  with the `quarto` shim, `pandoc_deck`, `tmp_livery`, `flavor`, `run_steps` for pptx steps in a
-  subprocess, `title_ph`, `bare_env`, `flat`); expensive setup is a module-scoped fixture, which
+  with the `quarto` shim, `slide_layout_shim` and `reveal_shim` for those filters under plain pandoc,
+  `pandoc_deck`, `tmp_livery`, `flavor`, `run_steps` for pptx steps in a subprocess, `title_ph`,
+  `bare_env`, `flat`); expensive setup is a module-scoped fixture, which
   `loadfile` keeps on one worker. For anything that can move pixels, `tests/parity.sh baseline`
   before and `check` after (every deck of quickstart, sample, fixtures, plots, movies and backgrounds under
   `PARITY_LIVERIES`, default `ncar cu nsi`; a deck added since the baseline is named and not compared; under `nasa` and `nasa-dark` the quickstart's
@@ -924,7 +931,9 @@ the suite on another pandoc.
   `--engine-body-bottom`, which also sets the slide's foot padding), a flex column, so text above
   takes its height and the grid the rest; the `<img>` is pandoc's (embed-resources inlines it).
   pptx: a grid slide, `⟦engine:gallery cols= rows= fit=[ height=][ full]⟧`, per image
-  `⟦engine:item src=<path, white space, = and ⟦⟧ percent-encoded>⟧`, its caption, `⟦engine:end⟧`;
+  `⟦engine:item src=<path>⟧` (the path `engine-common.lua`'s `encode_src()`'s word: white space, `=`,
+  `%`, `⟦` and `⟧` percent-encoded, the one encoder of every marker and notes line, the steps'
+  `unquote()` its twin), its caption, `⟦engine:end⟧`;
   `pptx_steps/gallery.py` reads the files from the deck's directory (`grid.run(prs, path)`), an
   .svg through `svg_fallback.rasterize_svg()`, and places each with `common.fit_picture()`
   (`contain_box()`, `cover_crop()`: an `a:srcRect`), one group ("Gallery"). pandoc's pptx writer

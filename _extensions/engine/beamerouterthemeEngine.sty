@@ -223,7 +223,8 @@
   \fi}
 
 \newsavebox\engine@imgbox
-% \engine@coverbox{<width>}{<height>}{<image-or-box>}: scale to cover
+% \engine@coverbox{<width>}{<height>}{<image-or-box>}: scale to cover (the caller centers and clips):
+% the title and feature photos (a \titlegraphic is a box)
 \newcommand\engine@coverbox[3]{%
   \sbox\engine@imgbox{#3}%
   \@tempdima=\dimexpr#2*\wd\engine@imgbox/\ht\engine@imgbox\relax
@@ -232,6 +233,15 @@
   \else
     \resizebox{!}{#2}{\usebox\engine@imgbox}%
   \fi}
+
+% \engine@coverfile{<width>}{<height>}{<file>}: a picture file scaled to cover the box by graphicx's own
+% height= or width= (\resizebox, \engine@coverbox's, rounds its scale to five digits: a ground drawn
+% through it came out 0.006pt larger): a ground, a gallery's fit=cover cell (the caller centers and clips)
+\def\engine@coverfile#1#2#3{%
+  \setbox\@tempboxa\hbox{\includegraphics{#3}}%
+  \ifdim\fpeval{\strip@pt\dimexpr\wd\@tempboxa\relax/\strip@pt\dimexpr\ht\@tempboxa\relax}pt
+      >\fpeval{\strip@pt\dimexpr#1\relax/\strip@pt\dimexpr#2\relax}pt
+    \includegraphics[height=\the\dimexpr#2\relax]{#3}\else\includegraphics[width=\the\dimexpr#1\relax]{#3}\fi}
 
 % the title's style (title.style in livery.yml): the cover (default) or the band
 \providecommand\engine@title@style{cover}
@@ -385,21 +395,14 @@
     \ifx\engine@ground\@empty\ifx\engine@groundcolor\@empty\else\engine@owngroundtrue\fi
     \else\engine@owngroundtrue\fi
   \fi}
-% \engine@coverimage{<file>}: the picture covering the paper, its aspect kept, centered (the caller clips)
-\def\engine@coverimage#1{%
-  \setbox\@tempboxa\hbox{\includegraphics{#1}}%
-  \ifdim\fpeval{\strip@pt\dimexpr\wd\@tempboxa\relax/\strip@pt\dimexpr\ht\@tempboxa\relax}pt
-      >\fpeval{\strip@pt\paperwidth/\strip@pt\paperheight}pt
-    \node[inner sep=0pt] at (.5\paperwidth,.5\paperheight) {\includegraphics[height=\paperheight]{#1}};%
-  \else
-    \node[inner sep=0pt] at (.5\paperwidth,.5\paperheight) {\includegraphics[width=\paperwidth]{#1}};%
-  \fi}
 \def\engine@bandclip#1#2{\clip (0,#1\paperheight) rectangle (\paperwidth,#2\paperheight);}
 \def\engine@drawground{%
   % the color, else the background's (a dark livery's page is its art: under none it would be white)
   \fill[\ifx\engine@groundcolor\@empty BrandBackground\else\engine@groundcolor\fi] (0,0) rectangle (\paperwidth,\paperheight);
   \ifx\engine@ground\@empty\else\ifx\engine@ground\engine@tmpnone\else
-    \begin{scope}\clip (0,0) rectangle (\paperwidth,\paperheight);\engine@coverimage{\engine@ground}\end{scope}%
+    \begin{scope}\clip (0,0) rectangle (\paperwidth,\paperheight);%
+      \node[inner sep=0pt] at (.5\paperwidth,.5\paperheight)
+        {\engine@coverfile{\paperwidth}{\paperheight}{\engine@ground}};\end{scope}%
   \fi\fi
   \ifdefined\engine@bands\@for\engine@b:=\engine@bands\do{\begin{scope}%
     \expandafter\expandafter\expandafter\engine@bandclip\csname engine@band@\engine@b\endcsname

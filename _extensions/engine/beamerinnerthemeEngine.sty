@@ -189,11 +189,17 @@
   \tikz[baseline=-0.62ex]\draw[BrandPrimaryContrast,line width=0.9pt] (0,0) circle (0.36ex);}
 \setbeamertemplate{itemize subsubitem}{%
   \tikz[baseline=-0.62ex]\fill[BrandPrimaryContrast] (-0.35ex,-0.1ex) rectangle (0.35ex,0.1ex);}
-% a livery's own glyphs per level (bullets:; livery.sty), in place of the shapes
+% a livery's own glyphs per level (bullets:; livery.sty), in place of the shapes: each in the face when it
+% has it, else in DejaVu Sans (engine_livery.sty's \engine@symbols). livery.sty is read before that
+% file's \newunicodechar borrows, so a glyph the face lacks never reached them: nasa-ccp's ● and ▪,
+% in TeX Gyre Heros, printed nothing.
+\def\engine@bulletglyph#1{\expandafter\engine@bulletglyph@#1\relax}
+\def\engine@bulletglyph@#1#2\relax{\iffontchar\font`#1\relax#1#2\else
+  \ifdefined\engine@symbols{\engine@symbols#1#2}\else#1#2\fi\fi}
 \ifdefined\engine@bullet@i
-  \setbeamertemplate{itemize item}{{\color{EngineBullet}\engine@bullet@i}}
-  \setbeamertemplate{itemize subitem}{{\color{EngineBullet}\engine@bullet@ii}}
-  \setbeamertemplate{itemize subsubitem}{{\color{EngineBullet}\engine@bullet@iii}}
+  \setbeamertemplate{itemize item}{{\color{EngineBullet}\engine@bulletglyph\engine@bullet@i}}
+  \setbeamertemplate{itemize subitem}{{\color{EngineBullet}\engine@bulletglyph\engine@bullet@ii}}
+  \setbeamertemplate{itemize subsubitem}{{\color{EngineBullet}\engine@bulletglyph\engine@bullet@iii}}
 \fi
 \setbeamertemplate{enumerate item}{\textbf{\insertenumlabel.}}
 \setbeamertemplate{enumerate subitem}{\textbf{\insertenumlabel.\insertsubenumlabel}}
@@ -788,7 +794,7 @@
 \def\engine@cardtitle{\raggedright\strut\engine@ctitle\par
   \ifx\engine@csub\@empty\else{\normalsize\mdseries\strut\engine@csub\par}\fi}
 \def\engine@begincard#1{\begin{tcolorbox}[enhanced,nobeforeafter,box align=top,valign=top,boxsep=0pt,
-  before skip=0pt,after skip=0pt,coltitle=BrandPrimaryText,fonttitle=\usebeamerfont{block title}\bfseries#1]}
+  before skip=0pt,after skip=0pt,fonttitle=\usebeamerfont{block title}\bfseries#1]}
 % \engine@hasopt{<word>}: \ifin@ for the card's options (\in@ does not expand its arguments)
 \def\engine@hasopt#1{\edef\engine@tmpc{\noexpand\in@{#1}{\engine@copts}}\engine@tmpc}
 \def\engine@drawcard#1{%
@@ -1041,19 +1047,16 @@
     \ifnum\engine@galcol=\engine@galcols \engine@galcol=\z@ \advance\engine@galrow\@ne \fi
   \ifnum\engine@galk<\engine@galn\repeat
   \endgroup}
-% one picture in its box: contain, scaled to fit it whole; cover, scaled to fill it (by its height when
-% it is wider than the box, else its width) and clipped to it
+% one picture in its box: contain, scaled to fit it whole; cover, scaled to fill it (the outer theme's
+% \engine@coverfile) and clipped to it
 \def\engine@galpicture#1{%
   \ifx\engine@galfitg\engine@galcover
-    \setbox\@tempboxa\hbox{\includegraphics{#1}}\dimen@=\wd\@tempboxa \dimen@ii=\ht\@tempboxa
-    \ifnum\fpeval{\strip@pt\dimen@ * \strip@pt\engine@galph > \strip@pt\dimen@ii * \strip@pt\engine@galpw}=\@ne
-      \edef\engine@galopt{height=\the\engine@galph}\else\edef\engine@galopt{width=\the\engine@galpw}\fi
     \begin{scope}
       \clip \engine@pt{\engine@galcx+\engine@galpx}{\engine@galcy-\engine@galpy}
         rectangle \engine@pt{\engine@galcx+\engine@galpx+\engine@galpw}{\engine@galcy-\engine@galpy-\engine@galph};
       \node[anchor=center, inner sep=0pt]
         at \engine@pt{\engine@galcx+\engine@galpx+.5\engine@galpw}{\engine@galcy-\engine@galpy-.5\engine@galph}
-        {\expandafter\includegraphics\expandafter[\engine@galopt]{#1}};
+        {\engine@coverfile{\engine@galpw}{\engine@galph}{#1}};
     \end{scope}
   \else
     \node[anchor=center, inner sep=0pt]

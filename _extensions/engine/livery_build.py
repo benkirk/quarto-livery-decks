@@ -81,10 +81,7 @@ W, H = 1600, 900   # revealjs slide pixels (engine-revealjs.scss)
 # art.<kind> files: backgrounds per slide kind, and titlegraphic, the title photo a deck sets none of
 ART_KINDS = ("title", "title-light", "section", "closing", "content", "titlegraphic")
 COMP_ART = ("title", "title-light", "section", "closing", "content")   # the kinds a composition's art names
-# the bands of art.content that are furniture (art.content-bands), kept under a deck's own ground: header, the
-# strip above the body (to frametitle.body); footer, the strip under it (from geometry.body-bottom); an entry
-# {header: 0.19} or {footer: 0.95} its band's own cut, where the picture's furniture ends short of the body
-CONTENT_BANDS = ("header", "footer")
+CONTENT_BANDS = livery_mod.CONTENT_BANDS   # (the reader's: the steps walk it too)
 # the title slide's composition (title: in livery.yml) when it is the band: fractions of the slide,
 # roles for the colors; its strip wears marks.<field>
 BAND = {"top": 0.27, "bottom": 0.72, "split": 0.62, "band": "primary", "field": "dark", "field-text": "background"}
@@ -580,8 +577,9 @@ def boxes(b: dict, hexof, roles=()) -> dict:
 
 
 def half(v: float) -> float:
-    """v to the nearest half point (an int when it is a whole one, so the json reads 12, not 12.0)."""
-    v = math.floor(v * 2 + 0.5) / 2   # halves up, not to even (16.25 is 16.5)
+    """v to the nearest half point (livery.half_pt(): halves up, 16.25 is 16.5), an int when it is a whole
+    one, so the json reads 12, not 12.0."""
+    v = livery_mod.half_pt(v)
     return int(v) if v == int(v) else v
 
 
@@ -1345,9 +1343,9 @@ def emit_sty_compositions(livery: dict, stem) -> list[str]:
 
 def face_src(livery: dict, path: str) -> str:
     """A face's url() and format: its WOFF2 copy (web_plan()), else the file as bundled."""
-    w = livery.get("web", {}).get(path)
-    if w:
-        return f'url("{Path(w["file"]).name}") format("woff2")'
+    web = livery_mod.web_file(livery, path)
+    if web != path:
+        return f'url("{Path(web).name}") format("woff2")'
     return f'url("{Path(path).name}") format("{"opentype" if Path(path).suffix == ".otf" else "truetype"}")'
 
 

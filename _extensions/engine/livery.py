@@ -41,6 +41,12 @@ SPC_BEFORE = (0.5, 0.3)
 # the template's body indent (a:lvl1pPr marL, the bullet's), points on its 540 pt canvas: the
 # template builder writes it, and measure.py takes it off a text box's width
 BODY_INDENT_PT = 18
+# the bands of art.content that are furniture (art.content-bands), in their drawing order (livery.json's
+# keys are sorted: a drawer walks this): header, the strip above the body (to frametitle.body); footer,
+# the strip under it (from geometry.body-bottom); an entry {header: 0.19} or {footer: 0.95} its band's
+# own cut, where the picture's furniture ends short of the body. engine-revealjs.lua restates it
+# (tests/test_cli.py holds the two together)
+CONTENT_BANDS = ("header", "footer")
 # a light livery's dark content slide ({.brand-dark}): the roles and blends it swaps, light -> dark
 # (its text, muted text, accents and table blends); a box with a fill of its own keeps the light
 # ones. livery_build writes livery.css's and livery.sty's swaps from it, the pptx steps their inks
@@ -71,10 +77,20 @@ def mix(a: str, b: str, share: float) -> str:
     return "#" + "".join(f"{round(x * share + y * (1 - share)):02X}" for x, y in pairs)
 
 
+def linear(c: float) -> float:
+    """An sRGB channel in 0..1 as linear light (IEC 61966-2-1; WCAG's 0.03928 is the same on 8-bit
+    channels: none falls between it and 0.04045)."""
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def rgb(hexv: str) -> tuple[int, int, int]:
+    """'#RRGGBB' as its three 0..255 channels (a pixel's, PIL's)."""
+    return tuple(bytes.fromhex(hexv.lstrip("#")))
+
+
 def luminance(hexv: str) -> float:
     """WCAG relative luminance of '#RRGGBB'."""
-    ch = lambda c: c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
-    r, g, b = (ch(x / 255) for x in bytes.fromhex(hexv.lstrip("#")))
+    r, g, b = (linear(x / 255) for x in bytes.fromhex(hexv.lstrip("#")))
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 
@@ -136,6 +152,13 @@ def font_file(livery: dict, family: str, weight: int = 400, italic: bool = False
                 return Path(livery["dir"]) / f["path"]
     raise FileNotFoundError(f"livery {livery['name']}: no {family} file at weight {weight}"
                             f"{' italic' if italic else ''}")
+
+
+def web_file(livery: dict, path: str) -> str:
+    """The file the HTML shows for a bundled one (a font, a logo), relative to the livery dir: its
+    build/web/ copy when livery.json web names one (livery_build.web_plan()), else the file itself."""
+    w = (livery.get("web") or {}).get(path)
+    return w["file"] if w else path
 
 
 def mark(livery: dict, role: str, kind: str = "logo") -> str | None:

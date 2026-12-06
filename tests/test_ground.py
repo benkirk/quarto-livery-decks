@@ -101,6 +101,19 @@ def test_warnings(tmp_path):
     assert "background-color dark is under 3:1" in text and "ignored under background-image=livery" in text
 
 
+def test_reveals_own_attributes_are_warned_and_dropped(tmp_path):
+    """reveal's own background attributes (background=, background-opacity=, data-background-image=, ...)
+    on a content heading were drawn by the HTML alone and passed over by the PDF and pptx: now taken off
+    in every format, each warned of; a feature's photo (background=) stays its own."""
+    body = ("## Washed {background-opacity=0.3 data-background-image=\"x.jpg\"}\n\nx\n\n"
+            "## Short {background=\"x.jpg\" background-size=contain}\n\nx\n\n"
+            "## Photo {.feature background=\"x.jpg\"}\n\nx\n")
+    out, warns = lua_common(tmp_path, READER, deck("title: t", body))
+    assert out.splitlines() == ["left Photo: background=x.jpg"], out
+    assert len(warns) == 4 and all("is reveal's, not the engine's" in w for w in warns), warns
+    assert any('background-opacity on the slide "Washed"' in w for w in warns), warns
+
+
 def test_empty_keys_are_warned_of(tmp_path):
     """An unquoted hex in the front matter is a YAML comment, so the key arrives empty: warned of, with
     the quotes it needs, and nothing marked; a quoted one is read. An empty background-image too."""
@@ -178,18 +191,13 @@ def test_a_bands_own_cut(tmp_path):
 
 
 def reveal(tmp_path, livery, front, body, header=None):
-    """The deck through engine-revealjs.lua under plain pandoc (test_marking's shim): its slides' HTML,
+    """The deck through engine-revealjs.lua under plain pandoc (conftest's reveal_shim()): its slides' HTML,
     one string per level-2 slide. header: a list that takes what the filter puts in the page's header
     (quarto.doc.include_text, which the shim here writes to stderr)."""
     import re
     import subprocess
-    from conftest import ENGINE, pandoc_exe
-    from test_marking import REVEAL_SHIM
-    shim = tmp_path / "reveal-shim.lua"
-    text = REVEAL_SHIM.format(engine=ENGINE)
-    silent = "include_text = function() end"
-    assert silent in text
-    shim.write_text(text.replace(silent, 'include_text = function(w, t) io.stderr:write("INCLUDE " .. w .. " " .. t .. "\\n") end'))
+    from conftest import pandoc_exe, reveal_shim
+    shim = reveal_shim(tmp_path, include=True)
     md = f"---\nlivery: {ROOT / 'liveries' / livery}\n{front}\n---\n\n# Part\n\n{body}"
     r = subprocess.run([pandoc_exe(), "-t", "revealjs", "--slide-level", "2", "--lua-filter", str(shim)],
                        input=md, text=True, capture_output=True, check=True, cwd=tmp_path)
@@ -294,7 +302,7 @@ def test_pptx(tmp_path, pandoc_deck):
     _, own, back = prs.slides
     assert own._element.get("showMasterSp") == "0" and back._element.get("showMasterSp") is None
     names = [s.name for s in own.shapes]
-    assert names[:6] == ["Ground", "Ground band footer", "Ground band header", "Ground rule", "Ground signoff", "Ground logo"], names
+    assert names[:6] == ["Ground", "Ground band header", "Ground band footer", "Ground rule", "Ground signoff", "Ground logo"], names
     assert not any(s.name.startswith("Ground") for s in back.shapes)
     pic = own.shapes[0]
     assert pic.left == 0 and pic.top == 0 and pic.width == prs.slide_width and pic.height == prs.slide_height

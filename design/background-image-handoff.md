@@ -1,8 +1,14 @@
 # Sprint handoff: bring your own content background (`background-image`), with livery furniture bands
 
-**State (2026-12-05):** planned, not started. Written on `main` at `da1f76c` (#186, the 26.12.0
-sprint, merged). The order Ben set: this sprint, then an unplanned-city sweep (window mode from
-`b5608ad`, #180's squash: #181–#186 plus this PR), then the 26.12.0 release.
+**State (2026-12-05):** landed as #188, squash `c35e12b`, reviewed sound the same day; the window sweep
+of #182–#188 followed (`design/unplanned-city-ledger.md`), then the 26.12.0 release. Departures from
+the plan below: Ben's answers made `{background-image=livery}` and `background-color` in scope (the
+"Not in scope" section predates them); the HTML picture is an element painting `--engine-ground-<n>`,
+each file named once in a header `<style>` (review F1), not reveal's `data-background-image`; a
+picture is a `.jpg` or `.png` (F3) and an empty key is warned of (F4); nasa-ccp's band is
+`[{header: 0.1898}]`, a band's own cut at the bar's foot (F5), not `[header]`; a `---` slide keeps the
+livery's ground (F6, documented). The sweep then had reveal's own background attributes warned of and
+taken off in every format. Written on `main` at `da1f76c` (#186).
 
 **For a fresh session.**
 - One PR against `main`, on branch `decks/background-image` from `origin/main`, a commit per item

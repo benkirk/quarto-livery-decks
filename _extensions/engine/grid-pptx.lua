@@ -56,8 +56,7 @@ template's half width each, keeps the first two `.column`s (dropping the rest, s
 - An image gallery (engine-common.lua's gallery_items(), a top-level `::: {.gallery}`) is
   `⟦engine:gallery cols=3 rows=2 fit=contain|cover⟧` (` height=0.6` with height=, ` full` on a
   `{.full}` slide, from slide-layout.lua's notes line), per image `⟦engine:item src=<path>⟧` (the
-  path percent-encoded where it holds white space, `=`, `⟦` or `⟧`, as pandoc's URL form already
-  writes a space), its caption a paragraph,
+  path C.encode_src()'d: white space, `=`, `%`, `⟦` and `⟧` percent-encoded), its caption a paragraph,
   `⟦engine:end⟧`, and a last `⟦engine:end⟧`: text, so pandoc embeds no picture and keeps Title and
   Content; pptx_steps/gallery.py reads the files from the deck's directory. A gallery the reader
   refuses (warned of, naming the slide), or one in a column (warned of), is unwrapped into its
@@ -98,12 +97,10 @@ local function layout_words(blocks)
   return set
 end
 
--- a gallery item's path in its marker, percent-encoded where it would break the marker's grammar
--- (white space, `=`, `⟦`, `⟧`); pandoc has already written a space in it as %20 (a src is a URL), and
--- gallery.py decodes the lot once, so a file's own name comes back
+-- a picture's or gallery item's path in its marker: pandoc's src (a URL: a space is %20) decoded to the
+-- file's path, then C.encode_src()'d, which gallery.py and figures.py decode once
 local function encode(src)
-  return (src:gsub("[%s=]", function(c) return string.format("%%%02X", c:byte()) end)
-    :gsub("⟦", "%%E2%%9F%%A6"):gsub("⟧", "%%E2%%9F%%A7"))
+  return C.encode_src(C.decode_src(src))
 end
 
 -- the bytes a picture marker carries at most: its base64 (4/3 of them) stays under the 10 MB a text
@@ -159,7 +156,7 @@ local function picture_marks(fig, title)
     end
     attrs = attrs .. " data=" .. C.base64(data)
   end
-  if fig.sized then attrs = attrs .. " size=" .. encode(fig.sized) end
+  if fig.sized then attrs = attrs .. " size=" .. fig.sized:gsub("%s", "") end   -- a width: no space
   local out = pandoc.Blocks({ marker(attrs) })
   if fig.caption then out:insert(pandoc.Para(fig.caption)) end
   out:insert(marker("end"))

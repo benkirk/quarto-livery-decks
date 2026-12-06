@@ -426,12 +426,13 @@ def ink_below(png, dark=False, ground=None):
     lies there, else the livery's content art pixel by pixel when it names one (cu's photo fills the
     band: against the background every content page read 81% inked), else the background."""
     from PIL import Image
+    import livery as livery_mod
     im = Image.open(png).convert("RGB")
     w, h = im.size
     flat = (dark and not DARK_MODE) or ground is not None
     art = _art(ART, (w, h)) if ART and not flat else None
     paper = (INKS["dark"] if dark and not DARK_MODE else
-             tuple(int(ground.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)) if ground and ground != "background" else
+             livery_mod.rgb(ground) if ground and ground != "background" else
              INKS["background"])
     px, n, inked, skip = im.load(), 0, 0, STRIPS + MARKS
     for y in range(int(BODY_BOTTOM * h) + 1, int(0.97 * h)):
@@ -788,7 +789,7 @@ def main():
     EDGE, WIDE_EDGE, FULL_EDGE = 1 - geom["margin"], 1 - geom["wide-margin"], 1 - geom["full"]["pad"]
     STRIPS = [s["box"] for s in livery.get("marking") or []]
     BODY_BOTTOM = geom["body-bottom"]
-    INKS = {r: tuple(int(livery_mod.hex(livery, r).lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)) for r in ("background", "dark")}
+    INKS = {r: livery_mod.rgb(livery_mod.hex(livery, r)) for r in ("background", "dark")}
     art = (livery.get("art") or {}).get("content")
     ART = os.path.join(livery["dir"], art) if isinstance(art, str) else None
     DARK_MODE = livery.get("mode") == "dark"

@@ -467,6 +467,7 @@ end
 -- full slide. Raw tags, not a Div (the <section> trap).
 local MARK_SKIP = { feature = true, full = true }   -- a closing slide wears its composition's
 local CORNERS = { "top-left", "top-right", "bottom-left", "bottom-right" }
+local CONTENT_BANDS = { "header", "footer" }   -- livery.py's CONTENT_BANDS, its drawing order (test_cli.py)
 
 local function add_marks(blocks, livery)
   local worn = {}
@@ -480,7 +481,7 @@ local function add_marks(blocks, livery)
   -- scss, then the livery's furniture bands (livery.json art.bands), each livery.css's crop of the content
   -- picture at its full-slide placement, over it (the box must stay one element)
   local bands = {}
-  for _, b in ipairs({ "header", "footer" }) do
+  for _, b in ipairs(CONTENT_BANDS) do
     if livery.art and livery.art.bands and livery.art.bands[b] then
       table.insert(bands, '<div class="engine-ground-band engine-ground-band-' .. b .. '"></div>')
     end
@@ -913,11 +914,11 @@ function Pandoc(doc)
     end
     quarto.doc.include_text("in-header", "<style>html:root { " .. table.concat(props, " ") .. " }</style>")
   end
-  -- a content slide's waves: none on a dark slide, a deck's own ground, or a slide's own reveal background
+  -- a content slide's waves: none on a dark slide or a deck's own ground (C.grounds() took reveal's own
+  -- background attributes off)
   local function waves(blk)
     if not content_art or has_class(blk, "engine-dark") or has_class(blk, "engine-ground-none")
-        or has_class(blk, "engine-ground-own") or blk.attributes["background"] or blk.attributes["background-image"]
-        or blk.attributes["data-background-image"] then
+        or has_class(blk, "engine-ground-own") then
       return {}
     end
     return { html(content_art) }
@@ -1045,8 +1046,6 @@ function Pandoc(doc)
     else
       out:insert(blk)
       i = i + 1
-      -- (not over a slide's own background image: the waves sit above
-      -- reveal's background layer)
       if blk.t == "Header" and blk.level == slide_level then out:extend(waves(blk)) end
     end
   end

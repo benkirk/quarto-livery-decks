@@ -18,13 +18,9 @@ import itertools
 import math
 import sys
 
-from livery import contrast, luminance   # the reader's WCAG math, one copy
+from livery import contrast, linear, luminance   # the reader's WCAG math, one copy
 
 # -- color science -------------------------------------------------------------------------------
-
-def _s2lin(c):
-    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
-
 
 def _lin2s(c):
     return 12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
@@ -36,7 +32,7 @@ def rgb(h: str) -> tuple[float, float, float]:
 
 
 def lin(h: str):
-    return tuple(_s2lin(c) for c in rgb(h))
+    return tuple(linear(c) for c in rgb(h))
 
 
 def hexof(lin_rgb) -> str:

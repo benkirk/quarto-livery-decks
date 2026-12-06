@@ -167,7 +167,9 @@ license:
 - **The Poppins font** (`liveries/ncar/fonts/`)
   is licensed under the [SIL Open Font License](https://openfontlicense.org); **TeX Gyre
   Heros** (`liveries/cu/fonts/`) under the GUST Font License; **Inter, Public
-  Sans and DM Mono** (`liveries/nasa/fonts/`) under the SIL Open Font License.
+  Sans and DM Mono** (`liveries/nasa/fonts/`) under the SIL Open Font License, and so is
+  the engine's copy of Public Sans, the stand-in face of `livery new`
+  (`_extensions/engine/stand-in/`).
 - **The photographs in `latex/images/wallpaper/`** come from the NCAR beamer template
   as example imagery for the LaTeX examples. Replace them with your own.
 

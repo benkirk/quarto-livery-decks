@@ -1,7 +1,6 @@
 # Sweep handoff: unplanned-city window #136–#149
 
-**State (2026-10-24):** landed as #150 (open for `/pr-review 150`, then the squash merge and the
-release 26.10.12): Tier 1 and 2 a commit per finding, nothing dropped, and finding 9 (the table
+**State (2026-10-24):** landed as #150, squash `9219cdd`, released as 26.10.12 (#151): Tier 1 and 2 a commit per finding, nothing dropped, and finding 9 (the table
 rules, `boxes.table`) picked by Ben after them; findings 26–31 on the ledger's Untriaged list.
 Departures: `DARK_BOXES` stays in `livery_build.py` (its values are css selectors), beamer's swap
 keeps `primary` out (a card head would turn secondary) and the dark boxes need no `BrandText`

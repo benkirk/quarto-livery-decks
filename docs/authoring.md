@@ -149,7 +149,7 @@ background-image: none          # every content slide: no livery picture, no wav
 ```
 
 - `background-image: none` or `background-image: <file>` in the front matter sets every content
-  slide's ground; `background-color: <role | hex>` (`surface`, `"#F4F1EA"`) does too, alone or
+  slide's ground; `background-color: <role | blend | hex>` (`surface`, `"#F4F1EA"`) does too, alone or
   under a picture. Quote a hex in the front matter: YAML reads an unquoted `#` as the start of a
   comment, and the key arrives empty (`make` warns of an empty key).
 - `{background-image=...}` and `{background-color=...}` on a content slide's heading set its
@@ -166,12 +166,17 @@ background-image: none          # every content slide: no livery picture, no wav
   band and the tick by its page number (the livery's `art.content-bands`). Those parts stay over
   your ground, so the title still sits on its band.
 - Content slides only. A `.feature` slide's `background-image` is its photo, as always; a `.full`
-  or `.brand-dark` slide has a ground of its own and ignores the attributes (with a warning) and
-  the deck's setting; covers, dividers and the closing slide keep the livery's. So does a slide
+  slide, and a `.brand-dark` slide on a light livery, has a ground of its own and ignores the
+  attributes (with a warning) and the deck's setting (on a dark livery `.brand-dark` changes
+  nothing, so the slide takes them); covers, dividers and the closing slide keep the livery's. So does a slide
   opened by `---` with no heading, in every format: the setting rides on a slide's heading, so
   give such a slide one.
 - A picture is a `.jpg` or a `.png`, the types every format draws. One that is missing, or of
   another type (an `.svg`), is warned of, and the livery's ground stays.
+- reveal's own background attributes (`background=`, `background-opacity=`, `background-size=`,
+  `data-background-image=` and the rest) are not the engine's: on a content slide they are taken
+  off in every format, with a warning (the HTML alone used to draw them). To wash a photo, make a
+  pale copy of it, as `decks/backgrounds/make_grounds.py` does.
 
 The cookbook `decks/backgrounds/` shows each form under any livery, with the good practice: a
 table on nothing at all, a role's color, and a photo washed toward the slide's background by its
